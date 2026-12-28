@@ -13,8 +13,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "prepare": "npm run build",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "tsc",
     "test": "jest",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
