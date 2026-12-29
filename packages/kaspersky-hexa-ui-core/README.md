@@ -38,6 +38,18 @@ import '@kaspersky/hexa-ui-core/fonts'
 import '@kaspersky/hexa-ui-core/fonts/tokens.css'
 ```
 
+### Обновление шрифтов
+
+Обновленные файлы шрифтов в формате `.woff2` размещаются в `src/fonts/assets/fonts/*`.
+
+Для новых начертаний требуется импортировать `.woff2` в `src/fonts/assets/fonts/*` и добавить их в массив соответствующего семейства в `src/fonts/index.ts`.
+
+```bash
+npm run update-fonts
+```
+
+Команда обновит `src/fonts/tokens/tokens.css` для SSR.
+
 ### Токены типографии
 
 ```tsx
@@ -68,7 +80,14 @@ import '@kaspersky/hexa-ui-core/colors/css'
 
 На странице создается элемент `<style class="hexa-ui-colors"></style>`, в котором определены css-variables для токенов цветов.
 
-Светлая тема описана селекторами `:root, .theme-light, .hexa-ui-light-theme`, темная - `.theme-dark, .hexa-ui-dark-theme`.
+Доступны базовая и b2c тема в двух оттенках: светлая и темная. Для b2c темы нужно дополнительно подключить b2c токены.
+
+```tsx
+import '@kaspersky/hexa-ui-core/colors/css/b2c'
+```
+
+Базовая тема описана селекторами `:root, .theme-light, .hexa-ui-light-theme` и для темного варианта `.theme-dark, .hexa-ui-dark-theme`,
+зеленая - `.theme-b2c-light` и `.theme-dark.theme-b2c-dark`.
 
 ```tsx
 import '@kaspersky/hexa-ui-core/colors/css/static'
@@ -103,6 +122,7 @@ _Экспортируемые объекты:_
 
 ```tsx
 import '@kaspersky/hexa-ui-core/colors/tokens.css'
+import '@kaspersky/hexa-ui-core/colors/tokens-b2c.css'
 ```
 
 ## Сборка пакета

@@ -4083,8 +4083,8 @@
   --color--neutral_450_transparent: #1822358A;
   --color--neutral_500_transparent: #1822359C;
   --color--neutral_550_transparent: #18202FAB;
-  --color--neutral_600_transparent: #0B0C0FC4;
-  --color--neutral_700_transparent: #0B0C0FD1;
+  --color--neutral_600_transparent: #212731C4;
+  --color--neutral_700_transparent: #11151DCF;
   --color--neutral_800_transparent: #0C0E13D9;
   --color--neutral_0_inverted_transparent: #FFFFFF00;
   --color--neutral_50_inverted_transparent: #FBFCFEFA;
@@ -4092,14 +4092,14 @@
   --color--neutral_150_inverted_transparent: #F8F9FCF2;
   --color--neutral_200_inverted_transparent: #F3F6FCED;
   --color--neutral_300_inverted_transparent: #EEF3FBDB;
-  --color--neutral_450_inverted_transparent: #E0E9FB85;
+  --color--neutral_450_inverted_transparent: #DFEAFC85;
   --color--neutral_500_inverted_transparent: #D2DEF478;
   --color--neutral_550_inverted_transparent: #DDE9FE5E;
-  --color--neutral_600_inverted_transparent: #E6EFFF47;
-  --color--neutral_650_inverted_transparent: #DAE2F13B;
-  --color--neutral_700_inverted_transparent: #E0E9FA2B;
-  --color--neutral_750_inverted_transparent: #EBF0F91F;
-  --color--neutral_800_inverted_transparent: #E6EAF41A;
+  --color--neutral_600_inverted_transparent: #DEE9FC4A;
+  --color--neutral_650_inverted_transparent: #D4E0F73B;
+  --color--neutral_700_inverted_transparent: #E0ECFF2B;
+  --color--neutral_750_inverted_transparent: #EBF2FF1F;
+  --color--neutral_800_inverted_transparent: #DAE4FB1A;
   --color--kaspersky_green_800_0: #124E4700;
   --modal-minwidth--desktop: 560px;
   --modal-minwidth--mobile: 312px;
@@ -4241,6 +4241,8 @@
   --spacing--gap_related: 8px;
   --spacing--gap_dependent: 4px;
   --spacing--gap_closest: 2px;
+  --color--neutral_50_transparent: #0623560A;
+  --color--neutral_850_inverted_transparent: #BDD2FF14;
 }
 
 .theme-dark,
@@ -4478,11 +4480,11 @@
   --bg--neutral--disabled: var(--color--neutral_800_inverted_transparent);
   --bg--neutral--inverted: var(--color--neutral_0);
   --bg--neutral--menu: var(--color--neutral_950);
-  --bg--neutral_transparent--level_1: var(--color--neutral_800_inverted_transparent);
-  --bg--neutral_transparent--level_2: var(--color--neutral_700_inverted_transparent);
-  --bg--neutral_transparent--level_3: var(--color--neutral_600_inverted_transparent);
-  --bg--neutral_transparent--level_4: var(--color--neutral_550_inverted_transparent);
-  --bg--neutral_transparent--level_5: var(--color--neutral_450_inverted_transparent);
+  --bg--neutral_transparent--level_1: var(--color--neutral_850_inverted_transparent);
+  --bg--neutral_transparent--level_2: var(--color--neutral_800_inverted_transparent);
+  --bg--neutral_transparent--level_3: var(--color--neutral_700_inverted_transparent);
+  --bg--neutral_transparent--level_4: var(--color--neutral_600_inverted_transparent);
+  --bg--neutral_transparent--level_5: var(--color--neutral_500_inverted_transparent);
   --bg--neutral_overlay--inverted: var(--color--neutral_1000_alpha_80);
   --bg--neutral_overlay--muted: var(--color--neutral_1000_alpha_80);
   --bg--accent_subtle--enabled: var(--color--marina_900);
@@ -4931,11 +4933,11 @@
   --bg--neutral--disabled: var(--color--neutral_100_transparent);
   --bg--neutral--inverted: var(--color--neutral_900);
   --bg--neutral--menu: var(--color--neutral_50);
-  --bg--neutral_transparent--level_1: var(--color--neutral_100_transparent);
-  --bg--neutral_transparent--level_2: var(--color--neutral_200_transparent);
-  --bg--neutral_transparent--level_3: var(--color--neutral_300_transparent);
-  --bg--neutral_transparent--level_4: var(--color--neutral_450_transparent);
-  --bg--neutral_transparent--level_5: var(--color--neutral_450_transparent);
+  --bg--neutral_transparent--level_1: var(--color--neutral_50_transparent);
+  --bg--neutral_transparent--level_2: var(--color--neutral_100_transparent);
+  --bg--neutral_transparent--level_3: var(--color--neutral_200_transparent);
+  --bg--neutral_transparent--level_4: var(--color--neutral_300_transparent);
+  --bg--neutral_transparent--level_5: var(--color--neutral_400_transparent);
   --bg--neutral_overlay--inverted: var(--color--neutral_0_alpha_90);
   --bg--neutral_overlay--muted: var(--color--neutral_450_transparent);
   --bg--accent_subtle--enabled: var(--color--marina_50);

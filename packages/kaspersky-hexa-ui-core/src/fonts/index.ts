@@ -146,7 +146,7 @@ export const getFontFace = ({ fontFamily, fontStyle, fontWeight, src }: FontFace
   `
 }
 
-if (!document.querySelector('head > style.hexa-ui-fonts')) {
+if (typeof document !== 'undefined' && !document.querySelector('head > style.hexa-ui-fonts')) {
   const style = document.createElement('style')
   style.className = 'hexa-ui-fonts'
   style.textContent = fontFace.map(getFontFace).join('\n')

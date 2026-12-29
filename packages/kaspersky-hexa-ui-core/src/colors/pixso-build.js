@@ -3,8 +3,6 @@ const fs = require('fs')
 const path = require('path')
 
 const PIXSO_DIR = path.resolve(__dirname, 'pixso')
-const TOKENS_CSS = path.resolve(__dirname, 'tokens/tokens.css')
-const TOKENS_TS = path.resolve(__dirname, 'tokens/tokens.ts')
 
 const GEOMETRY_PREFIX = 'geometry'
 // base palette that other palettes reference
@@ -12,12 +10,32 @@ const PALETTE_COLLECTION = 'staticColors'
 // tokens that should be without `px`
 const UNITLESS_TOKENS = ['font_weight']
 
-const SELECTORS = {
-  root: ':root',
-  light: ':root,\n.theme-light,\n.hexa-ui-light-theme',
-  dark: '.theme-dark,\n.hexa-ui-dark-theme'
+const THEMES = {
+  Light: 'light',
+  Dark: 'dark',
+  B2CLight: 'b2c-light',
+  B2CDark : 'b2c-dark'
 }
 
+const SELECTORS = {
+  root: ':root',
+  [THEMES.Light]: ':root,\n.theme-light,\n.hexa-ui-light-theme',
+  [THEMES.Dark]: '.theme-dark,\n.hexa-ui-dark-theme',
+  [THEMES.B2CLight]: '.theme-b2c-light.theme-b2c-light',
+  [THEMES.B2CDark]: '.theme-dark.theme-b2c-dark'
+}
+
+const THEME_CONFIGS = [
+  {
+    base: true,
+    filename: 'tokens',
+    isThat: token => ['root', THEMES.Light, THEMES.Dark].includes(token.kind)
+  },
+  {
+    filename: 'tokens-b2c',
+    isThat: token => [THEMES.B2CLight, THEMES.B2CDark].includes(token.kind)
+  }
+]
 const BANNER = '/*! This file was created automatically. */\n/*! Use `npm run update-colors` if you need to update colors. */\n'
 const DEPRECATED_START = '/* @deprecated tokens start */'
 const DEPRECATED_END = '/* @deprecated tokens end */'
@@ -92,7 +110,14 @@ const renderBlock = ({ selector, media, decls }) => {
 
 const renderBlocks = (blocks) => blocks.filter(({ decls }) => decls.length).map(renderBlock).join('\n\n')
 
-const blockTheme = (selector) => (selector.includes('dark') ? 'dark' : 'light')
+const blockTheme = (selector) => {
+  if (selector.includes('b2c')) {
+    return selector.includes('dark') ? THEMES.B2CDark : THEMES.B2CLight
+  }
+
+  return selector.includes('dark') ? THEMES.Dark : THEMES.Light
+}
+
 const blockKind = (selector) => (selector === SELECTORS.root ? 'root' : blockTheme(selector))
 
 /* tokens.css */
@@ -119,7 +144,13 @@ const renderTokensTs = ({ deprecated, supported }) =>
   `${BANNER}\nexport const ${TS_VARS.supported} = \`\n${renderBlocks(supported)}\n\`\n\n` +
   `export const ${TS_VARS.deprecated} = \`\n${renderBlocks(deprecated)}\n\`\n`
 
-const themeOf = (mode) => (/dark/i.test(mode) ? 'dark' : /light/i.test(mode) ? 'light' : null)
+const themeOf = (mode) => {
+  if (/b2c/i.test(mode)) {
+    return /dark/i.test(mode) ? THEMES.B2CDark : THEMES.B2CLight
+  }
+
+  return /dark/i.test(mode) ? THEMES.Dark : (/light/i.test(mode) ? THEMES.Light : null)
+}
 
 const parsePixsoSelector = (selector) => {
   const [, collection = null, mode = null] = selector.match(/^:root\[(.+?)="(.+?)"\]$/) || []
@@ -183,6 +214,30 @@ const assertNoConflicts = (tokens) => {
   }
 }
 
+function splitThemeTokens (tokens, configs) {
+  const getKey = token => `${token.name}-${token.media}-${token.value}`
+  const themeTokens = configs.map(() => new Map())
+
+  for (const token of tokens) {
+    for (let i = 0; i < configs.length; i++) {
+      if (configs[i].isThat(token)) {
+        themeTokens[i].set(getKey(token), token)
+        break
+      }
+    }
+  }
+
+  for (let i = 1; i < themeTokens.length; i++) {
+    for (const [key] of themeTokens[i]) {
+      if (themeTokens[0].has(key)) {
+        themeTokens[i].delete(key)
+      }
+    }
+  }
+
+  return themeTokens.map(x => [...x.values()])
+}
+
 const allDecls = ({ deprecated, supported }) =>
   [...deprecated, ...supported].flatMap((block) => block.decls.map((decl) => ({ block, decl })))
 
@@ -220,9 +275,9 @@ const addDecl = (doc, { kind, media }, decl) => {
   return block
 }
 
-const applyTokens = (doc, tokens) => {
+const applyTokens = (doc, tokens, { referenceTokens = tokens } = {}) => {
   const report = { updated: [], added: [], unchanged: 0, warnings: new Set() }
-  const resolveReference = createReferenceResolver(doc, tokens, report.warnings)
+  const resolveReference = createReferenceResolver(doc, referenceTokens, report.warnings)
 
   const existing = new Map()
   const index = (entry) => {
@@ -271,11 +326,11 @@ const readPixsoDir = (dir = PIXSO_DIR) => {
     .map((file) => ({ file, tokens: readPixsoTokens(fs.readFileSync(path.join(dir, file), 'utf8')) }))
 }
 
-const updateFile = (file, parse, render, tokens, { check }) => {
-  const text = fs.readFileSync(file, 'utf8')
+const updateFile = (file, parse, render, tokens, { check, referenceTokens } = {}) => {
+  const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : ''
   const eol = text.includes('\r\n') ? '\r\n' : '\n'
   const doc = parse(text.replace(/\r\n/g, '\n'))
-  const report = applyTokens(doc, tokens)
+  const report = applyTokens(doc, tokens, { referenceTokens })
   if (!check) fs.writeFileSync(file, render(doc).replace(/\n/g, eol))
   return report
 }
@@ -301,12 +356,24 @@ const main = (argv = process.argv.slice(2)) => {
   if (check) console.log(`${YELLOW}Check without updating tokens${RESET}`)
   sources.forEach(({ file, tokens }) => console.log(`${file}: ${tokens.length} tokens`))
 
-  const cssReport = updateFile(TOKENS_CSS, parseTokensCss, renderTokensCss, tokens, { check })
-  const tsReport = updateFile(TOKENS_TS, parseTokensTs, renderTokensTs, tokens, { check })
-  printReport('tokens.css', cssReport, { verbose: true })
-  printReport('tokens.ts', tsReport, { verbose: false })
+  const themeTokens = splitThemeTokens(tokens, THEME_CONFIGS)
+  let warnings = new Set()
 
-  const warnings = new Set([...cssReport.warnings, ...tsReport.warnings])
+  for (let i = 0; i < THEME_CONFIGS.length; i++) {
+    const config = THEME_CONFIGS[i]
+    const filepathCss = path.resolve(__dirname, `tokens/${config.filename}.css`)
+    const filepathTs = path.resolve(__dirname, `tokens/${config.filename}.ts`)
+    const options = { check, referenceTokens: config.base ? themeTokens[i] : themeTokens[0] }
+
+    const cssReport = updateFile(filepathCss, parseTokensCss, renderTokensCss, themeTokens[i], options)
+    const tsReport = updateFile(filepathTs, parseTokensTs, renderTokensTs, themeTokens[i], options)
+
+    printReport(`${config.filename}.css`, cssReport, { verbose: true })
+    printReport(`${config.filename}.ts`, tsReport, { verbose: false })
+
+    warnings = new Set([...warnings, ...cssReport.warnings, ...tsReport.warnings])
+  }
+
   if (warnings.size) {
     console.log(`${YELLOW}Warnings:${RESET}`)
     warnings.forEach((warning) => console.log(`  ${warning}`))

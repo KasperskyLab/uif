@@ -1,6 +1,6 @@
 {
   "name": "@kaspersky/hexa-ui-core",
-  "version": "0.24.3",
+  "version": "0.40.4",
   "description": "Tokens for Kaspersky Hexa UI Design system: colors, fonts and typography",
   "author": "AO Kaspersky Lab",
   "license": "Apache-2.0",
@@ -12,11 +12,19 @@
   "module": "esm",
   "types": "index.d.ts",
   "tsConfig": "tsconfig.json",
-  "sideEffects": false,
+  "sideEffects": [
+    "colors/css/**/*.js",
+    "fonts/index.js",
+    "typography/css/index.js",
+    "esm/colors/css/**/*.js",
+    "esm/fonts/index.js",
+    "esm/typography/css/index.js"
+  ],
   "files": [
     "esm/**/*",
     "colors/**/*",
     "fonts/**/*",
+    "helpers/semver.*",
     "typography/**/*",
     "index.d.ts",
     "index.js"
@@ -45,10 +53,11 @@
     "lint:fix": "eslint ./src --fix",
     "update-colors": "node ./src/colors/pixso-build.js",
     "check-tokens-change": "node ./src/colors/pixso-build.js --check",
-    "update-typography": "npx ts-node ./src/typography/write-tokens-to-json.ts && gulp updateTypography"
+    "update-typography": "npx ts-node ./src/typography/write-tokens-to-json.ts && gulp updateTypography",
+    "update-fonts": "ts-node --files ./src/helpers/update-fonts.ts"
   },
   "devDependencies": {
-    "@kaspersky/dev-tools": "3.15.1",
+    "@kaspersky/dev-tools": "3.17.2",
     "@rollup/plugin-commonjs": "26.0.1",
     "@rollup/plugin-node-resolve": "15.2.3",
     "@rollup/plugin-replace": "6.0.2",
