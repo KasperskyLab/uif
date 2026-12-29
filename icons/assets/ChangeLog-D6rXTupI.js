@@ -1,4 +1,6 @@
 import{j as n}from"./jsx-runtime-Xd4z3NZ5.js";import{useMDXComponents as d}from"./index-D3o9IPAT.js";import"./index-ChG7qhfk.js";function e(s){const i={code:"code",h1:"h1",h2:"h2",p:"p",pre:"pre",strong:"strong",...d(),...s.components};return n.jsxs(n.Fragment,{children:[n.jsx(i.h1,{id:"kasperskyhexa-ui-icons",children:"@kaspersky/hexa-ui-icons"}),`
+`,n.jsx(i.h2,{id:"2260",children:"2.26.0"}),`
+`,n.jsx(i.p,{children:"Sync with design on 10.11.2026"}),`
 `,n.jsx(i.h2,{id:"2250",children:"2.25.0"}),`
 `,n.jsx(i.p,{children:"Sync with design on 21.10.2026"}),`
 `,n.jsx(i.h2,{id:"2240",children:"2.24.0"}),`
