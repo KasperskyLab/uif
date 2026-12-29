@@ -1,3 +1,5 @@
+import { execSync } from 'node:child_process'
+
 import commonjs from '@rollup/plugin-commonjs'
 import resolve from '@rollup/plugin-node-resolve'
 import replace from '@rollup/plugin-replace'
@@ -10,10 +12,12 @@ import pkg from './package.json' with { type: 'json' }
 
 require('dotenv').config()
 
+execSync('node -r ts-node/register ./src/colors/icon-tokens-build.js', { stdio: 'inherit' })
+
 const OUTPUT_DIR = process.env.release ? process.env.deployPath ?? '.' : '.'
 
 export default {
-  input: './src/index.ts',
+  input: ['./src/index.ts', './src/colors/js/icon/index.ts'],
   output: [
     {
       dir: OUTPUT_DIR,
@@ -46,6 +50,7 @@ export default {
     copy({
       targets: [
         { src: './src/colors/tokens/tokens.css', dest: [`${OUTPUT_DIR}/colors`, `${OUTPUT_DIR}/esm/colors`] },
+        { src: './src/colors/tokens/tokens-b2c.css', dest: [`${OUTPUT_DIR}/colors`, `${OUTPUT_DIR}/esm/colors`] },
         { src: './src/typography/tokens/tokens.css', dest: [`${OUTPUT_DIR}/typography`, `${OUTPUT_DIR}/esm/typography`] },
         { src: './src/fonts/tokens/tokens.css', dest: [`${OUTPUT_DIR}/fonts`, `${OUTPUT_DIR}/esm/fonts`] }
       ]

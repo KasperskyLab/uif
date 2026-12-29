@@ -10,6 +10,7 @@ const NON_COMPONENT_EXPORTS = [
   'typography/css',
   'colors/js',
   'colors/css',
+  'colors/css/b2c',
   'colors/css/static',
   'colors/tokens/components/static'
 ]
