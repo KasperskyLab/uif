@@ -1,0 +1,9 @@
+import{I as s}from"./iframe-CQjx8IA3.js";import"./DocRulesBlock-BRDLeytq.js";import{e as c,c as m,g}from"./propPresentation-ECMQlxR4.js";import{w as u}from"./withMeta-Ja_xMgSg.js";import{H as h}from"./HelpMessage-BDMgYykP.js";import{s as y}from"./resolveDesignControls-CFhBuB_d.js";const M={designTokens:!0,useThemedHook:!0,unitTests:!1,screenshotTests:!1,migration:!1,apiTable:!0,storybook:!0,pixsoView:!0},S="Help message",f="Текст дополняющий различные поля ввода дополнительной информацией. Например валидационный текст",x="Вывод текстового значения или состояния UI-элементов",P="",b="",o={dod:M,component:S,description:f,usage:x,designLink:P,pixsoView:b},H=["error","warning","success","common"],T=["small","medium"],t=(p,d={})=>c(y[p],d),w={mode:"common",text:"some text",size:"small"},i={mode:t("mode",{options:[...H]}),text:{description:"Отображаемый текст",control:"text"},size:t("size",{options:[...T]})},k=g(i),l={argTypes:m(i),args:{...w,testId:"help-message-test-id",klId:"help-message-kl-id"},parameters:{badges:[s.stable,s.reviewedByDesign],docs:{page:u(o)},design:o.pixsoView}},I={title:"Hexa UI Components/HelpMessage",component:h,tags:["!autodocs"],includeStories:["Playground"],excludeStories:["helpMessageStorySettings"],...l},e={name:"Playground",parameters:{controls:{include:k,sort:"none"}}},_=["helpMessageStorySettings","Playground"];var r,n,a;e.parameters={...e.parameters,docs:{...(r=e.parameters)==null?void 0:r.docs,source:{originalSource:`{
+  name: 'Playground',
+  parameters: {
+    controls: {
+      include: helpMessageControlsOrder,
+      sort: 'none'
+    }
+  }
+}`,...(a=(n=e.parameters)==null?void 0:n.docs)==null?void 0:a.source}}};const A=Object.freeze(Object.defineProperty({__proto__:null,Playground:e,__namedExportsOrder:_,default:I,helpMessageStorySettings:l},Symbol.toStringTag,{value:"Module"}));export{A as H,l as h};

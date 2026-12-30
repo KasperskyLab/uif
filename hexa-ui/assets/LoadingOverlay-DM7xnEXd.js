@@ -1,0 +1,10 @@
+import{h as o,R as i,z as u,H as d,B as m}from"./iframe-CQjx8IA3.js";import{L as p}from"./Loader-BAKI06gn.js";const c=m(),y=d.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: ${c.background};
+  opacity: 90%;
+`;function e({className:a,description:r,size:l,theme:t,...s}){const{testAttributes:n}=o(s);return i.createElement(y,{className:u(a,t),...n,...s},i.createElement(p,{size:l,tip:r,theme:t}))}e.defaultProps={size:"medium"};try{e.displayName="LoadingOverlay",e.__docgenInfo={description:"",displayName:"LoadingOverlay",filePath:"/home/runner/work/uif/uif/packages/kaspersky-hexa-ui/src/loading-overlay/LoadingOverlay.tsx",methods:[],props:{className:{defaultValue:null,declarations:[{fileName:"kaspersky-hexa-ui/src/loading-overlay/types.ts",name:"TypeLiteral"}],description:"",name:"className",required:!1,tags:{},type:{name:"string"}},description:{defaultValue:null,declarations:[{fileName:"kaspersky-hexa-ui/src/loading-overlay/types.ts",name:"TypeLiteral"}],description:"",name:"description",required:!1,tags:{},type:{name:"string"}},size:{defaultValue:{value:"'medium' as const"},declarations:[{fileName:"kaspersky-hexa-ui/src/loading-overlay/types.ts",name:"TypeLiteral"}],description:"",name:"size",required:!1,tags:{},type:{name:"enum",raw:'"medium" | "large"',value:[{value:'"medium"'},{value:'"large"'}]}},theme:{defaultValue:null,declarations:[{fileName:"kaspersky-hexa-ui/src/loading-overlay/types.ts",name:"TypeLiteral"}],description:"Custom theme",name:"theme",required:!1,tags:{},type:{name:"enum",raw:"Theme",value:[{value:'"light"'},{value:'"dark"'},{value:'"b2c-light"'},{value:'"b2c-dark"'}]}},testId:{defaultValue:null,declarations:[{fileName:"kaspersky-hexa-ui/helpers/typesHelpers.ts",name:"TestingProps"}],description:"Actual identifier for autotesting, will be passed to HTML attribute data-testid",name:"testId",parent:{fileName:"kaspersky-hexa-ui/helpers/typesHelpers.ts",name:"TestingProps"},required:!1,tags:{},type:{name:"string"}}},tags:{}}}catch{}export{e as L};

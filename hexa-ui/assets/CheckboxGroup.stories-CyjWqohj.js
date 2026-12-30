@@ -1,0 +1,10 @@
+import{I as t,R as u}from"./iframe-CQjx8IA3.js";import"./DocRulesBlock-BRDLeytq.js";import{e as m,b,g}from"./propPresentation-ECMQlxR4.js";import{w as x}from"./withMeta-Ja_xMgSg.js";import{C as r}from"./Checkbox-Do-DLq5U.js";import{M as n}from"./meta-hCnUNwms.js";import{s as h}from"./resolveDesignControls-CFhBuB_d.js";const y=["primary","secondary"],k=["vertical","horizontal"],s=(e,d={})=>m(h[e],d),f=[{label:"One",value:1},{label:"Two",value:2},{label:"Three",value:3,description:"Description in checkbox group"}],G={direction:"vertical",disabled:!1,readonly:!1,invalid:!1,mode:"primary",defaultValue:[1,2],options:[...f]},l={direction:{control:"select",description:"Расположение чекбоксов в группе",options:[...k]},disabled:s("disabled",{description:"Отключает всю группу чекбоксов"}),readonly:{control:"boolean",description:"Режим только для чтения для всей группы"},invalid:{control:"boolean",description:"Состояние ошибки валидации для всей группы"},mode:s("mode",{options:[...y],description:"Режим подписи FormLabel для строковых label в options"})},S=g(l),p={argTypes:b(r.Group,l),args:{...G,testId:"checkbox-group-test-id",klId:"checkbox-group-kl-id"},parameters:{badges:[t.stable,t.reviewedByDesign],docs:{page:x(n)},design:n.pixsoView}},C={title:"Hexa UI Components/CheckboxGroup",component:r.Group,tags:["!autodocs"],includeStories:["Playground"],excludeStories:["checkboxGroupStorySettings"],...p},o={name:"Playground",parameters:{controls:{include:S,sort:"none"}},render:e=>u.createElement(r.Group,{...e})},P=["checkboxGroupStorySettings","Playground"];var a,c,i;o.parameters={...o.parameters,docs:{...(a=o.parameters)==null?void 0:a.docs,source:{originalSource:`{
+  name: 'Playground',
+  parameters: {
+    controls: {
+      include: checkboxGroupControlsInclude,
+      sort: 'none'
+    }
+  },
+  render: args => <CheckboxComponent.Group {...args} />
+}`,...(i=(c=o.parameters)==null?void 0:c.docs)==null?void 0:i.source}}};const T=Object.freeze(Object.defineProperty({__proto__:null,Playground:o,__namedExportsOrder:P,checkboxGroupStorySettings:p,default:C},Symbol.toStringTag,{value:"Module"}));export{T as C,p as c};

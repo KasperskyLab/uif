@@ -1,0 +1,10 @@
+import{S as c}from"./StatesMatrix-DCXeUI5V.js";import{a as d,R as a}from"./iframe-CQjx8IA3.js";import"./ConfigProvider-_Nj9Gd7f.js";import"./preload-helper-Dp1pzeXC.js";const y={title:"Screenshot Tests/SectionMessage",component:d,tags:["!autodocs"]},n="Длинный заголовок который переносится на вторую строку",t="Длинный текст который переносится на вторую строку",u=[{key:"default",label:"Default",title:"Заголовок",children:"Текст"},{key:"actions",label:"With actions",actions:!0,title:"Заголовок",children:"Текст"},{key:"non closable",label:"Non-closable",closable:!1,title:"Заголовок",children:"Текст"},{key:"with title, expanded",label:"Expanded with title",title:n,defaultExpanded:!0,expandable:!0,children:t},{key:"without title, expanded",label:"Expanded without title",expandable:!0,children:t},{key:"with title, collapsed",label:"Collapsed with title",title:n,defaultExpanded:!1,expandable:!0,children:t},{key:"without title, collapsed",label:"Collapsed without title",defaultExpanded:!1,expandable:!0,children:t}],p=[{key:"info",label:"Info",mode:"info"},{key:"success",label:"Success",mode:"success"},{key:"warning",label:"Warning",mode:"warning"},{key:"error",label:"Error",mode:"error"}],m={FIRST_ACTION:{text:"Action 1",onClick:()=>{}},SECOND_ACTION:{text:"Action 2",onClick:()=>{}}},b=(e,i)=>a.createElement("div",{style:{width:320}},a.createElement(d,{mode:i.mode,closable:e.closable,expandable:e.expandable,defaultExpanded:e.defaultExpanded,actions:e.actions?m:void 0,title:e.title},e.children)),l={name:"States",parameters:{controls:{include:[]},layout:"fullscreen"},render:()=>a.createElement(c,{labelWidth:160,rows:u,columns:p,renderCell:b})},k=["States"];var o,s,r;l.parameters={...l.parameters,docs:{...(o=l.parameters)==null?void 0:o.docs,source:{originalSource:`{
+  name: 'States',
+  parameters: {
+    controls: {
+      include: []
+    },
+    layout: 'fullscreen'
+  },
+  render: () => <StatesMatrix labelWidth={160} rows={stateRows} columns={variantColumns} renderCell={renderStateCell} />
+}`,...(r=(s=l.parameters)==null?void 0:s.docs)==null?void 0:r.source}}};export{l as States,k as __namedExportsOrder,y as default};

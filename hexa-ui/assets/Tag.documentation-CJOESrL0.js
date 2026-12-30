@@ -1,0 +1,83 @@
+import{u as c,j as o}from"./index-D1jF_161.js";import{M as g,D as T}from"./blocks-J8dKYMtf.js";import{D as u}from"./DocPageLayout-B1KwtxXP.js";import{D as i}from"./DocumentationTabs-Ciy0aTYO.js";import{C as b}from"./ComponentChangelog-BePCqAD1.js";import{D as t}from"./DocExampleBlock-YY0YjC1C.js";import"./DocRulesBlock-BRDLeytq.js";import{D as x}from"./DocPageHeader-B86uTqLs.js";import{A as f,D as a}from"./AutodocArgsTable-CXLkd88y.js";import{a as p}from"./propPresentation-ECMQlxR4.js";import{S as m,T as l}from"./iframe-CQjx8IA3.js";import{o as j}from"./Placeholder-DQjZSD9i.js";import{T as y}from"./Tag-DYsScH5h.js";import{T as n}from"./Tag.stories-BrbeOSal.js";import"./preload-helper-Dp1pzeXC.js";import"./index-f68LiTJv.js";import"./TextReducer-B_Ah0P-K.js";import"./overflowWatcher-C4RSwsGu.js";import"./SubComponents-lU3_fb8u.js";import"./TextWithTruncation-DoBMvCPi.js";import"./Indicator-BQtaSDhW.js";import"./ArrowDownSolid-EjdtelV5.js";import"./ArrowRightSolid-DY7EksY-.js";import"./Divider-CdAcoZC7.js";import"./Badge-CRZNSrTb.js";import"./index-Da6aHEGu.js";import"./_baseGetTag-Vd11opVv.js";import"./isArray-B8-3EjKQ.js";import"./colors-DQ3Fg32p.js";import"./type-Bla-MjNb.js";import"./useTheme-BEKHOijb.js";import"./_arrayLikeKeys-D1VNCqQv.js";import"./isTypedArray-ByrGcLa6.js";import"./_getNative-DasEbu43.js";import"./isObject--vsEa_js.js";import"./_baseAssignValue-FHd3r43K.js";import"./Tabs-DAyNH--b.js";import"./useMergedState-CgUORPOz.js";import"./KeyCode-c5NdJp32.js";import"./isEqual-Dep5ODJr.js";import"./omit-DXgDXInf.js";import"./index-Dyhh9AHL.js";import"./addEventListener-Bo24iwuP.js";import"./Portal-D8wmne6B.js";import"./regeneratorRuntime-Db7uVqx7.js";import"./focus-CYXBXHBm.js";import"./EllipsisOutlined-b76thkEd.js";import"./StatusInfoOutline-DkNhB2U3.js";import"./useIntersectionChildren-pCdsZkzO.js";import"./useResizeObserver-D7Kzed-Y.js";import"./Button-5gj0zGCY.js";import"./Dropdown-yU4zyNKg.js";import"./Loader-BAKI06gn.js";import"./index-Big1WK8N.js";import"./Toggle-Eb-x8KJq.js";import"./AdditionalContent-D8mdGYKB.js";import"./HelpMessage-BDMgYykP.js";import"./StatusWarningOutline-DZBsQffr.js";import"./StatusOkOutline-BY97zK-_.js";import"./wave-UOV-EV4B.js";import"./FormLabel-CbIm2vg-.js";import"./ArrowRight-BEnXFxcs.js";import"./v4-BoP187Zn.js";import"./button-BAxTNN6U.js";import"./useTranslation-Dw53Ppw7.js";import"./generateId-BXJELych.js";import"./index-Yjv5NYgV.js";import"./Markdown-ClKFB-bt.js";import"./shouldForwardProp-Cdy-RLhZ.js";import"./Search-CRfputd_.js";import"./Textbox-CiSXJj2M.js";import"./useGlobalStyles-DEUmoxMa.js";import"./InputMasked-D8D9xtt2.js";import"./input-DGppHEaE.js";import"./index-Chjiymov.js";import"./useThemedTextbox-BYob1ezR.js";import"./typesHelpers-tpz7Of7L.js";import"./useClassNamedTextbox-BF3bCW5I.js";import"./InputNumber-A1EHk-yb.js";import"./index-n9INunX3.js";import"./SearchOutlined-B9y5DpTW.js";import"./InputPassword-BFxa2OxO.js";import"./StatusNoThreadSolid-C5LpGryW.js";import"./StatusOkSolid-DJzDR_X2.js";import"./IconResolver-CpDxnNWD.js";import"./IconSearch-Q8lDUbKO.js";import"./Advertisement-DxrwA2nV.js";import"./Thread-BOKPntcK.js";import"./index-Cssqcy5n.js";import"./ResizeInput-BnfpkREt.js";import"./ToggleButton-Dkvqxjxr.js";import"./imaskDateOptionsGenerator-CoH4Iauf.js";import"./Field-BO-VwKc3.js";import"./Help-BgvF5da2.js";import"./ServicesNav-hDzq7Xz7.js";import"./ArrowRightMini-TpKHZ4Bk.js";import"./ArrowDown-BVSbMAcV.js";import"./useOverflowToggle-rQCt6Onq.js";import"./index-CN7Kufvi.js";import"./Table-97CD3Ayn.js";import"./pickAttrs-DnAQBe_Y.js";import"./Pagination-DOqGIzEf.js";import"./RightOutlined-gxGaU8nm.js";import"./List-Cw-5Mw6l.js";import"./iconUtil-DoPJgtlw.js";import"./useForceUpdate-gx4m1znX.js";import"./Tree-Cyb8Ctq9.js";import"./index-i1E_QK3p.js";import"./index-Cer6npnv.js";import"./Sider-jj8B-d_6.js";import"./index-DHcvwj5W.js";import"./_getTag-CUTRVHjL.js";import"./scrollTo-CEuyjzVR.js";import"./Card-GBwzvTyx.js";import"./Delete-_oNZk2wV.js";import"./Menu2-DsXgVnfs.js";import"./Checkbox-Do-DLq5U.js";import"./useId-Cx6sKQFO.js";import"./Radio-CNz1ONDI.js";import"./Skeleton-CUWfc03A.js";import"./Pagination-n7W10_va.js";import"./Select-B13SIuN5.js";import"./useImmutableRef-BIXcctB8.js";import"./Settings21-CYlo0v9M.js";import"./Chip-DcG0tbBg.js";import"./index-DTDcXzLg.js";import"./useThemedComponent-DJQmvhUZ.js";import"./Reload-CnoWTY4W.js";import"./Menu3-D_j6_NzN.js";import"./Modal-D-XTncG5.js";import"./Sidebar-DdPzy85h.js";import"./StatusOkOutline-CUifMYGX.js";import"./CrossM-Beuf-r69.js";import"./SegmentedButton-BKbCkT7h.js";import"./RangePicker-BhDRwbug.js";import"./RangeSeparator-Cu8xpODR.js";import"./WithGlobalStyles-8jCKP6tF.js";import"./dateFns-cHsw7tJk.js";import"./useThemedPicker-DsulEQ-N.js";import"./Calendar-D-rrr5ea.js";import"./Grid-DmDmEEmu.js";import"./Cross-BLEZBjld.js";import"./Plus-DC8O8B5N.js";import"./StatusWarningSolid-n_fNvEFY.js";import"./NotificationService-3r0zuu8w.js";import"./ArrowRightSmall-BxioeoNQ.js";import"./Browser-m8LNyy58.js";import"./Expand-D5im3img.js";import"./Bell-BH_PJbQk.js";import"./CodeCompare-7NLlXDcp.js";import"./SettingsGear-DmjgEAOL.js";import"./ExpandAll-DhSFqpSG.js";import"./ChartColumn-BrEV_pDa.js";import"./CheckPoint-B50AdMZg.js";import"./Clock-C4lcMYUf.js";import"./TreeNav-DJCmNFEH.js";import"./Tree-Dm6eZujc.js";import"./Copy-CDDETB_b.js";import"./Download2-BbwIP89T.js";import"./Edit-CD6Z7S2H.js";import"./StatusLevelMedium-E7xMC1Ax.js";import"./EngineeringStation-DXORa0ZA.js";import"./FileItem-BSYc7jJH.js";import"./Heart-C9aoESZZ.js";import"./Panel-Cq7Es6n8.js";import"./Servers-DaqsuJyV.js";import"./Wrap-BJpngl9J.js";import"./LockGroup-2Nrnyh-c.js";import"./Minus-DLBeNS6J.js";import"./Moon-CGY6XM4L.js";import"./Multidevice-Der5J8lG.js";import"./ProgressBar-Bq6cnFHM.js";import"./Menu-CpbHMU-p.js";import"./Submenu-DeapGFJV.js";import"./PlusM-CUWufDt5.js";import"./Printer-DGgQDlsS.js";import"./Server-LjH-TK1C.js";import"./Settings-C7TujFHv.js";import"./TopNavigation-CWBtnR46.js";import"./UserAccount-BEEqG-I6.js";import"./HorizontalNav-Byo4iAQi.js";import"./Youtube-DQNmKvxy.js";import"./AccordionPanel-BwZbLFw0.js";import"./LicenseCard-CbyLvROQ.js";import"./Status-BnBtsXGT.js";import"./Group-CevPxXkk.js";import"./Upload-Ckjoahe-.js";import"./UserGroup-BASUpQyK.js";import"./CodeViewer-X6bGtEiC.js";import"./StatusWarningSolid-D1WOH35M.js";import"./ExpandableText-9HNyEQ-8.js";import"./index-D5pYPtUW.js";import"./ToggleButtonGroup-CducOBjU.js";import"./Uploader-3nnTX5N0.js";import"./TimeInput-DY6vKEHl.js";import"./Notification-sdkZ3t18.js";import"./Placeholder-CJlcPtOG.js";import"./types-D1pYS17c.js";import"./TagReductionGroup-BVePS7UN.js";import"./KeyValue-BoDhVk-c.js";import"./Alert-B3JOf3OF.js";import"./Anchor-DjNwNW6I.js";import"./Breadcrumbs-Be6Em1ZG.js";import"./DetailsPage-Dx9YAf05.js";import"./FormTrigger-BCKukfIt.js";import"./Gallery-B69j4tSl.js";import"./Scrollbar-BPbgDtF2.js";import"./InformationCard-DVFwXB3s.js";import"./Label-BKUs2N88.js";import"./LoadingOverlay-DM7xnEXd.js";import"./Onboarding-C_zDO7jH.js";import"./PageHeader-2iLpejc3.js";import"./QuickFilter-DEuQniKy.js";import"./RangeTimeInput-HCK0A5pe.js";import"./Repeater-TI1asRDz.js";import"./SegmentedControl-ygWgW3sz.js";import"./Severity-CdqMIR4K.js";import"./StatusCard-Dii2okky.js";import"./StatusOkSolid-BSTEsPDH.js";import"./TenantFilter-Dmz3R8-j.js";import"./basic-data-transfer.addon-CPg8Hxcr.js";import"./TextDiff-CK3yLmvl.js";import"./TreeSelect-oCQJooc_.js";import"./WeeklySchedule-CNYLp5pG.js";import"./Wizard-BFtxk_35.js";import"./types-CHQbqp6R.js";import"./package-CfUo927x.js";import"./meta-DZKYBjFY.js";import"./resolveDesignControls-CFhBuB_d.js";const h={mode:{description:"Цветовой режим тега",type:"emerald | ai | red | marina | purple | marengo | grass | yellow | orange | violet | grey | neutral | ghost | filled | onLight | ghostInverted"},outlined:{description:"Контурный вариант тега",type:"true | false"},size:{description:"Размер тега",type:"medium | small | large"},state:{description:"Интерактивное состояние компонента",type:"hover | enabled | active | readonly | disabled"},invalid:{description:"Невалидное состояние тега",type:"false | true"},variant:{description:"Вариант отображения — с текстом или только с иконкой",type:"iconButton | button"},iconBefore:{description:"Видимость иконки перед текстом тега",type:"Boolean",defaultValue:"false"},dismissible:{description:"Видимость кнопки закрытия тега",type:"Boolean",defaultValue:"false"},text:{label:"✏️ text",description:"Текстовое содержимое тега",type:"Text",defaultValue:"Tag"},iconBefore_:{label:"🔄 iconBefore",description:"Слот для иконки перед текстом тега",type:"Instance Swap"},elementAfter:{description:"Видимость элемента после текста тега",type:"Boolean",defaultValue:"false"}},v={orientation:{description:"Направление расположения тегов в группе",type:"horizontal | vertical"}};function s(e){return i||d("Tabs",!1),i.TabPane||d("Tabs.TabPane",!0),o.jsxs(o.Fragment,{children:[o.jsx(g,{of:n,name:"Tag Docs"}),`
+`,o.jsxs(u,{children:[o.jsx(x,{title:"Tag",rtlSupported:!0,inBuilder:!0,builderInfo:"Tag используется под названием «Тег», a Tag.Group - «Группа тегов»"}),o.jsxs(i,{defaultActiveKey:"description",children:[o.jsx(i.TabPane,{tab:"Описание",children:o.jsx(t,{description:`
+**Tag** — компактный маркировочный элемент для категоризации, фильтрации и обозначения свойств контента
+
+**Tag** применяют для маркировки и категоризации контента: статусы объектов, метки фильтрации, свойства строк таблицы или карточек. Используйте для атрибутов, которые нужно показывать наглядно рядом с объектом — категорию, тип, уровень или состояние.
+
+Для набора меток в одной строке применяйте **Tag.Group**. Если места недостаточно и часть тегов нужно скрыть с индикатором «+N», используйте **TagReductionGroup**. Для компактного числового или статусного индикатора без развёрнутой текстовой метки выбирайте **Badge**.`})},"description"),o.jsxs(i.TabPane,{tab:"Структура",children:[o.jsx(t,{description:"**Tag** маркирует контент по измерению или свойству, используется для категоризации и фильтрации. Реализован на Ant Design Tag с темизацией Hexa UI. Доступны подкомпонент **Tag.Group** (группа тегов) и отдельный компонент **TagReductionGroup** (группа с редукцией при переполнении). Настраиваются **mode**, **size**, **outlined**, **disabled**, **readOnly**, **invalid**, **interactive**, **closable**, **icon**, **children** / **label**, **truncation** и **isResponsive**."}),o.jsx(t,{title:"mode",description:"Цветовой режим тега. Доступные значения: `neutral`, `purple`, `grey`, `marina`, `red`, `marengo`, `emerald`, `orange`, `yellow`, `violet`, `grass`, `ai`. По умолчанию — `neutral`.",previewGap:4,code:`
+        <Tag mode="neutral">neutral</Tag>
+        <Tag mode="emerald">emerald</Tag>
+        <Tag mode="marina">marina</Tag>
+        <Tag mode="red">red</Tag>
+        <Tag mode="marengo">marengo</Tag>
+        <Tag mode="orange">orange</Tag>
+        <Tag mode="yellow">yellow</Tag>
+        <Tag mode="violet">violet</Tag>
+        <Tag mode="grass">grass</Tag>
+        <Tag mode="purple">purple</Tag>
+        <Tag mode="grey">grey</Tag>
+        <Tag mode="ai">ai</Tag>
+      `}),o.jsx(t,{title:"size",previewGap:4,description:"Размер тега: влияет на высоту, отступы и размер кнопки закрытия. Доступные значения: `small`, `medium`. По умолчанию — `medium`.",code:`
+        <Tag size="small">small</Tag>
+        <Tag size="medium">medium</Tag>
+      `}),o.jsx(t,{title:"outlined",description:"Контурный вариант: прозрачный фон, рамка и текст в цвете режима. Доступные значения: `true`, `false`. По умолчанию — `false`.",code:`
+        <Tag mode="emerald">filled</Tag>
+        <Tag mode="emerald" outlined>
+          outlined
+        </Tag>
+      `}),o.jsx(t,{title:"disabled",description:"Недоступное состояние: тег отображается приглушённо и не реагирует на клики. Кнопка закрытия также недоступна. Доступные значения: `true`, `false`. По умолчанию — `false`.",code:`
+        <Tag mode="emerald">enabled</Tag>
+        <Tag mode="emerald" disabled>
+          disabled
+        </Tag>
+      `}),o.jsx(t,{title:"readOnly",description:"Состояние только для чтения: тег не реагирует на клики, кнопка закрытия недоступна, но семантически отличается от `disabled`. Доступные значения: `true`, `false`. По умолчанию — `false`.",code:`
+        <Tag mode="emerald">editable</Tag>
+        <Tag mode="emerald" readOnly>
+          readOnly
+        </Tag>
+      `}),o.jsx(t,{title:"invalid",description:"Невалидное состояние: рядом с текстом отображается иконка ошибки, тег не становится интерактивным. Доступные значения: `true`, `false`, `null`. По умолчанию состояние не задано (`null`).",code:`
+        <Tag mode="emerald">valid</Tag>
+        <Tag mode="emerald" invalid>
+          invalid
+        </Tag>
+      `}),o.jsx(t,{title:"interactive",description:"Включает интерактивные стили hover/active и устанавливает `tabIndex=0`. Доступные значения: `true`, `false`. По умолчанию — `false`. Тег также становится интерактивным при передаче **onClick**, даже если **interactive** не задан.",code:`
+        <Tag mode="emerald">static</Tag>
+        <Tag mode="emerald" interactive onClick={() => alert('clicked')}>
+          interactive
+        </Tag>
+      `}),o.jsx(t,{title:"onClick",description:"Обработчик клика по тегу. При наличии **onClick** тег получает интерактивные стили, если не заданы **disabled**, **readOnly** или **invalid**.",code:`
+        <Tag mode="emerald" onClick={() => alert('clicked')}>
+          clickable tag
+        </Tag>
+      `}),o.jsx(t,{title:"closable и onClose",description:"**closable** добавляет кнопку закрытия на базе **ActionButton**. **onClose** вызывается при нажатии на кнопку, если тег не в состоянии **disabled**. Кнопка закрытия недоступна при **disabled** или **readOnly**. Доступные значения **closable**: `true`, `false`. По умолчанию — `false`.",code:`
+        <Tag mode="emerald" closable onClose={() => alert('closed')}>
+          closable tag
+        </Tag>
+        <Tag mode="emerald" closable disabled>
+          closable disabled
+        </Tag>
+      `}),o.jsx(t,{title:"icon",description:"Иконка перед текстом тега. Принимает React-элемент; к нему добавляется класс `kl-components-tag-icon`. По умолчанию не задана.",code:`
+        <Tag mode="emerald" icon={<Placeholder />}>
+          with icon
+        </Tag>
+      `,scope:{Placeholder:j}}),o.jsx(t,{title:"children и label",description:"Текстовое содержимое тега через **children** или **label**. Если переданы оба, используется **children**. Принимают `ReactNode`.",code:`
+        <Tag mode="emerald">children content</Tag>
+        <Tag mode="emerald" label="label content" />
+      `}),o.jsx(t,{title:"truncation",description:"Усечение длинного текстового содержимого. Объект с полями: **maxChars** — максимальное количество символов (значение больше 50 ограничивается до 50); **truncationSymbol** — символ усечения, по умолчанию `...`; **tooltipPosition** — позиция **Tooltip** с полным текстом при усечении.",code:`
+        <Tag
+          mode="emerald"
+          truncation={{
+            maxChars: 20,
+            truncationSymbol: '...',
+            tooltipPosition: 'bottom',
+          }}
+        >
+          This is a very long tag text that will be truncated
+        </Tag>
+      `}),o.jsx(t,{title:"isResponsive",description:"Делает тег адаптивным по ширине контейнера через **TextReducer**: длинный текст усекается с тултипом. Доступные значения: `true`, `false`. По умолчанию — `false`.",code:`
+        <div style={{ width: 120 }}>
+          <Tag mode="emerald" isResponsive>
+            Responsive long tag
+          </Tag>
+        </div>
+      `})]},"composition"),o.jsxs(i.TabPane,{tab:"Properties",children:[o.jsx(T,{of:n}),o.jsx(f,{components:y})]},"properties"),o.jsxs(i.TabPane,{tab:"Дизайн",children:[o.jsx(t,{title:"Компонент в Pixso",titleSize:"H5",description:""}),o.jsxs(m,{direction:"vertical",gap:32,children:[o.jsxs(m,{direction:"vertical",gap:8,align:"stretch",children:[o.jsx(l,{type:"H3",children:"Tag"}),o.jsx(a,{rows:p(h)})]}),o.jsxs(m,{direction:"vertical",gap:8,align:"stretch",children:[o.jsx(l,{type:"H3",children:"Tag group"}),o.jsx(a,{rows:p(v)})]})]})]},"design"),o.jsx(i.TabPane,{tab:"Изменения",children:o.jsx(b,{component:"Tag"})},"changelog")]})]})]})}function Ie(e={}){const{wrapper:r}={...c(),...e.components};return r?o.jsx(r,{...e,children:o.jsx(s,{...e})}):s()}function d(e,r){throw new Error("Expected "+(r?"component":"object")+" `"+e+"` to be defined: you likely forgot to import, pass, or provide it.")}export{Ie as default};

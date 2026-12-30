@@ -1,0 +1,1 @@
+import{d as n}from"./iframe-CQjx8IA3.js";import"./preload-helper-Dp1pzeXC.js";var p=async(e,o)=>new Promise(r=>{n.render(e,o,()=>r(null))}),u=e=>{n.unmountComponentAtNode(e)};export{p as renderElement,u as unmountElement};

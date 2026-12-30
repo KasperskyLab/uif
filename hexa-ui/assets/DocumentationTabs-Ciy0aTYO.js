@@ -1,0 +1,1 @@
+import{T as a}from"./Tabs-DAyNH--b.js";import{R as n}from"./iframe-CQjx8IA3.js";import{p as s,g as m}from"./DocPageLayout-B1KwtxXP.js";const e=({defaultActiveKey:t,...o})=>n.createElement(a,{...o,destroyInactiveTabPane:!1,defaultActiveKey:s(m()).tabKey??t});e.TabPane=a.TabPane;e.TabPaneHead=a.TabPaneHead;export{e as D};

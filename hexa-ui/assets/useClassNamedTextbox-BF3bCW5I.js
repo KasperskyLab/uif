@@ -1,0 +1,1 @@
+import{j as l}from"./iframe-CQjx8IA3.js";const n=({className:t,disabled:e,readOnly:s,validationStatus:a="default",...o})=>{const x=l(t,a,{"kl6-textbox-disabled":e,"kl6-textbox-readonly":s});return{...o,disabled:e,readOnly:s,className:x}};export{n as u};

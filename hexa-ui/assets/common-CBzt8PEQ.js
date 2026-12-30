@@ -1,0 +1,1 @@
+const l=[{key:"default",label:"Default"},{key:"primary",label:"Primary",color:"primary"},{key:"secondary",label:"Secondary",color:"secondary"},{key:"disabled",label:"Disabled",color:"disabled"},{key:"critical",label:"Critical",color:"critical"},{key:"warning",label:"Warning",color:"warning"},{key:"positive",label:"Positive",color:"positive"}];export{l as c};

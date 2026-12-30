@@ -1,0 +1,36 @@
+import{R as e,U as I,G as _,ao as T,P as d,H as L,I as y}from"./iframe-CQjx8IA3.js";import"./DocRulesBlock-BRDLeytq.js";import{b as P,g as C}from"./propPresentation-ECMQlxR4.js";import{w as E}from"./withMeta-Ja_xMgSg.js";import{A as h}from"./DocPageLayout-B1KwtxXP.js";import{B as s}from"./Badge-CRZNSrTb.js";const S={designTokens:!0,useThemedHook:!1,unitTests:!1,screenshotTests:!1,migration:!1,apiTable:!1,storybook:!0,pixsoView:!0},q="AnchorNavigation",j="",z="AnchorNavigation — это вспомогательный компонент для ориентации пользователя внутри одной страницы. По своей сути AnchorNavigation — это карта страницы, которая отражает структуру контента, показывает взаимосвязь разделов и подразделов, помогает пользователю понимать, где он находится в рамках текущей страницы.",H="",$="",f={dod:S,component:q,description:j,usage:z,designLink:H,pixsoView:$},M={title:"Page Content",sectionCount:10,withNestedItems:!0,withElementAfter:!0,withLongLabels:!0},k={title:{control:"text",description:"Заголовок над списком пунктов навигации"},sectionCount:{control:{type:"number",min:1,max:20,step:1},description:"Количество разделов в демо Playground"},withNestedItems:{control:"boolean",description:"Показать вложенные пункты навигации"},withElementAfter:{control:"boolean",description:"Добавить Badge в elementAfter у части пунктов"},withLongLabels:{control:"boolean",description:"Добавить пункты с длинными подписями"}},m="Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.";function p({sectionCount:t,withElementAfter:n=!1,withLongLabels:r=!1,withNestedItems:i=!1}){const u=Math.max(1,Math.min(20,t)),o=Array(u).fill(0).map((c,a)=>({id:`section-${a+1}`,label:`Section ${a+1}`}));if(r&&o.length>3&&o.splice(3,0,{id:"two-line-text",label:"Pack my box with five dozen liquor jugs. ".repeat(2)},{id:"three-line-text",label:"The quick brown fox jumps over the lazy dog. ".repeat(2)}),n&&o.length>1&&(o[1]={...o[1],elementAfter:e.createElement(s,{mode:"critical",count:1})}),i&&o.length>=2){const c=Math.min(2,o.length-1),a=o[c].id;o[c]={...o[c],children:[{children:[{id:`${a}-subsubsection-1`,label:"Subsubsection"},{elementAfter:n?e.createElement(s,{mode:"resolved",text:"new"}):void 0,id:`${a}-subsubsection-2`,label:"The quick brown fox jumps over the lazy dog. ".repeat(2)}],id:`${a}-subsection-1`,label:"Subsection"},{elementAfter:n?e.createElement(s,{mode:"resolved",text:"new"}):void 0,id:`${a}-subsection-2`,label:"The quick brown fox jumps over the lazy dog. ".repeat(3)}]}}return o}const b=Array(20).fill(0).map((t,n)=>({id:`section-${n+1}`,label:`Section ${n+1}`}));b.splice(3,0,{id:"two-line-text",label:"Pack my box with five dozen liquor jugs. ".repeat(2)},{id:"three-line-text",label:"The quick brown fox jumps over the lazy dog. ".repeat(2)});b[1].elementAfter=e.createElement(s,{mode:"critical",count:1});b[8].children=[{children:[{id:"subsubsection-1",label:"Subsubsection"},{elementAfter:e.createElement(s,{mode:"resolved",text:"new"}),id:"subsubsection-2",label:"The quick brown fox jumps over the lazy dog. ".repeat(2)}],id:"subsection-1",label:"Subsection"},{elementAfter:e.createElement(s,{mode:"resolved",text:"new"}),id:"subsection-2",label:"The quick brown fox jumps over the lazy dog. ".repeat(3)}];const V=L.div`
+  & + & {
+    margin-top: 10px;
+  }
+`;function A(t,n=0){const r=n===0?I:n===1?_:T;return e.createElement(e.Fragment,{key:t.id},e.createElement(V,null,e.createElement(r,{id:t.id},t.label),e.createElement(d,{style:{marginTop:"1em"}},m),e.createElement(d,{style:{marginTop:"1em"}},m),e.createElement(d,{style:{marginTop:"1em"}},m)),t.children&&t.children.map(i=>A(i,n+1)))}function g(t){return t.map(n=>A(n))}try{p.displayName="buildPlaygroundItems",p.__docgenInfo={description:"",displayName:"buildPlaygroundItems",filePath:"/home/runner/work/uif/uif/packages/kaspersky-hexa-ui/src/anchor-navigation/stories/constants.tsx",methods:[],props:{sectionCount:{defaultValue:null,declarations:[{fileName:"kaspersky-hexa-ui/src/anchor-navigation/stories/constants.tsx",name:"TypeLiteral"}],description:"",name:"sectionCount",required:!0,tags:{},type:{name:"number"}},withElementAfter:{defaultValue:{value:"false"},declarations:[{fileName:"kaspersky-hexa-ui/src/anchor-navigation/stories/constants.tsx",name:"TypeLiteral"}],description:"",name:"withElementAfter",required:!1,tags:{},type:{name:"boolean"}},withLongLabels:{defaultValue:{value:"false"},declarations:[{fileName:"kaspersky-hexa-ui/src/anchor-navigation/stories/constants.tsx",name:"TypeLiteral"}],description:"",name:"withLongLabels",required:!1,tags:{},type:{name:"boolean"}},withNestedItems:{defaultValue:{value:"false"},declarations:[{fileName:"kaspersky-hexa-ui/src/anchor-navigation/stories/constants.tsx",name:"TypeLiteral"}],description:"",name:"withNestedItems",required:!1,tags:{},type:{name:"boolean"}}},tags:{}}}catch{}try{g.displayName="renderAnchorContent",g.__docgenInfo={description:"",displayName:"renderAnchorContent",filePath:"/home/runner/work/uif/uif/packages/kaspersky-hexa-ui/src/anchor-navigation/stories/constants.tsx",methods:[],props:{},tags:{}}}catch{}const B=C(k),N={argTypes:P(h,k),parameters:{badges:[y.stable,y.reviewedByDesign],docs:{page:E(f)},design:f.pixsoView}},O={title:"Hexa UI Components/AnchorNavigation",component:h,tags:["!autodocs"],includeStories:["Playground"],excludeStories:["anchorNavigationStorySettings"],...N,args:M},l={name:"Playground",parameters:{controls:{include:B,sort:"none"}},render:({title:t,sectionCount:n,withElementAfter:r,withLongLabels:i,withNestedItems:u})=>{const o=p({sectionCount:n,withElementAfter:r,withLongLabels:i,withNestedItems:u});return e.createElement(e.Fragment,null,e.createElement(d,{style:{marginBottom:"1em"}},m),e.createElement(h,{items:o,title:t},g(o)))}},F=["anchorNavigationStorySettings","Playground"];var w,x,v;l.parameters={...l.parameters,docs:{...(w=l.parameters)==null?void 0:w.docs,source:{originalSource:`{
+  name: 'Playground',
+  parameters: {
+    controls: {
+      include: anchorNavigationControlsOrder,
+      sort: 'none'
+    }
+  },
+  render: ({
+    title,
+    sectionCount,
+    withElementAfter,
+    withLongLabels,
+    withNestedItems
+  }) => {
+    const items = buildPlaygroundItems({
+      sectionCount,
+      withElementAfter,
+      withLongLabels,
+      withNestedItems
+    });
+    return <>
+        <P style={{
+        marginBottom: '1em'
+      }}>{dummyText}</P>
+
+        <AnchorNavigationComponent items={items} title={title}>
+          {renderAnchorContent(items)}
+        </AnchorNavigationComponent>
+      </>;
+  }
+}`,...(v=(x=l.parameters)==null?void 0:x.docs)==null?void 0:v.source}}};const Q=Object.freeze(Object.defineProperty({__proto__:null,Playground:l,__namedExportsOrder:F,anchorNavigationStorySettings:N,default:O},Symbol.toStringTag,{value:"Module"}));export{Q as A,b as a,N as b,m as d,g as r};

@@ -1,0 +1,1 @@
+import{r as f}from"./_getNative-DasEbu43.js";var i,s;function _(){if(s)return i;s=1;var r=f(),t=function(){try{var e=r(Object,"defineProperty");return e({},"",{}),e}catch{}}();return i=t,i}var n,o;function p(){if(o)return n;o=1;var r=_();function t(e,a,u){a=="__proto__"&&r?r(e,a,{configurable:!0,enumerable:!0,value:u,writable:!0}):e[a]=u}return n=t,n}export{_ as a,p as r};

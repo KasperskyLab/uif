@@ -1,0 +1,47 @@
+import{w as T}from"./withDesignControls-D75KR-0g.js";import{R as e,S as E}from"./iframe-CQjx8IA3.js";import{c as x,d as S}from"./HorizontalScroll-CJPZZri9.js";import{P as p,a as h,O as g,m as r,s as y}from"./PanelStoryLayout-CGNmzR05.js";import{P as t}from"./Panel-Cq7Es6n8.js";import{T as l}from"./Tabs-DAyNH--b.js";import{t as H}from"./index-CN7Kufvi.js";import"./preload-helper-Dp1pzeXC.js";import"./table-mock-data-xqQIdBtx.js";import"./_commonConstants-CcEYtSNc.js";import"./withMeta-Ja_xMgSg.js";import"./Markdown-ClKFB-bt.js";import"./_baseAssignValue-FHd3r43K.js";import"./_getNative-DasEbu43.js";import"./_baseGetTag-Vd11opVv.js";import"./isObject--vsEa_js.js";import"./shouldForwardProp-Cdy-RLhZ.js";import"./DocPageLayout-B1KwtxXP.js";import"./blocks-J8dKYMtf.js";import"./index-D1jF_161.js";import"./index-f68LiTJv.js";import"./TextReducer-B_Ah0P-K.js";import"./overflowWatcher-C4RSwsGu.js";import"./SubComponents-lU3_fb8u.js";import"./TextWithTruncation-DoBMvCPi.js";import"./Indicator-BQtaSDhW.js";import"./ArrowDownSolid-EjdtelV5.js";import"./ArrowRightSolid-DY7EksY-.js";import"./Divider-CdAcoZC7.js";import"./Badge-CRZNSrTb.js";import"./index-Da6aHEGu.js";import"./isArray-B8-3EjKQ.js";import"./colors-DQ3Fg32p.js";import"./type-Bla-MjNb.js";import"./useTheme-BEKHOijb.js";import"./_arrayLikeKeys-D1VNCqQv.js";import"./isTypedArray-ByrGcLa6.js";import"./DocRulesBlock-BRDLeytq.js";import"./Cross-BLEZBjld.js";import"./Grid-DmDmEEmu.js";import"./StatusOkOutline-CUifMYGX.js";import"./useMergedState-CgUORPOz.js";import"./KeyCode-c5NdJp32.js";import"./isEqual-Dep5ODJr.js";import"./omit-DXgDXInf.js";import"./index-Dyhh9AHL.js";import"./addEventListener-Bo24iwuP.js";import"./Portal-D8wmne6B.js";import"./regeneratorRuntime-Db7uVqx7.js";import"./focus-CYXBXHBm.js";import"./EllipsisOutlined-b76thkEd.js";import"./StatusInfoOutline-DkNhB2U3.js";import"./useIntersectionChildren-pCdsZkzO.js";import"./useResizeObserver-D7Kzed-Y.js";import"./Button-5gj0zGCY.js";import"./Dropdown-yU4zyNKg.js";import"./Loader-BAKI06gn.js";import"./index-Big1WK8N.js";import"./Toggle-Eb-x8KJq.js";import"./AdditionalContent-D8mdGYKB.js";import"./HelpMessage-BDMgYykP.js";import"./StatusWarningOutline-DZBsQffr.js";import"./StatusOkOutline-BY97zK-_.js";import"./wave-UOV-EV4B.js";import"./FormLabel-CbIm2vg-.js";import"./Tag-DYsScH5h.js";import"./index-DTDcXzLg.js";import"./Group-CevPxXkk.js";import"./ArrowRight-BEnXFxcs.js";import"./v4-BoP187Zn.js";import"./button-BAxTNN6U.js";import"./useTranslation-Dw53Ppw7.js";import"./generateId-BXJELych.js";import"./Table-97CD3Ayn.js";import"./pickAttrs-DnAQBe_Y.js";import"./Pagination-DOqGIzEf.js";import"./RightOutlined-gxGaU8nm.js";import"./List-Cw-5Mw6l.js";import"./iconUtil-DoPJgtlw.js";import"./SearchOutlined-B9y5DpTW.js";import"./useForceUpdate-gx4m1znX.js";import"./Tree-Cyb8Ctq9.js";import"./index-i1E_QK3p.js";import"./index-Cer6npnv.js";import"./Sider-jj8B-d_6.js";import"./index-DHcvwj5W.js";import"./_getTag-CUTRVHjL.js";import"./index-n9INunX3.js";import"./scrollTo-CEuyjzVR.js";import"./Card-GBwzvTyx.js";import"./Delete-_oNZk2wV.js";import"./Menu2-DsXgVnfs.js";import"./Checkbox-Do-DLq5U.js";import"./useId-Cx6sKQFO.js";import"./Radio-CNz1ONDI.js";import"./IconResolver-CpDxnNWD.js";import"./Placeholder-DQjZSD9i.js";import"./ToggleButton-Dkvqxjxr.js";import"./imaskDateOptionsGenerator-CoH4Iauf.js";import"./input-DGppHEaE.js";import"./index-Chjiymov.js";import"./InputNumber-A1EHk-yb.js";import"./useThemedTextbox-BYob1ezR.js";import"./typesHelpers-tpz7Of7L.js";import"./useClassNamedTextbox-BF3bCW5I.js";import"./useOverflowToggle-rQCt6Onq.js";import"./Skeleton-CUWfc03A.js";import"./Pagination-n7W10_va.js";import"./Select-B13SIuN5.js";import"./useGlobalStyles-DEUmoxMa.js";import"./IconSearch-Q8lDUbKO.js";import"./useImmutableRef-BIXcctB8.js";import"./Settings21-CYlo0v9M.js";import"./Search-CRfputd_.js";import"./Textbox-CiSXJj2M.js";import"./InputMasked-D8D9xtt2.js";import"./InputPassword-BFxa2OxO.js";import"./StatusNoThreadSolid-C5LpGryW.js";import"./StatusOkSolid-DJzDR_X2.js";import"./Chip-DcG0tbBg.js";import"./useThemedComponent-DJQmvhUZ.js";import"./Reload-CnoWTY4W.js";import"./Field-BO-VwKc3.js";import"./Help-BgvF5da2.js";import"./Menu3-D_j6_NzN.js";import"./Modal-D-XTncG5.js";import"./Sidebar-DdPzy85h.js";import"./CrossM-Beuf-r69.js";import"./SegmentedButton-BKbCkT7h.js";import"./RangePicker-BhDRwbug.js";import"./RangeSeparator-Cu8xpODR.js";import"./WithGlobalStyles-8jCKP6tF.js";import"./dateFns-cHsw7tJk.js";import"./useThemedPicker-DsulEQ-N.js";import"./ArrowRightMini-TpKHZ4Bk.js";import"./Calendar-D-rrr5ea.js";import"./Plus-DC8O8B5N.js";import"./StatusWarningSolid-n_fNvEFY.js";import"./NotificationService-3r0zuu8w.js";const ir={component:t,title:"Hexa UI Components/Panel/PanelGroup",...T({meta:y}),tags:["!autodocs"],argTypes:{resizeHandle:{control:!1},padding:{control:!1}},args:{closable:!1,title:"",resizeHandle:"right",parentLayout:!0,initialSize:350}},o={render:i=>e.createElement(p,null,e.createElement(t,{...i,resizable:!0,minimizable:!0},e.createElement(t,{resizeHandle:"bottom",title:"Top",closable:!1,resizable:!0,initialSize:250},r),e.createElement(t,{closable:!1,title:"Bottom",resizable:!1},r)),e.createElement(g,null))},a={render:i=>e.createElement(p,null,e.createElement(h,null,e.createElement(g,null),e.createElement(t,{...i,resizable:!0},e.createElement(t,{resizeHandle:"right",title:"Left",closable:!1,resizable:!0,initialSize:450},r),e.createElement(t,{closable:!1,title:"Right",resizable:!1},r)))),args:{resizeHandle:"top",initialSize:250}},m={render:i=>e.createElement(l,null,e.createElement(l.TabPane,{tab:e.createElement(l.TabPaneHead,{testId:"tab-1",text:"Tab"}),key:"1"},e.createElement(p,{style:{height:"500px"}},e.createElement(t,{...i,resizable:!0},e.createElement(t,{resizeHandle:"bottom",title:"Top",closable:!1,resizable:!0,initialSize:250},r),e.createElement(t,{closable:!1,title:"Bottom",resizable:!1},r)),e.createElement("div",{style:{flex:"1",overflowX:"auto",maxWidth:"100%",padding:"16px"}},e.createElement(E,{direction:"vertical",align:"start"},e.createElement(H,{dataSource:S,columns:x,resizingMode:"scroll",stickyHeader:-16}))))))},or=["PanelGroupVertical","PanelGroupHorizontal","PanelWithTable"];var n,s,c;o.parameters={...o.parameters,docs:{...(n=o.parameters)==null?void 0:n.docs,source:{originalSource:`{
+  render: args => <PanelsLayout>
+      <Panel {...args} resizable={true} minimizable={true}>
+        <Panel resizeHandle="bottom" title="Top" closable={false} resizable={true} initialSize={250}>{mockText}</Panel>
+        <Panel closable={false} title="Bottom" resizable={false}>{mockText}</Panel>
+      </Panel>
+      <OtherArea />
+    </PanelsLayout>
+}`,...(c=(s=o.parameters)==null?void 0:s.docs)==null?void 0:c.source}}};var b,d,u;a.parameters={...a.parameters,docs:{...(b=a.parameters)==null?void 0:b.docs,source:{originalSource:`{
+  render: args => <PanelsLayout>
+      <PanelsCol>
+        <OtherArea></OtherArea>
+        <Panel {...args} resizable={true}>
+          <Panel resizeHandle="right" title="Left" closable={false} resizable={true} initialSize={450}>{mockText}</Panel>
+          <Panel closable={false} title="Right" resizable={false}>{mockText}</Panel>
+        </Panel>
+      </PanelsCol>
+    </PanelsLayout>,
+  args: {
+    resizeHandle: 'top',
+    initialSize: 250
+  }
+}`,...(u=(d=a.parameters)==null?void 0:d.docs)==null?void 0:u.source}}};var P,z,f;m.parameters={...m.parameters,docs:{...(P=m.parameters)==null?void 0:P.docs,source:{originalSource:`{
+  render: args => <Tabs>
+      <Tabs.TabPane tab={<Tabs.TabPaneHead testId="tab-1" text="Tab" />} key="1">
+        <PanelsLayout style={{
+        height: '500px'
+      }}>
+          <Panel {...args} resizable={true}>
+            <Panel resizeHandle="bottom" title="Top" closable={false} resizable={true} initialSize={250}>{mockText}</Panel>
+            <Panel closable={false} title="Bottom" resizable={false}>{mockText}</Panel>
+          </Panel>
+          <div style={{
+          flex: '1',
+          overflowX: 'auto',
+          maxWidth: '100%',
+          padding: '16px'
+        }}>
+            <Space direction="vertical" align="start">
+              <Table dataSource={dataSource} columns={columns} resizingMode="scroll" stickyHeader={-16} />
+            </Space>
+          </div>
+
+        </PanelsLayout>
+      </Tabs.TabPane>
+    </Tabs>
+}`,...(f=(z=m.parameters)==null?void 0:z.docs)==null?void 0:f.source}}};export{a as PanelGroupHorizontal,o as PanelGroupVertical,m as PanelWithTable,or as __namedExportsOrder,ir as default};
