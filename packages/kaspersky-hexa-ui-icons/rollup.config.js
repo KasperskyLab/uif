@@ -26,7 +26,8 @@ export default {
     resolve(),
     commonjs(),
     typescript({
-      tsconfig: './tsconfig.json'
+      tsconfig: './tsconfig.json',
+      include: ['**/*.ts', '**/*.tsx']
     }),
     terser()
   ]

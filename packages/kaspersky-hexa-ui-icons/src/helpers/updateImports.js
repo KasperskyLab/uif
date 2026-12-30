@@ -13,8 +13,15 @@ const indexTemplate = (icon) => ({
   type: `export type TypeIcons${icon} = Exclude<keyof typeof Icons${icon}, 'default'>\n`
 })
 
+const getSizeFolders = (directory) => {
+  const children = fs.readdirSync(directory, { withFileTypes: true })
+  return children
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+}
+
 const createMainIndex = () => {
-  const folders = fs.readdirSync(rawDirectoryPath)
+  const folders = getSizeFolders(rawDirectoryPath)
 
   const imports = folders.reduce((acc, icon) =>
     acc + indexTemplate(icon).import, ''
@@ -31,7 +38,7 @@ const createMainIndex = () => {
 const fileExtReg = new RegExp('(.*)(\\.\\w*)$')
 
 const createFolderIndex = () => {
-  const folders = fs.readdirSync(rawDirectoryPath)
+  const folders = getSizeFolders(rawDirectoryPath)
   let typesAcc = ''
 
   folders.forEach((sizeFolder) => {
@@ -42,6 +49,9 @@ const createFolderIndex = () => {
     let exportAcc = ''
     let objectAcc = ''
     icons.forEach((icon) => {
+      if (icon.startsWith('.')) {
+        return
+      }
       const name = icon.match(fileExtReg)?.[1]
       if (name !== 'index') {
         typesAcc += `  '${sizeFolder}/${name}',\n`
