@@ -118,16 +118,6 @@
         "noGrouping": "Sans groupe",
         "apply": "Appliquer",
         "cancel": "Annuler",
-        "columnTitles": {
-        "name": "Nom",
-        "country": "Pays",
-        "age": "Âge",
-        "city": "Ville",
-        "date": "Date",
-        "isSortable": "Est triable",
-        "sorter": "Trieur",
-        "sorterIsSortable": "La fonction de tri est disponible"
-        },
         "filtering": {
           "add": "Ajouter",
           "addCondition": "Ajouter une condition",

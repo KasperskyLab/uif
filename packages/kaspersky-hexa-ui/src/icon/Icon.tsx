@@ -3,7 +3,7 @@ import { getIconPackFromWindows } from '@helpers/getIconPackFrowWindows'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import { shouldForwardProp } from '@helpers/shouldForwardProp'
 import { wrapperSpanCss } from '@src/icon/IconCss'
-import React, { ForwardedRef, forwardRef, useContext } from 'react'
+import React, { forwardRef, useContext } from 'react'
 import styled from 'styled-components'
 
 import { Placeholder } from '@kaspersky/hexa-ui-icons/16'
@@ -66,7 +66,7 @@ function getMapperIconObject (size: DeprecatedIconSizes, name: string): MappedOb
   }
 }
 
-const IconView = forwardRef<HTMLSpanElement, IconProps>((props: IconProps, ref: ForwardedRef<HTMLSpanElement>): JSX.Element => {
+const IconView = forwardRef<HTMLSpanElement, IconProps>((props, ref) => {
   const { size, testId, klId, color, onClick, name, cssConfig, themedColor, iconColor, testAttributes, ...rest } = props
   const svgCursor = onClick ? 'pointer' : ''
   const Icons: { [size: string]: { [name: string]: React.ComponentType<IconProps> } } = useContext(Context)?.icons

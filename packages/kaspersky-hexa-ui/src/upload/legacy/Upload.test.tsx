@@ -45,7 +45,7 @@ describe('Input - Upload - Basic ', () => {
 
     const uploadInput = container.querySelector(`[data-testid="${testId}"]`) as HTMLElement
     if (uploadInput) {
-      userEvent.upload(uploadInput, mockValidCSV)
+      await userEvent.upload(uploadInput, mockValidCSV)
 
       await waitFor(() => {
         expect(
@@ -71,7 +71,7 @@ describe('Input - Upload - Basic ', () => {
 
     const uploadInput = container.querySelector(`[data-testid="${testId}"]`) as HTMLElement
     if (uploadInput) {
-      userEvent.upload(uploadInput, mockValidCSV)
+      await userEvent.upload(uploadInput, mockValidCSV)
 
       await waitFor(() => {
         expect(

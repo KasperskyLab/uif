@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 // https://stackoverflow.com/questions/59394387/can-we-have-a-portal-in-next-js
 // https://github.com/vercel/next.js/tree/canary/examples/with-portals
-export const GalleryPortal: React.FC = ({ children }) => {
+export const GalleryPortal: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const ref = useRef<Element>()
   const [mounted, setMounted] = useState(false)
 

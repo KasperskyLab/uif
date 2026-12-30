@@ -2,7 +2,7 @@ import { DocMarkdownContent, DocMarkdownDescription } from '@sb/components/Docum
 import { mergeDocumentationLiveScope } from '@sb/components/Documentation/documentationLiveScope'
 import { type CodeBlockMode, Editor } from '@sb/components/Documentation/Editor'
 import { Text } from '@src/typography'
-import React, { ReactNode, useMemo } from 'react'
+import React, { CSSProperties, ReactNode, useMemo } from 'react'
 import styled from 'styled-components'
 
 const Block = styled.section`
@@ -47,6 +47,8 @@ export type DocExampleBlockProps = {
   previewDirection?: 'horizontal' | 'vertical'
   /** Отступ между компонентами в preview, px. По умолчанию — 16 */
   previewGap?: number
+  /** Выравнивание компонентов в preview */
+  previewAlign?: CSSProperties['alignItems'],
   /**
    * collapsed (по умолчанию) — превью; ссылка Show/Hide code под блоком;
    * visible — превью и кодовый блок;
@@ -71,6 +73,7 @@ export const DocExampleBlock: React.FC<DocExampleBlockProps> = ({
   maxCodeLines,
   previewDirection,
   previewGap,
+  previewAlign,
   codeBlock,
   mode,
   scope: additionalScope,
@@ -100,6 +103,7 @@ export const DocExampleBlock: React.FC<DocExampleBlockProps> = ({
           maxCodeLines={maxCodeLines}
           previewDirection={previewDirection}
           previewGap={previewGap}
+          previewAlign={previewAlign}
           codeBlock={codeBlock}
           mode={mode}
           scope={liveScope}

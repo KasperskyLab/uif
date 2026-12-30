@@ -50,6 +50,27 @@ export function SomeProductTable ({ columns }: ProductTableProps) {
 }
 ```
 
+#### Бесконечная прокрутка
+
+> **Пример в Storybook:** [Lazy Scroll with Data Source Function](./?path=/story/hexa-ui-components-table-infinitescroll--lazy-scroll-with-data-source-function)
+
+Ленивая догрузка строк таблицы при скролле, подходит для длинных таблиц, которые удобнее просматривать последовательно, вместо переключения постранично.
+
+```tsx
+<Table
+  columns={columns}
+  dataSourceFunction={dataSourceFunction}
+  pagination={{ infiniteScroll: true, pageSize: 50 }}
+/>
+```
+
+Таблица запрашивает page: 0, при прокрутке запрашивает следующую страницу
+и добавляет её строки к уже загруженным. Догрузка останавливается, когда таблица доходит до конца
+выдачи по totalCount.
+
+При смене фильтров, сортировки, поиска или группировки таблица снова запрашивает page: 0 и
+заменяет строки новым ответом.
+
 #### Что таблица передаёт в функцию
 
 В аргументе приходит всё, что нужно, чтобы собрать запрос к серверу:

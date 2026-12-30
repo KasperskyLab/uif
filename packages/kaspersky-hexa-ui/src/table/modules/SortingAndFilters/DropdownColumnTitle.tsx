@@ -1,40 +1,34 @@
-import { SetState } from '@helpers/hooks/useStateProps'
 import { shouldForwardProp } from '@helpers/shouldForwardProp'
-import { Dropdown, DropdownItemProps, DropdownProps } from '@src/dropdown'
-import cn from 'classnames'
-import React, { useEffect, useMemo, useState } from 'react'
+import { Button } from '@src/button'
+import {
+  Dropdown,
+  DropdownItemProps,
+  DropdownProps
+} from '@src/dropdown'
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
 import { ArrowDownMini, Filter, Sort2, Sort3 } from '@kaspersky/hexa-ui-icons/16'
 
-import {
-  EnumFilterType,
-  ITableProps,
-  TableColumn,
-  TableRecord
-} from '../../types'
-import {
-  EnumOption,
-  FilterApi,
-  FilterConfig,
-  FilterOperation,
-  FilterType
-} from '../Filters'
+import { TableRecord } from '../../types'
 import {
   convertColumnFiltersToFilterFromColumn,
-  getEnumFilters,
+  isEnumServerMode,
   isFilterConfig,
   isFilterFromColumn,
-  isSameItem,
-  resolveEnumOptions
+  isSameItem
 } from '../Filters/helpers'
-import { ActiveSorting, SortType } from '../SortingAndFilters'
+import { DropdownColumnTitleProps, SortType } from '../SortingAndFilters'
 
+import { useEnumColumnFilter } from './EnumColumnFilter'
 import {
-  createEnumFilter,
   FilterRow,
-  getEnumFilter,
   getStringWithCondition,
   TABLE_HEADER_TEST_ID_PREFIX as TEST_ID_PREFIX
 } from './helpers'
@@ -78,78 +72,6 @@ const TitleLine = styled.div`
   }
 `
 
-const removeValueFromEnumFilter = <T extends TableRecord = TableRecord> (
-  filterApi: FilterApi<T>,
-  { filterName, value }: { filterName: string, value: EnumOption['value'] }
-): void => {
-  const enumFilter = getEnumFilters(filterApi.getRootGroupFilters())
-    .filter(filter => filter.name === filterName)[0]
-
-  if (!enumFilter) return
-
-  const filterValue = enumFilter.value
-
-  if (Array.isArray(filterValue)) {
-    const newValue = filterValue.filter(item => item !== value)
-
-    if (newValue.length) {
-      if (newValue.length === 1) {
-        filterApi.updateFilter(enumFilter, { value: newValue[0], condition: FilterOperation.eq })
-      } else {
-        filterApi.updateFilter(enumFilter, { value: newValue })
-      }
-    } else {
-      filterApi.removeFilter(enumFilter)
-    }
-  } else {
-    filterApi.removeFilter(enumFilter)
-  }
-}
-
-const addValueToEnumFilter = <T extends TableRecord = TableRecord> (
-  filterApi: FilterApi<T>,
-  { filterName, value }: { filterName: string, value: EnumOption['value'] }
-): void => {
-  const enumFiltersForThisColumn = getEnumFilters(filterApi.getRootGroupFilters())
-    .filter(filter => filter.name === filterName)
-
-  if (!enumFiltersForThisColumn?.length) {
-    filterApi.addFilter(createEnumFilter(filterName, value))
-    return
-  }
-
-  const enumFilter = enumFiltersForThisColumn[0]
-  const filterValue = enumFilter.value
-
-  if (Array.isArray(filterValue)) {
-    filterApi.updateFilter(enumFilter, { value: [...filterValue, value] })
-  } else {
-    filterApi.updateFilter(enumFilter, { value: [filterValue, value], condition: FilterOperation.cont_or })
-  }
-}
-
-type DropdownColumnTitleProps<T extends TableRecord = TableRecord> = Pick<
-  TableColumn<T>,
-  'title' |
-  'columnId' |
-  'columnServerField' |
-  'isSortable' |
-  'filterName' |
-  'sortingAttributes' |
-  'filters' |
-  'allowMultipleFilters' |
-  'showEnumFiltersInColumn' |
-  'showFilterIcon' |
-  'closeDropdownOnSelect'
-> & {
-  columnKey: string,
-  filterApi?: FilterApi<T> | null,
-  hasMultichoiceEnumFilter: boolean,
-  enumOptionsGetter: EnumFilterType['getAvailableOptions']
-  activeSorting: ActiveSorting<T>,
-  setActiveSorting: SetState<ActiveSorting<T>>
-} & Pick<ITableProps<T>, 'klId' | 'testId' | 'onDropdownFiltersChange'>
-
 export const DropdownColumnTitle = function DropdownColumnTitleComponent <T extends TableRecord = TableRecord> ({
   testId,
   klId,
@@ -163,14 +85,15 @@ export const DropdownColumnTitle = function DropdownColumnTitleComponent <T exte
   filters: availableFilters,
   showEnumFiltersInColumn,
   filterApi,
-  enumOptionsGetter,
+  enumFilterType,
   hasMultichoiceEnumFilter,
   onDropdownFiltersChange,
   activeSorting,
   setActiveSorting,
   closeDropdownOnSelect = true,
   showFilterIcon,
-  allowMultipleFilters
+  allowMultipleFilters,
+  customDropdownItems
 }: DropdownColumnTitleProps<T>): React.ReactElement {
   const groupId = `column.${columnKey}`
 
@@ -178,14 +101,8 @@ export const DropdownColumnTitle = function DropdownColumnTitleComponent <T exte
 
   const [dropdownOpened, setDropdownOpened] = useState(false)
   const [filters, setFilters] = useState(filterApi?.getRootGroupFilters()!)
-  const [enumOptions, setEnumOptions] = useState<EnumOption[]>([])
 
-  useEffect(() => {
-    if (enumOptionsGetter && showEnumFiltersInColumn && dropdownOpened) {
-      resolveEnumOptions(enumOptionsGetter, undefined, columnKey)
-        .then(res => res && setEnumOptions(res))
-    }
-  }, [enumOptionsGetter, showEnumFiltersInColumn, dropdownOpened])
+  const closeDropdown = useCallback(() => setDropdownOpened(false), [])
 
   useEffect(() => {
     if (!filterApi) return
@@ -264,91 +181,24 @@ export const DropdownColumnTitle = function DropdownColumnTitleComponent <T exte
     return false
   }, [availableFilters, filters, filterApi, columnKey, allowMultipleFilters])
 
-  const enumFilters: DropdownItemProps[] | false = useMemo(() => {
-    if (filterItems || !filterApi || !showEnumFiltersInColumn || !enumOptions) return false
-
-    const buildItem = (option: EnumOption): DropdownItemProps => {
-      let isChecked: boolean
-      let onClick: () => void
-
-      if (hasMultichoiceEnumFilter) {
-        const enumFiltersForThisColumn = getEnumFilters(filters).filter(filter => filter.name === filterName)
-        isChecked = enumFiltersForThisColumn
-          .filter(filter => filter.condition === FilterOperation.eq || filter.condition === FilterOperation.cont_or)
-          .some(filter => Array.from([filter.value]).flat().includes(option.value))
-
-        onClick = () => {
-          if (isChecked) {
-            removeValueFromEnumFilter(filterApi, { filterName, value: option.value })
-          } else {
-            addValueToEnumFilter(filterApi, { filterName, value: option.value })
-          }
-        }
-      } else {
-        const enumFilter = getEnumFilter(filterName, option.value, filters)
-        isChecked = !!enumFilter
-
-        onClick = () => {
-          if (enumFilter) {
-            filterApi.removeFilter(enumFilter)
-          } else {
-            const newFilter = createEnumFilter(filterName, option.value)
-
-            if (allowMultipleFilters) {
-              filterApi.addFilter(newFilter)
-            } else {
-              if (!filters) return
-
-              const filtersWithoutThisColumn = filters.filter(filter => (
-                isFilterConfig(filter) && !(filter.name === filterName && filter.type === FilterType.Enum)
-              ))
-
-              const newFilters = [
-                ...filtersWithoutThisColumn,
-                newFilter
-              ]
-              filterApi.setExternalSidebarFilters(newFilters as FilterConfig[])
-            }
-          }
-        }
-      }
-
-      const postfix = `${TEST_ID_PREFIX}-${filterName}-enum-filter-${option.value}`
-      const itemTestId = getStringWithCondition(postfix, testId)
-
-      const shouldRenderCheckbox = hasMultichoiceEnumFilter || allowMultipleFilters
-
-      return {
-        testId: itemTestId,
-        key: itemTestId,
-        selected: !shouldRenderCheckbox && isChecked,
-        interactive: { baseStyles: true },
-        onClick: !shouldRenderCheckbox ? onClick : undefined,
-        children: shouldRenderCheckbox ? (
-          <FilterRow
-            isChecked={isChecked}
-            onClick={onClick}
-            name={option.label}
-          />
-        ) : option.label
-      }
-    }
-
-    const buildGroup = (option: EnumOption): DropdownItemProps => ({
-      title: option.label,
-      type: 'group',
-      key: `${option.label ?? 'group'}:${option.value}`,
-      children: option.options!.map(buildItem)
-    })
-
-    return enumOptions.map(option => (
-      option.options?.length ? buildGroup(option) : buildItem(option)
-    ))
-  }, [filterApi, filterName, filters, filterItems, enumOptions, hasMultichoiceEnumFilter])
+  const enumFilter = useEnumColumnFilter<T>({
+    filterApi,
+    filters,
+    filterName,
+    columnKey,
+    enumFilterType,
+    enabled: !filterItems && !!showEnumFiltersInColumn,
+    hasMultichoiceEnumFilter,
+    allowMultipleFilters: !!allowMultipleFilters,
+    dropdownOpened,
+    closeDropdown,
+    testId
+  })
 
   let sortIcon: null | React.ReactElement = null
   const filterIcon = showFilterIcon ?? (
-    (filterApi?.getGroupItems(groupId).length || getEnumFilters(filters).find(filter => filter.name === filterName))
+    (filterApi?.getGroupItems(groupId).length ||
+    filters?.filter(isFilterConfig).find(filter => filter.name === filterName))
       ? <Filter className="table-header-icon" testId={getStringWithCondition(`${TEST_ID_PREFIX}-${columnKey}-filtering-icon`, testId)} />
       : undefined
   )
@@ -431,41 +281,80 @@ export const DropdownColumnTitle = function DropdownColumnTitleComponent <T exte
       : <Sort2 testId={testIdValue} />
   }
 
-  const overlay: DropdownItemProps[] = useMemo(() => [
-    sortItems,
-    sortItems && filterItems && { type: 'divider', children: null } as DropdownItemProps,
-    (filterItems || enumFilters) && {
-      type: 'group',
-      title: t('table.columnDropdown.filters'),
-      children: filterItems || enumFilters
-    } as DropdownItemProps
-  ].filter(item => item !== false), [t, sortItems, filterItems, enumFilters])
+  const enumSearchItems = enumFilter.header && 'items' in enumFilter.header ? enumFilter.header.items : undefined
+  const hasEnumSearchItems = !!enumSearchItems?.length
+  const isServerMode = isEnumServerMode(enumFilterType?.getAvailableOptions, enumFilterType?.search)
+  const hasClientSearch = !isServerMode && !!enumFilterType?.search?.enabled
+
+  const header: DropdownProps['header'] = useMemo(() => {
+    if (!hasEnumSearchItems) return
+
+    return {
+      sticky: isServerMode || hasClientSearch,
+      items: [
+        ...(sortItems
+          ? [sortItems, { key: 'sorting-divider', type: 'divider', children: null } as DropdownItemProps]
+          : []),
+        { key: 'filters-title', type: 'group', title: t('table.columnDropdown.filters'), children: [] } as DropdownItemProps,
+        ...(isServerMode || hasClientSearch ? enumSearchItems : [])
+      ]
+    }
+  }, [t, hasEnumSearchItems, enumSearchItems, sortItems, isServerMode, hasClientSearch])
+
+  const overlay: DropdownItemProps[] = useMemo(() => {
+    const items: (DropdownItemProps | false)[] = []
+    const hasExtraItems = !!customDropdownItems?.length
+    const filters = filterItems || enumFilter.items
+
+    if (hasEnumSearchItems) {
+      if (enumFilter.items) items.push(...enumFilter.items)
+    } else {
+      if (sortItems) items.push(sortItems)
+      if (sortItems && filterItems) {
+        items.push({ key: 'sorting-divider', type: 'divider', children: null } as DropdownItemProps)
+      }
+      if (hasExtraItems) items.push(...customDropdownItems)
+      if (hasExtraItems && filters) {
+        items.push({ key: 'extra-items-divider', type: 'divider', children: null } as DropdownItemProps)
+      }
+      if (filters) {
+        items.push({
+          type: 'group',
+          title: t('table.columnDropdown.filters'),
+          children: filters
+        } as DropdownItemProps)
+      }
+    }
+
+    return items.filter((item): item is DropdownItemProps => item !== false)
+  }, [t, customDropdownItems, hasEnumSearchItems, sortItems, filterItems, enumFilter.items])
 
   const footer: DropdownProps['footer'] = useMemo(() => {
-    if (!filterApi || !filterItems && !enumFilters) return
+    if (!filterApi) return
+
+    if (!filterItems) return enumFilter.footer
+
     const testIdFooter = getStringWithCondition(`${TEST_ID_PREFIX}-filters-reset-button`, testId)
     const klIdFooter = getStringWithCondition(`${TEST_ID_PREFIX}-filters-reset-button`, klId)
 
     return {
-      type: 'action',
-      children: t('table.columnDropdown.resetFilters'),
-      testId: testIdFooter,
-      klId: klIdFooter,
       key: 'resetFiltersButton',
       sticky: true,
-      onClick: filterItems
-        ? () => {
-            filterApi.setExternalFilters([], groupId)
-          }
-        : () => {
-            const filtersWithoutThisColumn = filters.filter(filter => (
-              isFilterConfig(filter) && !(filter.name === filterName && filter.type === FilterType.Enum)
-            ))
-
-            filterApi.setExternalSidebarFilters(filtersWithoutThisColumn as FilterConfig[])
-          }
+      children: (
+        <Button
+          size="small"
+          mode="secondary"
+          onClick={() => { filterApi.setExternalFilters([], groupId) }}
+          testId={testIdFooter}
+          klId={klIdFooter}
+        >
+          {t('table.columnDropdown.reset')}
+        </Button>
+      )
     }
-  }, [t, filterItems, enumFilters, testId, klId, filterApi])
+  }, [t, filterItems, enumFilter.footer, testId, klId, filterApi])
+
+  const shouldCloseOnSelect = closeDropdownOnSelect && enumFilter.closeOnSelect
 
   return (
     <Dropdown
@@ -477,10 +366,12 @@ export const DropdownColumnTitle = function DropdownColumnTitleComponent <T exte
       selectedItemsKeys={[]}
       overlay={overlay}
       overlayStyle={{ minWidth: 'fit-content' }}
+      header={header}
       footer={footer}
+      closeOnSelect={shouldCloseOnSelect}
       testId={getStringWithCondition(`${TEST_ID_PREFIX}-${columnKey}-popup`, testId)}
       klId={getStringWithCondition(`${TEST_ID_PREFIX}-${columnKey}-popup`, klId)}
-      onOverlaySelect={closeDropdownOnSelect ? () => setDropdownOpened(false) : undefined}
+      onOverlaySelect={shouldCloseOnSelect ? closeDropdown : undefined}
     >
       <StyledColumn
         className="kl6-table-dropdown"

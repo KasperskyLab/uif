@@ -168,6 +168,22 @@ import {
       />
 
       <DocExampleBlock
+        title="buttonSettings"
+        description="Для каждой кнопки футера (**cancel**, **back**, **next**, **finish**) можно задать **disabled** или **loading**. Оба флага блокируют нажатие, а **loading** ещё и показывает индикатор. На последнем шаге вместо **next** применяется **finish**. Значение **false** не снимает блокировку «Назад» на первом шаге без **onBack** и не скрывает индикатор, пока выполняется **onNext**. Кнопка «Отмена» появляется только с **onCancel**."
+        code={`
+          <Wizard
+            view="page"
+            steps={[{ name: 'Сохранение', render: () => <>Сохраняем настройки…</> }]}
+            onCancel={() => alert('Сохранение отменено')}
+            buttonSettings={{
+              finish: { loading: true },
+              cancel: { disabled: true }
+            }}
+          />
+        `}
+      />
+
+      <DocExampleBlock
         title="footerAdditionalElement"
         description="**footerAdditionalElement** добавляет содержимое в свободную область футера."
         code={`

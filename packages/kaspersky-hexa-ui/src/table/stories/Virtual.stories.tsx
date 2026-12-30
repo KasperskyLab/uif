@@ -16,6 +16,7 @@ import { ITableProps } from '../types'
 import {
   BasicRowType,
   basicTwoColumns,
+  getBasicThirdColumn,
   Story,
   Wrapper
 } from './_commonConstants'
@@ -73,9 +74,7 @@ const columns = [
     width: 200
   },
   {
-    title: 'table.column3.name',
-    key: 'index',
-    dataIndex: 'index',
+    ...getBasicThirdColumn(),
     filters: [
       {
         name: 'Even',

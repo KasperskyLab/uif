@@ -25,7 +25,6 @@ function interpolateSelectCss (props: TreeSelectViewProps) {
 function interpolateTreeCss (props: TreeSelectViewProps) {
   const newProps = {
     checkable: !!props.treeCheckable,
-    cssConfig: props.cssConfig.tree,
     disableNodeBg: true
   }
 

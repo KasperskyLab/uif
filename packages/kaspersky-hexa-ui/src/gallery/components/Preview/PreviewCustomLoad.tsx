@@ -24,7 +24,7 @@ type PreviewCustomLoadProps = {
   isSelected?: boolean
 }
 
-const PreviewCustomLoadRaw = forwardRef<HTMLElement, PreviewCustomLoadProps>(
+const PreviewCustomLoadRaw = forwardRef<HTMLButtonElement, PreviewCustomLoadProps>(
   (
     {
       screen,

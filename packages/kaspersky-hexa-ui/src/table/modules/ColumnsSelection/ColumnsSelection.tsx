@@ -6,9 +6,12 @@ import { Search } from '@src/search'
 import { Sidebar } from '@src/sidebar'
 import { Space } from '@src/space'
 import { TableColumn, TableRecord, useTableContext, useTableUpdate } from '@src/table'
+import { ColumnState } from '@src/table/context/tableStore'
+import { isColumnReadonly } from '@src/table/helpers/common'
 import { getTabsConfig } from '@src/table/helpers/getTabsConfig'
-import { getPersistentStorageValue, updatePersistentStorage } from '@src/table/helpers/persistentStorage'
+import { updatePersistentStorage } from '@src/table/helpers/persistentStorage'
 import { Tabs } from '@src/tabs'
+import isEqual from 'lodash/isEqual'
 import React, {
   useEffect,
   useMemo,
@@ -18,6 +21,7 @@ import React, {
 import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
+import { useSaveColumnsState } from '../hooks/useSaveColumnsState'
 import { TableComponent } from '../index'
 import { getStringWithCondition } from '../SortingAndFilters/helpers'
 
@@ -26,7 +30,7 @@ import { ColumnsSelector, hasSelected } from './ColumnsSelector'
 import { GroupingSelector } from './GroupingSelector'
 import {
   getPreparedColumns,
-  saveColumnsState,
+  getPreparedGroupBy,
   SIDEBAR_SETTINGS_CLASS,
   sortColumns
 } from './helpers'
@@ -82,28 +86,41 @@ export const ColumnsSelection = <T extends TableRecord = TableRecord> (
   const prevPropsColumnsRef = useRef<TableColumn<T>[]>()
   const tableColumnsRef = useRef(props.columns!)
 
+  const [
+    showColumnsSelector,
+    prevCurrentPresetRef,
+    triggerResetWidth,
+    triggerPresetResetVersion
+  ] = useTableContext(state => [
+    state.showColumnsSelector,
+    state.presets.prevCurrentPresetRef,
+    state.triggerResetWidth,
+    state.presets.triggerPresetResetVersion
+  ])
+
+  const currentPresetSettings = prevCurrentPresetRef?.current?.settings
+  const presetColumnsState = currentPresetSettings?.columns
+  const presetGroupBy = currentPresetSettings?.groupBy
+
   const baseColumns = useMemo(() => (
     getPreparedColumns({
       nextPropsColumns: props.columns!,
       prevPropsColumns: prevPropsColumnsRef.current,
       tableColumns: tableColumnsRef.current,
       storageKey: props.storageKey,
-      expandableConfig: props.expandable
+      expandableConfig: props.expandable,
+      presetColumnsState
     })
-  ), [props.columns, props.storageKey, props.expandable])
+  ), [props.columns, props.storageKey, props.expandable, presetColumnsState, triggerPresetResetVersion])
 
   const baseGroupBy = useMemo(() => {
-    let newGroupBy = props.groupBy
-    if (props.storageKey) {
-      const storageValue = getPersistentStorageValue({
-        storageKey: props.storageKey,
-        featureKey: 'groupBy'
-      })
-      newGroupBy = newGroupBy ?? storageValue
-    }
-
-    return newGroupBy ?? props.defaultGroupBy ?? ''
-  }, [props.groupBy, props.defaultGroupBy, props.storageKey])
+    return getPreparedGroupBy({
+      externalGroupBy: props.groupBy,
+      defaultGroupBy: props.defaultGroupBy,
+      presetGroupBy,
+      storageKey: props.storageKey
+    })
+  }, [props.groupBy, props.defaultGroupBy, props.storageKey, presetGroupBy, triggerPresetResetVersion])
 
   const [draftColumns, setDraftColumns] = useState<TableColumn<T>[]>(baseColumns)
   const [draftGroupBy, setDraftGroupBy] = useState<string>(baseGroupBy)
@@ -117,7 +134,7 @@ export const ColumnsSelection = <T extends TableRecord = TableRecord> (
 
   const updateContext = useTableUpdate<T>()
 
-  const showColumnsSelector = useTableContext(state => state.showColumnsSelector)
+  const resetAppliedRef = useRef(false)
 
   const setTableColumns = (nextColumns: TableColumn<T>[]) => {
     tableColumnsRef.current = nextColumns
@@ -136,9 +153,8 @@ export const ColumnsSelection = <T extends TableRecord = TableRecord> (
         featureKey: 'groupBy',
         updatedValue: tableGroupBy
       })
-      saveColumnsState(tableColumns, props.storageKey)
     }
-  }, [tableColumns, tableGroupBy, props.storageKey, updateContext])
+  }, [tableGroupBy, props.storageKey, updateContext])
 
   useEffect(() => {
     if (activeTab === 'columns' && !showColumnsTab) {
@@ -153,9 +169,18 @@ export const ColumnsSelection = <T extends TableRecord = TableRecord> (
   }, [activeTab, showColumnsTab, showGroupingTab])
 
   useEffect(() => {
-    setTableColumns(baseColumns)
+    if (!isEqual(tableColumnsRef.current, baseColumns)) {
+      setTableColumns(baseColumns)
+    }
     setDraftColumns(baseColumns)
   }, [baseColumns])
+
+  useEffect(() => {
+    if (showColumnsSelector) {
+      setDraftColumns(tableColumnsRef.current)
+      setDraftGroupBy(tableGroupBy)
+    }
+  }, [showColumnsSelector])
 
   useEffect(() => {
     setTableGroupBy(baseGroupBy)
@@ -181,6 +206,7 @@ export const ColumnsSelection = <T extends TableRecord = TableRecord> (
     updateContext({ showColumnsSelector: false })
     props.onCloseColumnsSelector?.()
     setSearchValue('')
+    resetAppliedRef.current = false
   }
 
   const resetColumnsSettings = () => {
@@ -190,20 +216,35 @@ export const ColumnsSelection = <T extends TableRecord = TableRecord> (
       prevPropsColumns: undefined,
       tableColumns: props.columns!,
       storageKey: undefined,
-      expandableConfig: props.expandable
+      expandableConfig: props.expandable,
+      presetColumnsState
     })
+
     setDraftColumns(defaultColumns)
 
     // set original groupBy without LS
-    setDraftGroupBy(props.groupBy ?? props.defaultGroupBy ?? '')
+    const defaultGroupBy = getPreparedGroupBy({
+      externalGroupBy: props.groupBy,
+      defaultGroupBy: props.defaultGroupBy,
+      presetGroupBy
+    })
+    setDraftGroupBy(defaultGroupBy)
 
     props.onResetColumnsSettings?.()
+    resetAppliedRef.current = true
 
     setSearchValue('')
     setIsModalOpen(false)
   }
 
   const saveColumnsSelector = () => {
+    const wasReset = resetAppliedRef.current
+    resetAppliedRef.current = false
+
+    if (wasReset) {
+      updateContext({ triggerResetWidth: (triggerResetWidth ?? 0) + 1 })
+    }
+
     setTableColumns(draftColumns)
     setTableGroupBy(draftGroupBy)
     props.onGroupByChange?.(draftGroupBy)
@@ -242,6 +283,21 @@ export const ColumnsSelection = <T extends TableRecord = TableRecord> (
   const sortedColumns = useMemo(() => (
     sortColumns(tableColumns)
   ), [tableColumns])
+
+  const tableColumnsState = useMemo(() => sortedColumns.reduce((stateMap, column) => {
+    if (!isColumnReadonly(column)) {
+      stateMap[column.key] = {
+        show: column.show!, // show is set in baseColumns
+        sortIndex: column.sortIndex
+      }
+    }
+    return stateMap
+  }, {} as Record<string, Pick<ColumnState, 'show' | 'sortIndex'>>), [sortedColumns])
+
+  useSaveColumnsState({
+    columnsStateUpdates: tableColumnsState,
+    storageKey: props.storageKey
+  })
 
   return (
     <>

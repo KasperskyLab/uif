@@ -26,10 +26,10 @@ describe('Toggle', () => {
     expect(container.querySelector('[data-testid="test-id"]')).toBeInTheDocument()
   })
 
-  test('should call onChange when clicked', () => {
+  test('should call onChange when clicked', async () => {
     const handleChange = jest.fn()
     render(<Toggle klId={defaultProps.klId} onChange={handleChange}>{defaultProps.text}</Toggle>)
-    userEvent.click(screen.getByTestId(defaultProps.klId))
+    await userEvent.click(screen.getByTestId(defaultProps.klId))
     expect(handleChange).toHaveBeenCalledTimes(1)
   })
 
@@ -38,7 +38,7 @@ describe('Toggle', () => {
     expect(getToggleSwitch()).toBeDisabled()
   })
 
-  test('should be loading with loading prop', () => {
+  test('should be loading with loading prop', async () => {
     const handleChange = jest.fn()
     render(
       <Toggle loading onChange={handleChange}>
@@ -51,7 +51,7 @@ describe('Toggle', () => {
     ).toBeInTheDocument()
     expect(getToggleSwitch()).toBeDisabled()
 
-    userEvent.click(screen.getByText(defaultProps.text))
+    await userEvent.click(screen.getByText(defaultProps.text))
     expect(handleChange).not.toHaveBeenCalled()
   })
 

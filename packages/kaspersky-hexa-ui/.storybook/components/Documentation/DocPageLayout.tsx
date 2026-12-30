@@ -1,6 +1,6 @@
-import { ThemeProvider, useTheme } from '@design-system/theme'
+import { getBaseThemeKey, ThemeProvider, useTheme } from '@design-system/theme'
 import { themeColors } from '@design-system/tokens'
-import { ThemeKey } from '@design-system/types'
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { AnchorNavigation } from '@src/anchor-navigation'
 import type { AnchorItem } from '@src/anchor-navigation/types'
 import React, {
@@ -212,6 +212,7 @@ export const DocPageLayout: React.FC<DocPageLayoutProps> = ({
 }) => {
   const theme = useTheme()
   const docsThemeKey = useStorybookThemeKey(theme.key)
+  const docsBaseThemeKey = getBaseThemeKey(docsThemeKey)
   const textDirection = useStorybookTextDirection()
 
   const contentRef = useRef<HTMLDivElement>(null)
@@ -300,15 +301,15 @@ export const DocPageLayout: React.FC<DocPageLayoutProps> = ({
   return (
     <ThemeProvider theme={docsThemeKey}>
       <StyledAnchorNavigation
-        className={`hexa-docs-page ${docsThemeKey === ThemeKey.Dark ? 'theme-dark' : 'theme-light'}`}
+        className={getClassNameWithTheme('hexa-docs-page', docsThemeKey)}
         items={items}
         title={title}>
         <DocsPageOverrides
           $background="var(--bg--neutral--level_0)"
           $color="var(--fg--neutral--primary)"
-          $surface={themeColors.bg.alternative[docsThemeKey]}
-          $surfaceAlt={themeColors.bg.alternative2[docsThemeKey]}
-          $border={themeColors.elements['separator-bold-solid'][docsThemeKey]}
+          $surface={themeColors.bg.alternative[docsBaseThemeKey]}
+          $surfaceAlt={themeColors.bg.alternative2[docsBaseThemeKey]}
+          $border={themeColors.elements['separator-bold-solid'][docsBaseThemeKey]}
           $mutedColor="var(--fg--neutral--secondary)"
           $codeBg="var(--bg--neutral--level_2)"
         />

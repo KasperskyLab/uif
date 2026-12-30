@@ -20,8 +20,6 @@ const actionsButtons: ModalProps['actions'] = {
   }
 }
 
-const sleep = (ms = 100) => new Promise(resolve => setTimeout(resolve, ms))
-
 describe('Modal', () => {
   beforeEach(() => {
     jest.clearAllMocks()
@@ -259,7 +257,7 @@ describe('Modal', () => {
     const { baseElement, queryByText } = render(<TestModal />)
 
     // open modal
-    await userEvent.click(queryByText('Open Modal') as HTMLElement)
+    await act(async () => { await userEvent.click(queryByText('Open Modal') as HTMLElement) })
 
     const antModalWrap = baseElement.querySelector('.ant-modal-wrap')
     await waitFor(() => expect(queryByText('content')).toBeInTheDocument())
@@ -267,7 +265,7 @@ describe('Modal', () => {
 
     // close modal
     const modalCloseBtn = baseElement.querySelector('.ant-modal-close') as HTMLElement
-    await userEvent.click(modalCloseBtn)
+    await act(async () => { await userEvent.click(modalCloseBtn) })
 
     await waitFor(() => expect(antModalWrap).not.toBeVisible())
   })
@@ -321,20 +319,20 @@ describe('Modal', () => {
 
       await act(async () => {
         await userEvent.click(baseElement.querySelector('[data-testid="open-modal"]')!)
-        await sleep()
       })
 
-      expect(baseElement.querySelector('[data-testid="first-action"]')).toHaveFocus()
+      await waitFor(() => expect(baseElement.querySelector('[data-testid="first-action"]')).toHaveFocus())
     })
 
     it('should lose focus from the first button if there are user interactions with the modal content', async () => {
       const { baseElement } = render(<TestComponent />)
 
+      await act(async () => { await userEvent.click(baseElement.querySelector('[data-testid="open-modal"]')!) })
+
+      const input = await waitFor(() => baseElement.querySelector('[data-testid="input"]') as HTMLElement)
+
       await act(async () => {
-        await userEvent.click(baseElement.querySelector('[data-testid="open-modal"]')!)
-        await sleep()
-        await userEvent.type(baseElement.querySelector('[data-testid="input"]')!, 'lorem ipsum')
-        await sleep()
+        await userEvent.type(input, 'lorem ipsum')
       })
 
       expect(baseElement.querySelector('[data-testid="input"]')).toHaveFocus()

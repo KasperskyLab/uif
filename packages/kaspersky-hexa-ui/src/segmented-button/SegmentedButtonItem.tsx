@@ -1,54 +1,46 @@
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import cn from 'classnames'
 import React, { FC } from 'react'
-import styled from 'styled-components'
 
 import { Tooltip } from '../tooltip'
 
-import { segmentedButtonItemCss } from './segmentedButtonCss'
-import { SegmentedButtonItemProps, SegmentedButtonItemViewProps } from './types'
-import { useThemedSegmentedButton } from './useThemedSegmentedButton'
+import styles from './SegmentedButton.module.scss'
+import { SegmentedButtonItemProps } from './types'
 
-const StyledSegmentedButtonItem = styled.div.withConfig({
-  shouldForwardProp: (prop) => !['cssConfig', 'type'].includes(prop)
-})`
-  ${segmentedButtonItemCss}
-`
-
-export const SegmentedButtonItem: FC<SegmentedButtonItemProps> = (rawProps) => {
-  const props: SegmentedButtonItemViewProps = useThemedSegmentedButton(rawProps)
-  return <SegmentedButtonItemView {...props} />
-}
-
-const SegmentedButtonItemView: FC<SegmentedButtonItemViewProps> = (props) => {
-  const {
-    className,
-    id,
-    text,
-    selectedValues,
-    onChange,
-    value,
-    componentsBefore,
-    componentsAfter,
-    disabled,
-    cssConfig,
-    testId,
-    tooltip,
-    klId,
-    ...rest
-  } = props
-
-  const { testAttributes } = useTestAttribute(props)
+export const SegmentedButtonItem: FC<SegmentedButtonItemProps> = ({
+  className,
+  id,
+  text,
+  selectedValues,
+  onChange,
+  value,
+  componentsBefore,
+  componentsAfter,
+  disabled,
+  testId,
+  tooltip,
+  klId,
+  theme,
+  type,
+  size = 'medium',
+  ...props
+}) => {
+  const { testAttributes } = useTestAttribute({ ...props, testId, klId })
   const isChecked = selectedValues.includes(value)
 
   const button = (
-    <StyledSegmentedButtonItem
-      cssConfig={cssConfig}
-      className={cn(className, 'SegmentedButtonItem', {
-        'kl6-segmentedButton-item-disabled': disabled,
-        'kl6-segmentedButton-item-checked': isChecked
-      })}
-      type={rest.type}
+    <div
+      className={cn(
+        getClassNameWithTheme(className, theme),
+        'SegmentedButtonItem',
+        styles[size],
+        {
+          'kl6-segmentedButton-item-disabled': disabled,
+          'kl6-segmentedButton-item-checked': isChecked,
+          [styles.typeRadio]: type === 'radio'
+        }
+      )}
       data-checked={isChecked}
       data-value={value}
       {...testAttributes}
@@ -58,7 +50,8 @@ const SegmentedButtonItemView: FC<SegmentedButtonItemViewProps> = (props) => {
         data-testid={`${testId}-label`}
       >
         <input
-          {...rest}
+          {...props}
+          type={type}
           id={id}
           onChange={
             !disabled
@@ -67,6 +60,7 @@ const SegmentedButtonItemView: FC<SegmentedButtonItemViewProps> = (props) => {
           }
           data-testid={testId + '-input'}
           data-checked={isChecked}
+          checked={isChecked}
           value={value}
           disabled={disabled}
           className="kl6-segmentedButton-item-input"
@@ -87,7 +81,7 @@ const SegmentedButtonItemView: FC<SegmentedButtonItemViewProps> = (props) => {
           )
         }
       </label>
-    </StyledSegmentedButtonItem>
+    </div>
   )
 
   if (tooltip) {

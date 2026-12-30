@@ -18,7 +18,7 @@ const columnsManual = [
   basicTwoColumns[0],
   {
     key: 'note',
-    title: 'table.column2.name',
+    title: 'Second column',
     dataIndex: 'note',
     width: '30%',
     resizing: { disabled: true },
@@ -34,7 +34,7 @@ const columnsManual = [
   },
   {
     ...basicTwoColumns[1],
-    title: 'table.column3.name'
+    title: 'Third column'
   }
 ]
 

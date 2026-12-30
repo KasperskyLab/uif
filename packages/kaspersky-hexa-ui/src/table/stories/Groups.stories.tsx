@@ -21,6 +21,7 @@ import {
   basicArgTypes,
   basicDataSource,
   basicTwoColumns,
+  getBasicThirdColumn,
   Story
 } from './_commonConstants'
 
@@ -71,11 +72,7 @@ const columns = [
   {
     ...basicTwoColumns[1]
   },
-  {
-    title: 'table.column3.name',
-    key: 'index',
-    dataIndex: 'index'
-  }
+  getBasicThirdColumn()
 ]
 
 const dataSource = basicDataSource.slice(0, 50).map((item, index) => ({
@@ -111,7 +108,8 @@ const meta: Meta<ITableProps> = {
     },
     dataSource,
     columns,
-    groupBy: GROUP_BY
+    groupBy: GROUP_BY,
+    useDragDrop: true
   },
   argTypes: {
     groupBy: {
@@ -309,11 +307,15 @@ export const ResolveGroupingValue: Story = {
   args: {
     columns: modifyColumns(columns, 'name', {
       resolveGroupingValue: (row, groupBy) => row[groupBy].someInnerField,
-      sortGroupsFunction: undefined
+      sortGroupsFunction: undefined,
+      groupingPropertyPath: 'name.someInnerField'
     }),
     dataSource: dataSource.map(({ name, ...row }) => ({
       ...row,
-      name: { someInnerField: name }
+      name: {
+        someInnerField: name,
+        anotherInnerField: `anotherValue ${name}`
+      }
     }))
   }
 }

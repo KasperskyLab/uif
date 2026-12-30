@@ -40,7 +40,7 @@ describe('License Card', () => {
   })
 
   test('should render status icon in all modes', () => {
-    const modes: LicenseCardMode[] = ['valid', 'warning', 'expiresSoon', 'expired', 'finished']
+    const modes: LicenseCardMode[] = ['valid', 'warning', 'expiresSoon', 'expired', 'finished', 'notActivated']
 
     modes.forEach(mode => {
       const { container } = render(<DefaultLicenseCard mode={mode} />)

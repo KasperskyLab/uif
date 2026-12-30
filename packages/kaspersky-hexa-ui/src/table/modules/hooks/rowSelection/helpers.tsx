@@ -57,3 +57,11 @@ export const findRowByKey = <T extends TableRecord>(rows: T[], key: string): T |
 
   return null
 }
+
+export const getSelectedRootKeys = <T extends TableRecord = TableRecord>(rows: T[], selectedKeys: string[]): string[] => {
+  const selectedSet = new Set(selectedKeys)
+
+  return rows
+    .filter(root => selectedSet.has(root.key))
+    .map(root => root.key)
+}

@@ -1,7 +1,7 @@
 .header {
-  background-color: var(--top_navigation--background--enabled);
-  border-bottom: 1px solid var(--top_navigation--border--enabled);
-  color: var(--top_navigation--text--enabled);
+  background-color: var(--bg--neutral--level_0);
+  border-bottom: 1px solid var(--border--neutral--medium);
+  color: var(--fg--neutral--primary);
   height: 48px;
   flex: 0 0 auto;
   width: 100%;
@@ -36,7 +36,12 @@
 
   > span {
     position: absolute;
-    top: 3px;
-    right: 3px;
+    top: -4px;
+    inset-inline-end: -4px;
+
+    &.notificationIndicator {
+      top: 3px;
+      inset-inline-end: 3px;
+    }
   }
 }

@@ -31,14 +31,14 @@ import { MenuProps, NavItemData } from '../types'
 
 import { AppLogo } from './AppLogo'
 import { clickHandler } from './CustomItem'
-import { MenuStoryProps } from './Menu.stories'
+import { MenuStoryProps } from './helpers'
 import { getNotificationsIcon } from './Notifications'
 
 const RootLayout = styled(AntLayout)`
   height: 100vh;
   background: transparent;
   padding: 0;
-  margin: -24px;
+  margin: -8px;
 `
 
 const Layout = styled(Space)`

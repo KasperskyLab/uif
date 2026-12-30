@@ -1,10 +1,18 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  configure,
+  fireEvent,
+  screen,
+  waitFor
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 
-import { generatedData, MockRow, tableColumns } from '../__mocks__/filtersMockData'
+import { generatedData, MockRow, tableColumns } from '../__mocks__'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
-import { TableToolbarProps } from '../types'
+import { TableRowSelection, TableToolbarProps } from '../types'
+
+configure({ testIdAttribute: 'data-testid' })
 
 const defaultProps = {
   columns: tableColumns,
@@ -86,7 +94,7 @@ describe('Table ToolbarIntegration module', () => {
       }
     })
 
-    userEvent.click(table.toolbar.getRefreshButton() as Element)
+    await act(async () => { await userEvent.click(table.toolbar.getRefreshButton() as Element) })
 
     expect(refreshCallback).toHaveBeenCalledTimes(1)
   })
@@ -109,16 +117,16 @@ describe('Table ToolbarIntegration module', () => {
       }
     })
 
-    await act(async () => userEvent.click(table.toolbar.getImportExportButton()!))
+    await act(async () => { await userEvent.click(table.toolbar.getImportExportButton()!) })
 
     expect(onClick).toHaveBeenCalledTimes(1)
 
-    userEvent.click(screen.getByText('Import'))
+    await act(async () => { await userEvent.click(screen.getByText('Import')) })
     expect(onImport).toHaveBeenCalledTimes(1)
 
-    await act(async () => userEvent.click(table.toolbar.getImportExportButton()!))
+    await act(async () => { await userEvent.click(table.toolbar.getImportExportButton()!) })
 
-    userEvent.click(screen.getByText('Export'))
+    await act(async () => { await userEvent.click(screen.getByText('Export')) })
     expect(onExport).toHaveBeenCalledTimes(1)
   })
 
@@ -169,5 +177,81 @@ describe('Table ToolbarIntegration module', () => {
     const table = await TableTestingClass.render({ ...defaultProps, toolbar: { showColumns: true, right } })
 
     expect(table.query('[data-testid="right-custom"]')).toBeInTheDocument()
+  })
+})
+
+describe('Table ToolbarIntegration row selection data', () => {
+  const cascadeTreeData = [
+    {
+      ...generatedData[0],
+      key: 'g1',
+      children: [
+        {
+          ...generatedData[1],
+          key: 'p1',
+          children: [
+            { ...generatedData[2], key: 'c1' },
+            { ...generatedData[3], key: 'c2' }
+          ]
+        }
+      ]
+    },
+    { ...generatedData[4], key: 'leaf' }
+  ] as MockRow[]
+
+  const renderCascadeWithToolbar = async (rowSelection?: Partial<TableRowSelection<MockRow>>) => {
+    const getLeftItems = jest.fn()
+    getLeftItems.mockImplementation(async () => [
+      { type: 'button', key: 'export', label: 'Export', testId: 'export-btn' }
+    ])
+    const processSelection = jest.fn()
+
+    const table = await TableTestingClass.render<MockRow>({
+      columns: tableColumns,
+      dataSource: cascadeTreeData,
+      testId: 'test-table',
+      toolbar: { getLeftItems },
+      rowSelection: {
+        builtInRowSelection: true,
+        checkStrictly: false,
+        processSelection,
+        ...rowSelection
+      }
+    })
+    await table.rows.waitForData()
+
+    table.rows.clickExpandIcon('g1')
+    await table.rows.findByKey('p1')
+    table.rows.clickExpandIcon('p1')
+    await table.rows.findByKey('c1')
+
+    return { getLeftItems, processSelection, table }
+  }
+
+  it('should pass the whole checked subtree keys to getLeftItems when a parent is selected', async () => {
+    const { getLeftItems, processSelection, table } = await renderCascadeWithToolbar()
+
+    table.selection.toggleRow('p1')
+
+    await waitFor(() => {
+      const callbackData = processSelection.mock.lastCall[0]
+      expect(new Set(callbackData.selectedRowKeys)).toEqual(new Set(['p1', 'c1', 'c2', 'g1']))
+
+      const leftItemsParams = getLeftItems.mock.lastCall[0]
+      expect(new Set(leftItemsParams.selectedRowKeys)).toEqual(new Set(['p1', 'c1', 'c2', 'g1']))
+    })
+  })
+
+  it('should exclude disabled children from keys passed to getLeftItems', async () => {
+    const { getLeftItems, table } = await renderCascadeWithToolbar({
+      getCheckboxProps: row => ({ disabled: row.key === 'c2' })
+    })
+
+    table.selection.toggleRow('p1')
+
+    await waitFor(() => {
+      const leftItemsParams = getLeftItems.mock.lastCall[0]
+      expect(new Set(leftItemsParams.selectedRowKeys)).toEqual(new Set(['p1', 'c1', 'g1']))
+    })
   })
 })

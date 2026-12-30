@@ -7,7 +7,7 @@ import { Tag } from '../tag'
 
 import { severityTextLocalization } from './localization'
 import { SeverityCss } from './severityCss'
-import { SeverityProps, SeverityViewProps } from './types'
+import { SeverityProps } from './types'
 import { useThemedSeverity } from './useThemedSeverity'
 
 const StyledSeverity = styled(Tag).withConfig({
@@ -16,25 +16,18 @@ const StyledSeverity = styled(Tag).withConfig({
   ${SeverityCss}
 `
 
-export const Severity: FC<SeverityProps> = (rawProps: SeverityProps) => {
-  const themedProps = useThemedSeverity(rawProps)
-  const props = useTestAttribute(themedProps)
-  return <SeverityView {...props} />
-}
-
-const SeverityView: FC<SeverityViewProps> = ({
-  children,
-  mode,
-  testAttributes,
-  ...rest
-}: SeverityViewProps) => {
+export const Severity: FC<SeverityProps> = (rawProps) => {
+  const {
+    children,
+    mode,
+    testAttributes,
+    ...rest
+  } = useTestAttribute(useThemedSeverity(rawProps))
   const { t } = useTranslation()
-  // eslint-disable-next-line security/detect-object-injection
-  const modeDefaultText = t(severityTextLocalization[mode])
-  const content = children || modeDefaultText
+
   return (
     <StyledSeverity {...testAttributes} {...rest}>
-      {content}
+      {children || t(severityTextLocalization[mode])}
     </StyledSeverity>
   )
 }

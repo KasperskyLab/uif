@@ -15,7 +15,9 @@ export function getClassNameWithTheme (arg1: any, arg2?: any): string {
     theme = arg2
   }
 
-  const themeClassName = theme ? `theme-${theme}` : ''
+  const themeClassName = theme
+    ? (theme === 'b2c-dark' ? `theme-dark theme-${theme}` : `theme-${theme}`)
+    : ''
 
   return cn(className, themeClassName)
 }

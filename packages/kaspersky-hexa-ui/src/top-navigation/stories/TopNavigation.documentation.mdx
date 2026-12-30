@@ -21,7 +21,7 @@ import * as TopNavigationStories from './TopNavigation.stories'
 
 <DocPageLayout>
 
-  <DocPageHeader title="TopNavigation" />
+  <DocPageHeader title="TopNavigation" rtlSupported />
 
   <Tabs defaultActiveKey="description">
 
@@ -41,7 +41,7 @@ import * as TopNavigationStories from './TopNavigation.stories'
     <Tabs.TabPane tab="Структура" key="composition">
 
       <DocExampleBlock
-        description="**TopNavigation** объединяет логотип и название продукта, центральную область навигации и действия пользователя справа. Основные настройки: **logo**, **title**, **elementCentered**, **contentRight**, **notificationButtonProps**, **notificationIndicator**, **accountMenuProps** и **titleLinkURL**."
+        description="**TopNavigation** объединяет логотип и название продукта, центральную область навигации и действия пользователя справа. Основные настройки: **logo**, **title**, **elementCentered**, **contentRight**, **notificationButtonProps**, **accountMenuProps** и **titleLinkURL**."
       />
 
       <DocExampleBlock
@@ -101,14 +101,13 @@ import * as TopNavigationStories from './TopNavigation.stories'
       />
 
       <DocExampleBlock
-        title="notificationButtonProps и notificationIndicator"
-        description="**notificationButtonProps** добавляет кнопку уведомлений. **notificationIndicator** показывает на ней индикатор; по умолчанию — `false`."
+        title="notificationButtonProps"
+        description="**notificationButtonProps** добавляет кнопку уведомлений и управляет счетчиком на ней."
         code={`
           <TopNavigation
             logo={<AppLogo />}
             title="Kaspersky Next"
-            notificationButtonProps={{ onClick: () => alert('Notifications') }}
-            notificationIndicator
+            notificationButtonProps={{ onClick: () => alert('Notifications'), count: 2 }}
           />
         `}
         scope={{ AppLogo, TopNavigation }}

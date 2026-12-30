@@ -1,22 +1,22 @@
+import { useTheme } from '@design-system/theme/hooks'
 import { ThemeKey } from '@design-system/types'
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import { ActionButton } from '@src/action-button'
 import { SubmenuItemProps } from '@src/submenu'
 import Layout from 'antd/es/layout'
 import cn from 'classnames'
 import React, { createContext, useEffect, useState } from 'react'
-import styled from 'styled-components'
 
 import {
   ArrowDoubleLeft as MenuCollapse,
   ArrowDoubleRight as MenuExpand
 } from '@kaspersky/hexa-ui-icons/16'
 
-import { bottomWrapperCss, menuCss } from './menuCss'
+import styles from './Menu.module.scss'
 import { Nav, UserNav } from './Nav'
 import { SubmenuWrapper } from './SubmenuWrapper'
 import { HamburgerProps, MenuContextProps, MenuProps } from './types'
-import { useThemedMenu } from './useThemedMenu'
 
 export const Hamburger = ({ collapsed, className, ...props }: HamburgerProps): React.ReactElement => (
   <ActionButton
@@ -25,16 +25,6 @@ export const Hamburger = ({ collapsed, className, ...props }: HamburgerProps): R
     icon={collapsed ? <MenuExpand /> : <MenuCollapse />}
   />
 )
-
-const StyledAntSider = styled(Layout.Sider).withConfig({
-  shouldForwardProp: prop => !['cssConfig', 'showLogo'].includes(prop)
-})`
-  ${menuCss}
-`
-
-const BottomWrapper = styled.div`
-  ${bottomWrapperCss}
-`
 
 export const MenuContext = createContext<MenuContextProps>({
   menuActiveItem: '',
@@ -46,7 +36,8 @@ export const MenuContext = createContext<MenuContextProps>({
 export const Menu = (rawProps: MenuProps): JSX.Element => {
   const {
     applyAppTheme = false,
-    theme,
+    theme: _,
+    className,
     children,
     beforeItems,
     collapsed: extCollapsed,
@@ -64,7 +55,9 @@ export const Menu = (rawProps: MenuProps): JSX.Element => {
     favIcon,
     testAttributes,
     ...rest
-  } = useTestAttribute(useThemedMenu(rawProps))
+  } = useTestAttribute(rawProps)
+  const { key: appTheme } = useTheme()
+  const theme = applyAppTheme ? appTheme : ThemeKey.Dark
   const [submenuItems, setSubmenuItems] = useState<SubmenuItemProps[]>([])
   const [submenuMarginActive, setSubmenuMarginActive] = useState(false)
   const [submenuActive, setSubmenuActive] = useState(false)
@@ -85,6 +78,7 @@ export const Menu = (rawProps: MenuProps): JSX.Element => {
   return (
     <MenuContext.Provider value={{
       applyAppTheme,
+      theme,
       setSubmenuItems,
       setSubmenuMarginActive,
       setSubmenuActive,
@@ -93,14 +87,15 @@ export const Menu = (rawProps: MenuProps): JSX.Element => {
       menuActivePopupItem,
       setMenuActivePopupItem
     }}>
-      <StyledAntSider
+      <Layout.Sider
         {...testAttributes}
         {...rest}
         collapsed={collapsed}
-        className={cn({
-          'theme-dark': theme === ThemeKey.Dark,
-          'menu-submenu-margin': submenuMarginActive
-        })}>
+        className={cn(
+          getClassNameWithTheme(className, theme),
+          styles.menu,
+          { 'menu-submenu-margin': submenuMarginActive }
+        )}>
         {children}
         <Nav
           className="nav-scrollable"
@@ -125,12 +120,14 @@ export const Menu = (rawProps: MenuProps): JSX.Element => {
           />
         )}
         {minimizerBottom && (
-          <BottomWrapper><Hamburger
-            role="button"
-            name="hamburger"
-            collapsed={collapsed}
-            onClick={onCollapse}
-          /></BottomWrapper>
+          <div className={styles.bottomWrapper}>
+            <Hamburger
+              role="button"
+              name="hamburger"
+              collapsed={collapsed}
+              onClick={onCollapse}
+            />
+          </div>
         )}
         {Boolean(submenuItems.length) && (
           <SubmenuWrapper
@@ -138,7 +135,7 @@ export const Menu = (rawProps: MenuProps): JSX.Element => {
             active={submenuActive}
           />
         )}
-      </StyledAntSider>
+      </Layout.Sider>
     </MenuContext.Provider>
   )
 }

@@ -1,29 +1,76 @@
+@use "sass:map";
 @use '../../../design-system/tokens/typography.module.scss';
 
 @use 'RcDropdown.module.scss';
 @use 'RcMenu.module.scss';
 
-@mixin base-menu-item($selected) {
-  $postfix: '';
-  @if $selected {
-    $postfix: '_selected';
-  }
+$dropdown-tokens: (
+  default: (
+    bgEnabled: var(--bg--neutral--level_0),
+    bgHover: var(--bg--neutral--level_0_hover),
+    bgActive: var(--bg--neutral--level_0_active),
+    bgDisabled: var(--bg--neutral--level_0),
+    color: var(--fg--neutral--primary)
+  ),
+  selected: (
+    bgEnabled: var(--bg--accent_subtle--enabled),
+    bgHover: var(--bg--accent_subtle--hover),
+    bgActive: var(--bg--accent_subtle--active),
+    bgDisabled: var(--bg--neutral_transparent--level_2),
+    color: var(--fg--accent--bold)
+  )
+);
 
-  background: var(--dropdown_item--bg--enabled#{$postfix});
-  &, :global(.ant-dropdown-menu-submenu-title) {
-    color: var(--dropdown_item--text--enabled#{$postfix});
-  }
+@mixin base-menu() {
+  border-radius: var(--radius--m);
+  background: var(--bg--neutral--level_0);
+  box-shadow: 0px 8px 12px 0px var(--elevation--medium--2), 0px 0px 1px 0px var(--elevation--medium--1);
+}
 
-  &:hover {
-    background: var(--dropdown_item--bg--hover#{$postfix});
-    &, :global(.ant-dropdown-menu-submenu-title) {
-      color: var(--dropdown_item--text--hover#{$postfix});
+@mixin base-sticky-item($padding) {
+  z-index: 1;
+  padding: $padding;
+
+  &:global(.ant-dropdown-menu-submenu) { 
+    padding: 0;
+    > :global(.ant-dropdown-menu-submenu-title) {
+      padding: $padding;
     }
   }
+}
+
+@mixin base-li-item() {
+  padding: 6px 12px;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+@mixin base-menu-item($selected) {
+  $tokens: map.get($dropdown-tokens, $selected);
+
+  background: map.get($tokens, bgEnabled);
+  &:hover {
+    background: map.get($tokens, bgHover);
+  }
   &:active {
-    background: var(--dropdown_item--bg--active#{$postfix});
-    &, :global(.ant-dropdown-menu-submenu-title) {
-      color: var(--dropdown_item--text--active#{$postfix});
+    background: map.get($tokens, bgActive);
+  }
+
+  &, :global(.ant-dropdown-menu-submenu-title) {
+    color: map.get($tokens, color);
+  }
+
+  &:global(.ant-dropdown-menu-item-disabled),
+  &:global(.ant-dropdown-menu-submenu-disabled) {
+    &, &:hover, &:active {
+      &, :global(.ant-dropdown-menu-submenu-title) {
+        cursor: not-allowed;
+        color: var(--fg--neutral--tertiary);
+        background: map.get($tokens, bgDisabled);
+      }
     }
   }
 }
@@ -52,54 +99,75 @@
 
   &:global(.ant-dropdown) :global(.ant-dropdown-menu),
   &:global(.ant-dropdown-menu-submenu) :global(.ant-dropdown-menu) {
+    overscroll-behavior-y: none;
     text-align: start;
     min-width: 120px;
     max-width: 600px;
     margin: 0;
     padding: 0.01px 0;
-    border: none;
-    border-radius: 8px;
-    background: var(--dropdown--bg);
-    box-shadow: 0px 8px 12px 0px var(--elevation--medium--2), 0px 0px 1px 0px var(--elevation--medium--1);
+    border: 1px solid var(--border--neutral--medium);
+    @include base-menu();
 
-    > li {
-      padding: 6px 12px;
-      cursor: pointer;
-
-      &:first-child {
-        border-top-left-radius: 4px;
-        border-top-right-radius: 4px;
-
-        &:not(.dropdownItemStickyHeader) {
-          margin-top: 4px;
-        }
-      }
-      &:last-child {
-        border-bottom-left-radius: 4px;
-        border-bottom-right-radius: 4px;
-
-        &:not(.dropdownItemStickyFooter) {
-          margin-bottom: 4px;
-        }
-      }
-      &:focus-visible {
-        outline: none;
+    &:not(.hasFixedHeader) > li:first-child:not(.dropdownItemStickyFooter):not(.dropdownItemStickyHeader) {
+      margin-top: var(--spacing--padding_s);
+      &, & > :global(.ant-dropdown-menu-submenu-title) {
+        border-top-left-radius: var(--radius--s);
+        border-top-right-radius: var(--radius--s);
       }
     }
 
-    > li.dropdownGroupTitle {
-      padding: 10px 12px 6px;
-      cursor: default;
-      background: var(--dropdown_item--bg--enabled);
-      color: var(--dropdown--headline);
-      @extend .btm4;
+    &:not(.hasFixedFooter) > li:last-child:not(.dropdownItemStickyHeader):not(.dropdownItemStickyFooter) {
+      margin-bottom: var(--spacing--padding_s);
+      &, & > :global(.ant-dropdown-menu-submenu-title) {
+        border-bottom-left-radius: var(--radius--s);
+        border-bottom-right-radius: var(--radius--s);
+      }
+    }
+
+    > li {
+      @include base-li-item();
+
+      > li.dropdownGroupTitle,
+      &.dropdownStickyGroup .dropdownStickyList > li.dropdownGroupTitle {
+        padding: 10px 12px 6px;
+        cursor: default;
+        background: var(--bg--neutral--level_0);
+        color: var(--fg--neutral--secondary);
+        @extend .btm4;
+      }
+
+      &.dropdownStickyGroup {
+        padding: 0;
+        cursor: default;
+
+        &:first-child {
+          margin-top: 0;
+        }
+        &:last-child {
+          margin-bottom: 0;
+        }
+
+        .dropdownStickyList {
+          list-style: none;
+          margin: 0;
+          padding: 4px 0;
+
+          > li {
+            @include base-li-item();
+          }
+        }
+      }
+    }
+
+    > :global(.ant-dropdown-menu-submenu) {
+      padding: 0;
     }
 
     > :global(.ant-dropdown-menu-submenu) > :global(.ant-dropdown-menu-submenu-title) {
       display: flex;
       justify-content: space-between;
       gap: 4px;
-      padding: 0;
+      padding: 6px 12px;
 
       > svg {
         min-width: 16px;
@@ -115,12 +183,12 @@
 
     :global(.ant-dropdown-menu-item),
     :global(.ant-dropdown-menu-submenu) {
-      @include base-menu-item(false);
+      @include base-menu-item(default);
     }
 
     :global(.ant-dropdown-menu-item-active),
     :global(.ant-dropdown-menu-submenu-active) {
-      background: var(--dropdown_item--bg--hover);
+      background: var(--bg--neutral--level_0_hover);
       
       :global(.ant-dropdown-menu-submenu-title) {
         background: transparent;
@@ -129,45 +197,39 @@
 
     :global(.ant-dropdown-menu-item-selected.ant-dropdown-menu-item-selected),
     :global(.ant-dropdown-menu-submenu-open.ant-dropdown-menu-submenu-open) {
-      @include base-menu-item(true);
-    }
-
-    :global(.ant-dropdown-menu-item-disabled),
-    :global(.ant-dropdown-menu-submenu-disabled) {
-      &, &:hover, &:active {
-        &, :global(.ant-dropdown-menu-submenu-title) {
-          cursor: not-allowed;
-          background: var(--dropdown_item--bg--disabled);
-          color: var(--dropdown_item--text--disabled);
-        }
-      }
+      @include base-menu-item(selected);
     }
 
     .dropdownItemAction {
       &, &:hover, &:active {
-        color: var(--dropdown_item--text--enabled_selected);
+        color: var(--fg--accent--bold);
       }
     }
 
     .dropdownItemCustom {
       &, &:hover, &:active {
-        background: var(--dropdown_item--bg--enabled);
+        background: var(--bg--neutral--level_0);
       }
     }
 
     .dropdownItemStickyHeader {
-      position: sticky;
-      top: 0;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--divider--bg--light);
-      z-index: 1;
+      @include base-sticky-item(10px var(--spacing--padding_ml));
+      border-top-left-radius: var(--radius--m);
+      border-top-right-radius: var(--radius--m);
+      border-bottom: 1px solid var(--border--neutral--medium);
     }
 
     .dropdownItemStickyFooter {
-      position: sticky;
-      bottom: 0;
-      padding: 10px 12px;
-      border-top: 1px solid var(--divider--bg--light);
+      @include base-sticky-item(10px var(--spacing--padding_ml));
+      border-bottom-left-radius: var(--radius--m);
+      border-bottom-right-radius: var(--radius--m);
+      border-top: 1px solid var(--border--neutral--medium);
+    }
+
+    .dropdownInnerActions.dropdownItemStickyHeader,
+    .dropdownInnerActions.dropdownItemStickyFooter,
+    .dropdownStickyGroup {
+      background: var(--bg--neutral--level_0);
     }
 
     .dropdownDivider {
@@ -183,7 +245,7 @@
     .dropdownInnerActions {
       padding: var(--spacing--padding_sm) var(--spacing--padding_ml);
       @extend .btr3;
-      color: var(--dropdown_item--text--enabled);
+      color: var(--fg--neutral--primary);
     }
 
     &::before {
@@ -214,13 +276,32 @@
     }
   }
 
-  &:global(.ant-dropdown).dropdownMaxHeight :global(.ant-dropdown-menu) {
+  &:global(.ant-dropdown).dropdownMaxHeight .dropdownContent {
     max-height: var(--dropdown-max-height, 200px);
-    overflow-y: auto;
   }
 
   &:global(.ant-dropdown).dropdownMaxWidth :global(.ant-dropdown-menu) {
     max-width: var(--dropdown-max-width, 600px);
+  }
+
+  .dropdownContent {
+    display: flex;
+    flex-direction: column;
+    @include base-menu();
+
+    border: 1px solid var(--border--neutral--medium);
+
+    > :global(.ant-dropdown-menu) {
+      border: none;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+
+      &.dropdownScrollableArea {
+        min-height: 0;
+        overflow-y: auto;
+      }
+    }
   }
 }
 
@@ -250,6 +331,7 @@
     .textWrapper {
       display: flex;
       flex-direction: column;
+      max-width: 100%;
 
       .text {
         text-wrap: wrap;
@@ -261,7 +343,7 @@
 
       .description {
         white-space: pre-wrap;
-        color: var(--dropdown_item--text--description);
+        color: var(--fg--neutral--secondary);
         @extend .btr4;
       }
     }

@@ -59,7 +59,7 @@ const PreviewButtonStyled = styled.button`
   }
 `
 
-export const PreviewButton = forwardRef<HTMLElement, React.ComponentProps<typeof PreviewButtonStyled>>((props, ref) => {
+export const PreviewButton = forwardRef<HTMLButtonElement, React.ComponentProps<typeof PreviewButtonStyled>>((props, ref) => {
   const themedColors = useThemedColors()
   const hoverBackgroundColor = themedColors['text-icons-elements'].secondary2
   const hoverIconColor = themedColors['text-icons-elements']['primary-invert']

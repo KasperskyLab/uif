@@ -171,7 +171,7 @@ describe('Toolbar ', () => {
     expect(screen.queryByText('Tool 3')).not.toBeInTheDocument()
     expect(queryByTestId('item-4')).not.toBeInTheDocument()
 
-    act(() => userEvent.click(dropdown))
+    await act(async () => { await userEvent.click(dropdown) })
 
     await waitFor(() => expect(screen.queryByText('Tool 1')).toBeInTheDocument())
     await waitFor(() => expect(screen.queryByText('Tool 2')).toBeInTheDocument())
@@ -232,14 +232,14 @@ describe('Toolbar ', () => {
       <Toolbar testId={testId} left={itemsLeft} leftLimit={2} />
     )
 
-    act(() => userEvent.click(queryByTestId('toolbar-show-rest-items')))
+    await act(async () => { await userEvent.click(queryByTestId('toolbar-show-rest-items')) })
     await waitForDropdownToBeOpened()
-    act(() => userEvent.click(queryByTestId('item-4')))
+    await act(async () => { await userEvent.click(queryByTestId('item-4')) })
     await waitForDropdownToBeClosed()
-    act(() => userEvent.click(queryByTestId('toolbar-show-rest-items')))
+    await act(async () => { await userEvent.click(queryByTestId('toolbar-show-rest-items')) })
     await waitForDropdownToBeOpened()
     expect(document.body.querySelector('.ant-dropdown-menu-item-selected')).not.toBeInTheDocument()
-    act(() => userEvent.click(queryByTestId('item-4')))
+    await act(async () => { await userEvent.click(queryByTestId('item-4')) })
     await waitForDropdownToBeClosed()
   })
 

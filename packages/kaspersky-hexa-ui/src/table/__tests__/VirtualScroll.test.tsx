@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react'
 
-import { tableColumns } from '../__mocks__/filtersMockData'
+import { tableColumns } from '../__mocks__'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
 
 describe('Table virtualizedtableforantd4 (VTable)', () => {

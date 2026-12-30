@@ -46,7 +46,13 @@ import {
   SelectInnerWrapper,
   SelectWrapper
 } from './selectCss'
-import { OptionAction, OptionType, SelectProps, SelectViewProps } from './types'
+import {
+  OptionAction,
+  OptionProp,
+  OptionType,
+  SelectProps,
+  SelectViewProps
+} from './types'
 import { useThemedSelect } from './useThemedSelect'
 
 const OPTION_ACTION_WIDTH = 16
@@ -77,8 +83,10 @@ export const Select = forwardRef<HTMLElement, SelectProps>((props, ref) => {
     onLoadMore,
     options,
     cssConfig,
+    value,
     ...rest
   } = useTestAttribute(useThemedSelect(props))
+  const selectMode = props.mode
 
   // once - to prevent next trigger after user scrolls out and in
   const handleLoadMore = useMemo(() => once(() => {
@@ -87,7 +95,7 @@ export const Select = forwardRef<HTMLElement, SelectProps>((props, ref) => {
   const isMultiSelect = props.mode === 'multiple' || props.mode === 'tags'
 
   function renderOption (props: OptionType) {
-    const { testAttributes, ...option } = useTestAttribute(props)
+    const { testAttributes, highlightAsActive, ...option } = useTestAttribute(props)
     if (option.options) {
       return (
         <RcOptGroup key={option.value} label={option.label} {...testAttributes}>
@@ -111,7 +119,10 @@ export const Select = forwardRef<HTMLElement, SelectProps>((props, ref) => {
         label={typeof option.label === 'string' ? option.label.trim() : option.label}
         data-label={option.dataLabel ?? extractText(option.label).trim()}
         role="option"
-        className={styles.option}
+        data-selected={selectMode === 'combobox' ? option.value === value : undefined}
+        className={cn(styles.option, {
+          'ant-select-item-option-active ant-select-item-option-selected': highlightAsActive
+        })}
       >
         <OptionContent>
           {isMultiSelect && <MultiSelectCheckBox />}
@@ -149,8 +160,26 @@ export const Select = forwardRef<HTMLElement, SelectProps>((props, ref) => {
     )
   }
 
+  const renderCustomOption = useCallback((t: (key: string) => string, value: string) => {
+    const query = value ? (String(value)).trim().toLocaleLowerCase() : value
+    if (!query || !options) return null
+
+    const optionExists = options.find((opt) =>
+      String(opt.value).toLocaleLowerCase() === query.toLocaleLowerCase())
+
+    const trimmed = (String(value)).trim()
+    if (trimmed && !optionExists) {
+      return renderOption({
+        label: `${t('select.useCustomPrefix')}${trimmed}${t('select.useCustomPostfix')}`,
+        value: trimmed,
+        highlightAsActive: true
+      })
+    }
+    return null
+  }, [options, renderOption])
+
   return (
-    <SelectView {...rest} ref={ref} mode={props.mode} cssConfig={cssConfig}>
+    <SelectView {...rest} ref={ref} mode={props.mode} cssConfig={cssConfig} value={value} renderCustomOption={renderCustomOption}>
       {children || options?.map(renderOption)}
       {hasMore && (
         <RcOption key="loading-more-option" disabled>
@@ -198,6 +227,7 @@ const SelectView = forwardRef<HTMLElement, SelectViewProps>(({
   validationStatus = 'default',
   value,
   virtual = false,
+  renderCustomOption,
   ...rest
 }: SelectViewProps, ref: any) => {
   useGlobalStyles()
@@ -220,7 +250,7 @@ const SelectView = forwardRef<HTMLElement, SelectViewProps>(({
 
   const selectWrapperRef = useRef<HTMLDivElement>(null)
 
-  const handleScrollAndWheel = useCallback((event) => {
+  const handleScrollAndWheel = useCallback((event: any) => {
     if (event?.target?.closest('.dropdown-custom')) {
       return
     }
@@ -256,7 +286,7 @@ const SelectView = forwardRef<HTMLElement, SelectViewProps>(({
     autoClearSearchValue && setSearchValue('')
   }
 
-  const handleOnChange = useCallback((value, option) => {
+  const handleOnChange = useCallback<NonNullable<SelectProps['onChange']>>((value, option) => {
     let result = value
     if (allowNonUniqueValues && Array.isArray(result)) {
       if (Array.isArray(preparedValue) && preparedValue.length < result.length) {
@@ -351,6 +381,15 @@ const SelectView = forwardRef<HTMLElement, SelectViewProps>(({
 
   const loadingErrorContent = loadingError && <LoadingErrorContent cssConfig={cssConfig}>{loadingError}</LoadingErrorContent>
 
+  const filterOptionHandler = useCallback((inputValue: string, option: OptionProp) => {
+    if (filterOption && typeof filterOption === 'function') return filterOption(inputValue, option)
+    const query = inputValue.trim().toLowerCase()
+    const label = String(option?.label ?? option?.children ?? '').toLowerCase()
+    const val = String(option?.value ?? '').toLowerCase()
+
+    return label.includes(query) || val.includes(query)
+  }, [filterOption])
+
   return (
     <SelectWrapper ref={ref}>
       <SelectInnerWrapper ref={selectWrapperRef}>
@@ -365,13 +404,14 @@ const SelectView = forwardRef<HTMLElement, SelectViewProps>(({
           cssConfig={cssConfig}
           data-validationstatus={validationStatus}
           data-value={preparedValue}
+          defaultActiveFirstOption={mode === 'combobox' ? true : undefined}
           disabled={disabled || readOnly}
           dropdownAlign={{ offset: [0, placement?.includes('top') ? -8 : 8] }}
           dropdownClassName={cn('dropdown-custom', dropdownClassName, rootHashClass, {
             'dropdown-loading': loading
           })}
           dropdownRender={renderDropdownMenu}
-          filterOption={filterOption as never}
+          filterOption={(mode === 'combobox' ? filterOptionHandler : filterOption) as never}
           getPopupContainer={
             getPopupContainer ??
             config.getPopupContainer ??
@@ -392,7 +432,7 @@ const SelectView = forwardRef<HTMLElement, SelectViewProps>(({
           onKeyDown={handleKeyDown}
           open={closeOnParentScroll ? initialOpen : open}
           optionFilterProp={optionFilterProp}
-          optionLabelProp={optionLabelProp}
+          optionLabelProp={mode === 'combobox' ? undefined : optionLabelProp}
           placement={placement}
           prefixCls="ant-select"
           searchValue={searchValue}
@@ -407,7 +447,12 @@ const SelectView = forwardRef<HTMLElement, SelectViewProps>(({
           {...rest}
           {...testAttributes}
         >
-          {loadingError ? null : children}
+          {loadingError ? null : (
+            <>
+              {mode === 'combobox' && renderCustomOption ? renderCustomOption(t, preparedValue as string) : null}
+              {children}
+            </>
+          )}
         </StyledSelect>
       </SelectInnerWrapper>
     </SelectWrapper>

@@ -118,16 +118,6 @@
         "noGrouping": "بدون تجميع",
         "apply": "تطبيق",
         "cancel": "إلغاء",
-        "columnTitles": {
-        "name": "الاسم",
-        "country": "الدولة",
-        "age": "العمر",
-        "city": "المدينة",
-        "date": "التاريخ",
-        "isSortable": "قابل للفرز",
-        "sorter": "أداة الفرز",
-        "sorterIsSortable": "الفرز متاح"
-        },
         "filtering": {
           "add": "إضافة",
           "addCondition": "إضافة شرط",

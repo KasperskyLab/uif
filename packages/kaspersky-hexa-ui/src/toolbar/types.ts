@@ -1,8 +1,9 @@
 import { ThemeKey } from '@design-system/types'
-import { TestingProps } from '@helpers/typesHelpers'
+import { MakePartial, TestingProps } from '@helpers/typesHelpers'
 import { ButtonProps } from '@src/button/types'
 import { DropdownItemProps, DropdownProps } from '@src/dropdown/types'
 import { IconProps } from '@src/icon/types'
+import { IndicatorMode } from '@src/indicator/types'
 import { LinkProps } from '@src/link/types'
 import { SearchProps } from '@src/search/types'
 import { ToggleButtonProps } from '@src/toggle-button/types'
@@ -36,6 +37,7 @@ type ToolbarButtonCommonProps = {
   className?: string,
   iconBefore?: ReactNode,
   iconAfter?: ReactNode,
+  indicatorMode?: IndicatorMode,
   disabled?: boolean,
   onClick?: MouseEventHandler<HTMLElement>,
   tooltip?: string,
@@ -106,19 +108,23 @@ export interface ImportExportButtonProps extends ToolbarVariantButtonProps {
   onClick?: MouseEventHandler<HTMLElement>
 }
 
+type ImportExportDropdownButtonProps = MakePartial<Pick<DropdownItemProps, 'onClick' | 'children' | 'disabled'>, 'children'>
+
 export interface ImportExportDropdownProps extends Omit<DropdownProps, 'overlay'> {
   /** Called after clicking on ImportExportButton */
   onClick?: MouseEventHandler<HTMLElement>,
   /** Switch ImportExportButton, true - dropdown, false - button */
   dropdown: true,
-  /** Called after clicking on ImportButton */
+  /** @deprecated Use importButtonProps.onClick instead */
   onImport?: DropdownItemProps['onClick'],
-  /** Called after clicking on ExportButton */
-  onExport?: DropdownItemProps['onClick']
-  /** Text for ExportButton */
+  /** @deprecated Use exportButtonProps.onClick instead */
+  onExport?: DropdownItemProps['onClick'],
+  /** @deprecated Use exportButtonProps.children instead */
   buttonExportText?: string,
-  /** Text for ImportButton */
-  buttonImportText?: string
+  /** @deprecated Use importButtonProps.children instead */
+  buttonImportText?: string,
+  importButtonProps?: ImportExportDropdownButtonProps,
+  exportButtonProps?: ImportExportDropdownButtonProps
 }
 
 export type ToolbarVariants = {

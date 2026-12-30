@@ -11,7 +11,7 @@ import { Sidebar } from '@src/sidebar'
 import { Space } from '@src/space'
 import { H3 } from '@src/typography'
 import { Meta, StoryObj } from '@storybook/react'
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
@@ -57,7 +57,7 @@ export const Basic: Story = {
 }
 
 export const WithIconAndNumber: Story = {
-  render: (args) => <Tabs {...args}>{pane('1', <Tabs.TabPaneHead text="Tab" iconBefore={<Placeholder />} />)}{pane('2', <Tabs.TabPaneHead text="Tab" iconAfter={<Placeholder />} />)}{pane('3', <Tabs.TabPaneHead text="Tab" iconBefore={<Placeholder />} iconAfter={<Placeholder />} number={5} />)}</Tabs>
+  render: (args) => <Tabs {...args}>{pane('1', <Tabs.TabPaneHead text="Tab" iconBefore={<Placeholder />} />)}{pane('2', <Tabs.TabPaneHead text="Tab" iconAfter={<Placeholder />} />)}{pane('3', <Tabs.TabPaneHead text="Tab" iconBefore={<Placeholder />} iconAfter={<Placeholder />} number={5} />)}{pane('4', <Tabs.TabPaneHead text="Tab" iconBefore={<Placeholder />} iconAfter={<Placeholder />} number={1100} overflowCount={999} />)}</Tabs>
 }
 
 export const WithIndicator: StoryObj<StoryTabsProps> = {
@@ -99,6 +99,40 @@ export const CollapsedHorizontalGroup: Story = {
           </Tabs.TabPane>
         ))}
       </Tabs>
+    )
+  }
+}
+
+// The container narrows after mount on purpose: a statically narrow container collapses
+// correctly even without the resize-subscriber fix, so it would not pin the regression.
+export const CollapsedInNarrowContainer: Story = {
+  parameters: { visual: { delayMs: 500 } },
+  args: { padding: true, defaultActiveKey: '1' },
+  render: (args) => {
+    const [narrow, setNarrow] = useState(false)
+
+    useEffect(() => {
+      const timer = setTimeout(() => setNarrow(true), 100)
+      return () => clearTimeout(timer)
+    }, [])
+
+    return (
+      <div style={{ width: narrow ? 280 : 1000 }}>
+        <Tabs {...args}>
+          {pane('1', 'Tab 1')}
+          {pane('2', 'Tab 2')}
+          {pane('3', 'Tab 3')}
+          {pane('4', 'Tab 4')}
+          {pane('5', 'Tab 5')}
+          {pane('6', 'Tab 6')}
+          {pane('7', 'Tab 7')}
+          {pane('8', 'Tab 8')}
+          {pane('9', 'Tab 9')}
+          {pane('10', 'Tab 10')}
+          {pane('11', 'Tab 11')}
+          {pane('12', 'Tab 12')}
+        </Tabs>
+      </div>
     )
   }
 }

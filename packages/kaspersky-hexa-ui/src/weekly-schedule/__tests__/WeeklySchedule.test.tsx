@@ -45,7 +45,7 @@ describe('Weekly schedule', () => {
       expect(container.querySelector(`[data-testid="${testId}"]`)).toBeInTheDocument()
     })
 
-    test('OnChange was called if click event', () => {
+    test('OnChange was called if click event', async () => {
       const onChangeHandler = jest.fn().mockClear()
       const reference = {
         monday: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -68,14 +68,16 @@ describe('Weekly schedule', () => {
 
       const firstCell = container.querySelector('[data-testid="cell-id-0"]')
 
-      act(() => {
-        firstCell && userEvent.click(firstCell)
+      await act(async () => {
+        if (firstCell) {
+          await userEvent.click(firstCell)
+        }
       })
 
-      expect(onChangeHandler).toBeCalledWith(reference)
+      expect(onChangeHandler).toHaveBeenCalledWith(reference)
     })
 
-    test('Check schedule if click on wednesday in 20:00', () => {
+    test('Check schedule if click on wednesday in 20:00', async () => {
       const onChangeHandler = jest.fn().mockClear()
       const reference = {
         monday: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -98,11 +100,13 @@ describe('Weekly schedule', () => {
 
       const firstCell = container.querySelector('[data-testid="cell-id-68"]')
 
-      act(() => {
-        firstCell && userEvent.click(firstCell)
+      await act(async () => {
+        if (firstCell) {
+          await userEvent.click(firstCell)
+        }
       })
 
-      expect(onChangeHandler).toBeCalledWith(reference)
+      expect(onChangeHandler).toHaveBeenCalledWith(reference)
     })
   })
 

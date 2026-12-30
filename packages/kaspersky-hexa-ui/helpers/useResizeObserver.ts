@@ -44,7 +44,7 @@ type ResizeSubscriber = {
 // 50×N cells that meant 50×N independent flushes, each forcing its own reflow (layout thrashing).
 // Now the table mount/resize costs one reflow instead of N. Behavior (reaction to column resize,
 // returned getBoundingClientRect, throttle) is preserved.
-const subscribers = new Map<Element, ResizeSubscriber>()
+const subscribers = new Map<Element, Set<ResizeSubscriber>>()
 const dirtyElements = new Set<Element>()
 
 let sharedObserver: InstanceType<typeof ResizeObserver> | null = null
@@ -62,9 +62,10 @@ const flush = () => {
     // Read phase: one geometry pass over every changed element, with no writes in between.
     const updates: Array<[ResizeSubscriber, DOMRect]> = []
     dirtyElements.forEach(element => {
-      const subscriber = subscribers.get(element)
-      if (subscriber && element.isConnected) {
-        updates.push([subscriber, element.getBoundingClientRect()])
+      const elementSubscribers = subscribers.get(element)
+      if (elementSubscribers && element.isConnected) {
+        const rect = element.getBoundingClientRect()
+        elementSubscribers.forEach(subscriber => updates.push([subscriber, rect]))
       }
     })
     dirtyElements.clear()
@@ -97,8 +98,9 @@ const getSharedObserver = (): InstanceType<typeof ResizeObserver> => {
     let minDelay = Infinity
     entries.forEach(entry => {
       dirtyElements.add(entry.target)
-      const subscriber = subscribers.get(entry.target)
-      if (subscriber) minDelay = Math.min(minDelay, subscriber.delay)
+      for (const subscriber of subscribers.get(entry.target) ?? []) {
+        minDelay = Math.min(minDelay, subscriber.delay)
+      }
     })
     scheduleFlush(Number.isFinite(minDelay) ? minDelay : 0)
   })
@@ -116,13 +118,19 @@ export const useResizeObserver = (ref: RefObject<Element>, delay = 150): DOMRect
     // Initial measurement — synchronous, before the first paint (as before: to avoid flicker).
     setDimensions(element.getBoundingClientRect())
 
-    subscribers.set(element, { onResize: setDimensions, delay })
+    const elementSubscribers = subscribers.get(element) ?? new Set<ResizeSubscriber>()
+    const subscriber: ResizeSubscriber = { onResize: setDimensions, delay }
+    elementSubscribers.add(subscriber)
+    subscribers.set(element, elementSubscribers)
     getSharedObserver().observe(element)
 
     return () => {
-      subscribers.delete(element)
-      dirtyElements.delete(element)
-      sharedObserver?.unobserve(element)
+      elementSubscribers.delete(subscriber)
+      if (elementSubscribers.size === 0) {
+        subscribers.delete(element)
+        dirtyElements.delete(element)
+        sharedObserver?.unobserve(element)
+      }
     }
   }, [ref, delay])
 

@@ -1,24 +1,11 @@
 import { Theme } from '@design-system/types'
-import { TestingProps, ToViewProps } from '@helpers/typesHelpers'
+import { TestingProps } from '@helpers/typesHelpers'
 import { ArgsProps as AntdNotificationProps } from 'antd/lib/notification'
 import { ReactNode } from 'react'
 
 export const NotificationModeArray = ['error', 'success', 'info', 'warning', 'ai'] as const
 
 export type NotificationMode = typeof NotificationModeArray[number]
-
-export type NotificationColorConfig = {
-  background?: string,
-  color?: string,
-  separator?: string
-}
-
-export type NotificationCssConfig = Record<NotificationMode, NotificationColorConfig>
-
-export type NotificationThemeProps = {
-  /** Custom theme */
-  theme?: Theme
-}
 
 export type NotificationProps = {
   /** Notification Container id */
@@ -46,8 +33,8 @@ export type NotificationApiParams = Omit<NotificationProps, 'mode'>
 
 export type NotificationContainerProps = {
   id?: string,
+  /** Custom theme */
+  theme?: Theme,
   /** Don't show first icon */
   noIcon?: boolean
-} & NotificationThemeProps & TestingProps
-
-export type NotificationContainerViewProps = ToViewProps<NotificationContainerProps, NotificationCssConfig, NotificationThemeProps>
+} & TestingProps

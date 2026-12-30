@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import React from 'react'
 
-import { generatedData, tableColumns } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns } from '../__mocks__'
 import { STICKY_HEADER_CLASS, StickyHeaderWrapper } from '../helpers/stickyHeader'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
 

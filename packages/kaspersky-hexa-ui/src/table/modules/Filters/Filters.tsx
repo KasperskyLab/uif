@@ -223,24 +223,17 @@ function FiltersModule<T extends TableRecord = TableRecord> ({
   useEffect(() => {
     if (!filterApi || !allInit) return
 
-    const onFiltersChangeSubscribe = onFiltersChange
-      ? filterApi.subscribe(() => {
-          const filters = filterApi.getRootGroupFilters()
-          onFiltersChange(filters)
-        })
-      : undefined
-
     const onFilterChangeCallback = () => {
       const filters = filterApi.getRootGroupFilters()
       onFilterChange?.(getActiveFilters(filters))
+      onFiltersChange?.(filters)
     }
     onFilterChangeCallback()
-    const onFilterChangeSubscribe = onFilterChange
+    const onFilterChangeSubscribe = onFilterChange || onFiltersChange
       ? filterApi.subscribe(onFilterChangeCallback)
       : undefined
 
     return () => {
-      onFiltersChangeSubscribe?.()
       onFilterChangeSubscribe?.()
     }
   }, [filterApi, allInit])

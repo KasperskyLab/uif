@@ -1,27 +1,16 @@
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
+import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
+import cn from 'classnames'
 import React, { forwardRef, useCallback, useState } from 'react'
 import { Scrollbars } from 'react-custom-scrollbars-2'
 
-import { useThemedScrollbar } from '../useThemedScrollbar'
-
-import {
-  TrackVertical,
-  TrackHorizontal,
-  ThumbVertical,
-  ThumbHorizontal,
-  View
-} from './scrollbarCss'
-import { ScrollbarProps, ScrollbarViewProps } from './types'
+import styles from './Scrollbar.module.scss'
+import { ScrollbarProps } from './types'
 import { useIsThumbIncreased } from './useIsThumbIncreased'
 
 export const Scrollbar = forwardRef<Scrollbars, ScrollbarProps>((rawProps, ref) => {
-  const props = useThemedScrollbar(rawProps)
-  return <ScrollbarView {...props} ref={ref} />
-})
-
-Scrollbar.displayName = 'Scrollbar'
-
-const ScrollbarView = forwardRef<Scrollbars, ScrollbarViewProps>((props, ref) => {
-  const { cssConfig, ...forwardedProps } = props
+  const { theme, className, ...props } = rawProps
+  const { testAttributes, ...rest } = useTestAttribute(props)
   const [, setIsVerticalThumbIncreased] = useIsThumbIncreased()
   const [, setIsHorizontalThumbIncreased] = useIsThumbIncreased()
 
@@ -29,35 +18,45 @@ const ScrollbarView = forwardRef<Scrollbars, ScrollbarViewProps>((props, ref) =>
   const [isHorizontalScrollable, setIsHorizontalScrollable] = useState(false)
 
   const renderTrackVertical = useCallback(
-    (props) => <TrackVertical {...props} cssConfig={cssConfig} $isVisible={isVerticalScrollable} />,
-    [cssConfig, isVerticalScrollable]
+    (trackProps) => (
+      <div
+        {...trackProps}
+        className={cn(styles.trackVertical, { [styles.hidden]: !isVerticalScrollable })}
+      />
+    ),
+    [isVerticalScrollable]
   )
 
   const renderTrackHorizontal = useCallback(
-    (props) => <TrackHorizontal {...props} cssConfig={cssConfig} $isVisible={isHorizontalScrollable} />,
-    [cssConfig, isHorizontalScrollable]
+    (trackProps) => (
+      <div
+        {...trackProps}
+        className={cn(styles.trackHorizontal, { [styles.hidden]: !isHorizontalScrollable })}
+      />
+    ),
+    [isHorizontalScrollable]
   )
 
   const renderThumbVertical = useCallback(
-    (props) => (
-      <ThumbVertical
-        {...props}
-        cssConfig={cssConfig}
+    (thumbProps) => (
+      <div
+        {...thumbProps}
+        className={styles.thumbVertical}
         onMouseDownCapture={() => setIsVerticalThumbIncreased(true)}
       />
     ),
-    [setIsVerticalThumbIncreased, cssConfig]
+    [setIsVerticalThumbIncreased]
   )
 
   const renderThumbHorizontal = useCallback(
-    (props) => (
-      <ThumbHorizontal
-        {...props}
-        cssConfig={cssConfig}
+    (thumbProps) => (
+      <div
+        {...thumbProps}
+        className={styles.thumbHorizontal}
         onMouseDownCapture={() => setIsHorizontalThumbIncreased(true)}
       />
     ),
-    [setIsHorizontalThumbIncreased, cssConfig]
+    [setIsHorizontalThumbIncreased]
   )
 
   const { onUpdate } = props
@@ -69,8 +68,8 @@ const ScrollbarView = forwardRef<Scrollbars, ScrollbarViewProps>((props, ref) =>
   }, [onUpdate])
 
   const renderView = useCallback(
-    (props) => <View {...props} cssConfig={cssConfig} />,
-    [cssConfig]
+    (viewProps) => <div {...viewProps} className={styles.view} />,
+    []
   )
 
   return (
@@ -81,10 +80,12 @@ const ScrollbarView = forwardRef<Scrollbars, ScrollbarViewProps>((props, ref) =>
       renderThumbHorizontal={renderThumbHorizontal}
       renderView={renderView}
       onUpdate={handleUpdate}
+      className={getClassNameWithTheme(className, theme)}
       ref={ref}
-      {...forwardedProps}
+      {...testAttributes}
+      {...rest}
     />
   )
 })
 
-ScrollbarView.displayName = 'ScrollbarView'
+Scrollbar.displayName = 'Scrollbar'

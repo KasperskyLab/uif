@@ -1,5 +1,4 @@
 import { getTextSizes } from '@design-system/tokens'
-import { StyledCheckboxWrapper } from '@src/checkbox/Checkbox'
 import { css } from 'styled-components'
 
 import { TextTypes } from '@kaspersky/hexa-ui-core/typography/js'
@@ -15,6 +14,14 @@ export const treeCss = css<{ checkable?: boolean, interactive?: boolean, disable
     background: none;
     border: none;
     border-radius: 8px;
+
+    &&.ant-tree-block-node {
+      width: 100%;
+
+      .hexa-ui-tree-node-title > span:first-child {
+        flex: 1;
+      }
+    }
 
     &.ant-tree-show-line {
       .anticon-file {
@@ -517,10 +524,12 @@ export const treeCss = css<{ checkable?: boolean, interactive?: boolean, disable
       border: none;
     }
     
-    ${StyledCheckboxWrapper} {
+    .kl6-checkbox-wrapper {
+      display: flex;
+      flex-direction: column;
       padding-top: 3px;
       
-      + ${StyledCheckboxWrapper} {
+      + .kl6-checkbox-wrapper {
         padding-top: 0;
       }
     }

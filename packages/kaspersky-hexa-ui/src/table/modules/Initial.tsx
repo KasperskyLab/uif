@@ -1,12 +1,12 @@
 import { useStateProps } from '@helpers/hooks/useStateProps'
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
 
 import { ITableProps, TableRecord, TableRef, useTableUpdate } from '..'
 import { checkExpandableGrouping, checkExpandableRows } from '../helpers/common'
 
 import { useRowSelection } from './hooks/rowSelection/useRowSelection'
 import { useDataSource } from './hooks/useDataSource'
-import { usePaginationConfig } from './hooks/usePaginationConfig'
+import { TablePaginationConfigExtended, usePaginationConfig } from './hooks/usePaginationConfig'
 import { useTableColumns } from './hooks/useTableColumns'
 
 import { TableComponent } from './index'
@@ -56,6 +56,8 @@ export const Initial = <T extends TableRecord = TableRecord> (
 
   const columns = useTableColumns({ columns: columnsProps })
 
+  const isServerInfiniteScroll = !!dataSourceFunction && !!paginationProps && !!paginationProps.infiniteScroll
+
   const { pagination, additional } = usePaginationConfig<T>({
     pagination: paginationProps,
     serverPagination: !!dataSourceFunction,
@@ -65,14 +67,16 @@ export const Initial = <T extends TableRecord = TableRecord> (
   useEffect(() => {
     updateContext({
       pagination: {
+        setPageSize: additional?.setPageSize,
         setTotal: additional?.setTotal,
+        setTotalRoot: additional?.setTotalRoot,
         shouldCountClientTotal: shouldCountClientTotal(paginationProps, !!dataSourceFunction)
       },
       useDataSourceFunction: !!dataSourceFunction
     })
-  }, [dataSourceFunction])
+  }, [dataSourceFunction, updateContext])
 
-  const dataSource = useDataSource<T>({
+  const { dataSource, isInitialLoading, pageLoadStatus, retryPage } = useDataSource<T>({
     additional,
     dataSourceClient,
     dataSourceFunction,
@@ -82,8 +86,19 @@ export const Initial = <T extends TableRecord = TableRecord> (
     loading,
     setIsInited,
     setIsClientGroupSortingDisabled,
-    setIsDefaultSortDisabled
+    setIsDefaultSortDisabled,
+    isServerInfiniteScroll
   })
+
+  const setCurrent = additional?.setCurrent
+  const tablePagination = useMemo<TablePaginationConfigExtended<T>>(() => {
+    if (!isServerInfiniteScroll || !pageLoadStatus || !setCurrent || !retryPage) return pagination
+
+    return {
+      ...pagination,
+      serverInfiniteScrollConfig: { pageLoadStatus, setCurrent, retryPage }
+    }
+  }, [pagination, pageLoadStatus, setCurrent, retryPage, isServerInfiniteScroll])
 
   const paginationMode = getPaginationMode(paginationProps, !!dataSourceFunction)
 
@@ -108,8 +123,9 @@ export const Initial = <T extends TableRecord = TableRecord> (
       loading={loading}
       columns={columns}
       isInited={isInited}
+      skeleton={props.skeleton && isInitialLoading}
       dataSource={dataSource}
-      pagination={pagination}
+      pagination={tablePagination}
       rowSelection={rowSelection}
       isDefaultSortDisabled={isDefaultSortDisabled}
       isClientGroupSortingDisabled={isClientGroupSortingDisabled}

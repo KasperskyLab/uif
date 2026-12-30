@@ -38,9 +38,6 @@ const meta: Meta<ITableProps> = {
 }
 export default meta
 
-export { EmptyText } from './Empty'
-export { EmptyHeightFull } from './EmptyHeightFull'
-
 export const Loader: Story = {
   render: BasicTableStory.bind({}),
   args: { loading: true },

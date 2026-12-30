@@ -1,5 +1,8 @@
 import { generateId } from '@helpers/generateId'
+import { Divider } from '@src/divider'
+import { Text } from '@src/typography'
 import AntdTabs from 'antd/es/tabs'
+import cn from 'classnames'
 import React, {
   Children,
   FC,
@@ -8,7 +11,7 @@ import React, {
   ReactNode
 } from 'react'
 
-import { StyledDivider, StyledText } from './tabsCss'
+import styles from './Tabs.module.scss'
 import { TabPaneHeaderProps } from './types'
 
 const createGroupTabPane = (props: TabPaneHeaderProps): JSX.Element => {
@@ -21,14 +24,14 @@ const createGroupTabPane = (props: TabPaneHeaderProps): JSX.Element => {
       {...restProps}
       tab={(
         <>
-          {divider ? <StyledDivider className={dividerClassName} /> : null}
+          {divider ? <Divider className={cn(dividerClassName, styles.divider)} /> : null}
           {children || (title && (
-            <StyledText
+            <Text
               type="BTR4"
-              themedColor="secondary"
+              color="secondary"
             >
               {title}
-            </StyledText>
+            </Text>
           )
           )}
         </>

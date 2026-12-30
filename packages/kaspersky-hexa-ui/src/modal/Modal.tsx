@@ -1,10 +1,12 @@
 import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import useDimension from '@helpers/hooks/useDimension'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
+import { trackOpenModal } from '@helpers/openModals'
 import { ActionButton } from '@src/action-button'
 import { Button } from '@src/button'
+import { DEFAULT_SIDEBAR_Z_INDEX, getTopmostSidebarZIndex } from '@src/sidebar'
 import { Space } from '@src/space'
-import AntdModal from 'antd/es/modal'
+import AntdModalDefault from 'antd/es/modal'
 import cn from 'classnames'
 import React, {
   CSSProperties,
@@ -26,6 +28,10 @@ import {
   ModalMode,
   ModalProps
 } from './types'
+
+const AntdModal = AntdModalDefault as unknown as React.FC<
+  React.ComponentProps<typeof AntdModalDefault> & { children?: React.ReactNode }
+>
 
 const iconMap: Partial<Record<ModalMode, React.FC>> = {
   warning: () => <StatusWarningOutline testId="modal-warning-icon" klId="icon-warning" />,
@@ -57,11 +63,18 @@ export const Modal: FC<ModalProps> = (rawProps: ModalProps) => {
     wrapClassName,
     closeIcon = <ActionButton _wrapInSpan size="large" />,
     size = 'small',
+    zIndex,
     ...rest
   } = useTestAttribute(rawProps)
 
   const resolvedSize = dialog ? 'small' : size
   const IconComponent = iconMap[mode]
+
+  useEffect(() => {
+    if (!visible || dialog) return
+
+    return trackOpenModal()
+  }, [visible, dialog])
 
   const [titleElement, setTitleElement] = useState<HTMLDivElement | null>(null)
   const [footerElement, setFooterElement] = useState<HTMLDivElement | null>(null)
@@ -162,11 +175,14 @@ export const Modal: FC<ModalProps> = (rawProps: ModalProps) => {
     '--modal-footer-height': `${footerHeight}px`
   }
 
+  const topmostSidebarZIndex = getTopmostSidebarZIndex()
+
   return (
     <AntdModal
       {...rest}
       {...testAttributes}
       visible={visible}
+      zIndex={zIndex ?? (topmostSidebarZIndex > 0 ? topmostSidebarZIndex : DEFAULT_SIDEBAR_Z_INDEX)}
       title={titleMemoized}
       footer={footerMemoized}
       mask={!dialog}

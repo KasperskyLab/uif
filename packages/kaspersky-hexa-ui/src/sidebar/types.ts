@@ -1,38 +1,15 @@
 import { Size, Theme } from '@design-system/types'
-import { TestingProps, ToViewProps } from '@helpers/typesHelpers'
+import { TestingProps } from '@helpers/typesHelpers'
 import type { DrawerProps } from 'antd'
 import { KeyboardEvent, MouseEvent, PropsWithChildren, ReactNode } from 'react'
 
 export type SidebarSize = `${Exclude<Size, Size.ExtraLarge>}`
 
-type StateProps = {
-  background?: string,
-  color?: string,
-  border?: string
-}
-
-export type SidebarColorConfig = {
-  drawer: StateProps,
-  mask: StateProps
-}
-
-export type SidebarSizeConfig = {
-  width: number,
-  padding: string,
-  flexMarginLeft: number,
-  gap: string
-}
-
-export type SidebarCssConfig = SidebarColorConfig & SidebarSizeConfig
-
-export type SidebarThemeProps = {
+export type SidebarProps = PropsWithChildren<{
   /** Size */
   size?: SidebarSize,
   /** Custom theme */
-  theme?: Theme
-}
-
-export type SidebarProps = PropsWithChildren<{
+  theme?: Theme,
   /** The class name of the container of the Sidebar dialog */
   className?: string,
   /** The footer of the Sidebar */
@@ -70,6 +47,8 @@ export type SidebarProps = PropsWithChildren<{
   destroyOnClose?: DrawerProps['destroyOnClose'],
   /** An element placed below the Title at the bottom of the Header */
   subHeader?: ReactNode,
+  /** Hide the line under the Header. The line is drawn only without subHeader */
+  hideHeaderBorder?: boolean,
   /** @deprecated use titleLineClamp. If titleLineClamp >= 1 then truncateTitle: true */
   truncateTitle?: boolean,
   /** Number of not truncated lines, see https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/line-clamp */
@@ -80,6 +59,4 @@ export type SidebarProps = PropsWithChildren<{
   closeTestId?: string,
   /** Callback after the animation ends when switching drawers */
   afterVisibleChange?: DrawerProps['afterVisibleChange']
-}> & SidebarThemeProps & TestingProps
-
-export type SidebarViewProps = ToViewProps<SidebarProps, SidebarCssConfig, SidebarThemeProps>
+}> & TestingProps

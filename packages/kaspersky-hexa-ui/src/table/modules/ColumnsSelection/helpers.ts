@@ -1,8 +1,41 @@
 import { ITableProps, TableColumn, TableRecord } from '@src/table'
 import { findColumnByKey, isColumnReadonly } from '@src/table/helpers/common'
-import { getPersistentStorageValue, updatePersistentStorage } from '@src/table/helpers/persistentStorage'
+import { getPersistentStorageValue } from '@src/table/helpers/persistentStorage'
+
+import { TablePresetColumns } from '../Presets/types'
 
 export const SIDEBAR_SETTINGS_CLASS = 'table-settings-sidebar'
+
+type GetPreparedGroupByProps<T extends TableRecord> = {
+  externalGroupBy?: string,
+  defaultGroupBy?: string,
+  presetGroupBy?: string,
+  storageKey?: ITableProps<T>['storageKey'],
+}
+
+export const getPreparedGroupBy = <T extends TableRecord>({
+  externalGroupBy,
+  defaultGroupBy,
+  presetGroupBy,
+  storageKey
+}: GetPreparedGroupByProps<T>): string => {
+  let newGroupBy = externalGroupBy
+  if (storageKey) {
+    const storageValue = getPersistentStorageValue({
+      storageKey,
+      featureKey: 'groupBy'
+    })
+    newGroupBy = newGroupBy ?? storageValue
+
+    // storageKey доходит сюда под системным пресетом или без пресетов вовсе, под пресетом хранилище главнее
+    if (presetGroupBy !== undefined) {
+      return storageValue ?? presetGroupBy
+    }
+  }
+
+  // 1. preset 2. external groupBy 3. LS 4. defaultGroupBy
+  return presetGroupBy ?? newGroupBy ?? defaultGroupBy ?? ''
+}
 
 export const sortColumns = <T extends TableRecord>(columns: TableColumn<T>[]) => (
   columns
@@ -15,7 +48,8 @@ type GetPreparedColumnsProps<T extends TableRecord> = {
   prevPropsColumns?: TableColumn<T>[],
   tableColumns: TableColumn<T>[],
   storageKey: ITableProps<T>['storageKey'],
-  expandableConfig: ITableProps<T>['expandable']
+  expandableConfig: ITableProps<T>['expandable'],
+  presetColumnsState?: TablePresetColumns
 }
 
 export const getPreparedColumns = <T extends TableRecord>({
@@ -23,7 +57,8 @@ export const getPreparedColumns = <T extends TableRecord>({
   prevPropsColumns,
   tableColumns,
   storageKey,
-  expandableConfig
+  expandableConfig,
+  presetColumnsState
 }: GetPreparedColumnsProps<T>) => {
   const columnsSettings = getPersistentStorageValue({
     storageKey: storageKey!,
@@ -35,15 +70,25 @@ export const getPreparedColumns = <T extends TableRecord>({
 
     const newPropsColumnKey = String(nextPropsColumn.key)
     const tableColumn = findColumnByKey(tableColumns, newPropsColumnKey)
+    const presetColumn = presetColumnsState?.[newPropsColumnKey]
+    const savedColumn = columnsSettings?.[newPropsColumnKey]
 
     const result: TableColumn<T> = {
       ...nextPropsColumn,
-      // 1. LS 2. Current changed state 3. original state 4. default value
-      show: columnsSettings?.[newPropsColumnKey]?.show ?? tableColumn?.show ?? nextPropsColumn.show ?? true,
-      sortIndex: columnsSettings?.[newPropsColumnKey]?.sortIndex ?? tableColumn?.sortIndex ?? nextPropsColumn.sortIndex ?? index
+      // 1. LS 2. Preset 3. Current state 4. Original props 5. Default
+      show:  savedColumn?.show ??
+        presetColumn?.show ??
+        tableColumn?.show ??
+        nextPropsColumn.show ??
+        true,
+      sortIndex:  savedColumn?.sortIndex ??
+        presetColumn?.sortIndex ??
+        tableColumn?.sortIndex ??
+        nextPropsColumn.sortIndex ??
+        index
     }
 
-    // Change of external state should rewrite LS and current state
+    // Changed external props take priority over preset, LS and current state.
     const oldPropsColumn = prevPropsColumns && findColumnByKey(prevPropsColumns, newPropsColumnKey)
 
     const showChangedFromProps = oldPropsColumn && oldPropsColumn.show !== nextPropsColumn.show
@@ -68,35 +113,4 @@ export const getPreparedColumns = <T extends TableRecord>({
   })
 
   return columns
-}
-
-export const saveColumnsState = <T extends TableRecord>(
-  tempColumns: TableColumn<T>[],
-  storageKey: ITableProps['storageKey']
-) => {
-  if (storageKey) {
-    const oldColumns = getPersistentStorageValue({
-      storageKey,
-      featureKey: 'columns'
-    }) || {}
-
-    const newColumnsState = tempColumns.reduce((acc, newColumn) => {
-      if (newColumn.key === undefined || newColumn.key === null) return acc
-      const newColumnKey = newColumn.key
-
-      acc[newColumnKey] = {
-        ...acc[newColumnKey],
-        show: newColumn.show,
-        sortIndex: newColumn.sortIndex
-      }
-
-      return acc
-    }, oldColumns)
-
-    updatePersistentStorage({
-      storageKey,
-      featureKey: 'columns',
-      updatedValue: newColumnsState
-    })
-  }
 }

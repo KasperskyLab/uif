@@ -2,6 +2,7 @@ import { ActionButton } from '@src/action-button'
 import { Dropdown } from '@src/dropdown'
 import { clickHandler } from '@src/menu/stories/CustomItem'
 import { Toggle } from '@src/toggle'
+import { Text } from '@src/typography'
 import React from 'react'
 
 import { Menu2, Placeholder } from '@kaspersky/hexa-ui-icons/16'
@@ -45,7 +46,7 @@ export const mockedItems: SubmenuItemProps[] = [
     testId: 'row-1-test-id',
     text: 'Row 1',
     description: 'Row 1 description long long long long',
-    content: 'This is row 1',
+    content: <Text>This is row 1</Text>,
     onClick: () => clickHandler('This is row 1'),
     iconBefore: <Placeholder />,
     elementAfter: customToggle,
@@ -66,7 +67,7 @@ export const mockedItems: SubmenuItemProps[] = [
         testId: 'row-1-1-test-id',
         text: 'Row 1-1',
         description: 'Row 1-1 description',
-        content: 'This is row 1-1',
+        content: <Text>This is row 1-1</Text>,
         onClick: () => clickHandler('This is row 1-1'),
         iconBefore: <Placeholder />,
         elementAfter: customToggle,
@@ -81,7 +82,7 @@ export const mockedItems: SubmenuItemProps[] = [
             testId: 'row-1-1-1-test-id',
             text: 'Row 1-1-1',
             description: 'Row 1-1-1 description',
-            content: 'This is row 1-1-1',
+            content: <Text>This is row 1-1-1</Text>,
             onClick: () => clickHandler('This is row 1-1-1'),
             disabled: true,
             children: [
@@ -91,7 +92,7 @@ export const mockedItems: SubmenuItemProps[] = [
                 testId: 'row-1-1-1-1-test-id',
                 text: 'Row 1-1-1-1',
                 description: 'Row 1-1-1-1 description',
-                content: 'This is row 1-1-1-1',
+                content: <Text>This is row 1-1-1-1</Text>,
                 onClick: () => clickHandler('This is row 1-1-1-1'),
                 disabled: true
               },
@@ -101,7 +102,7 @@ export const mockedItems: SubmenuItemProps[] = [
                 testId: 'row-1-1-1-2-test-id',
                 text: 'Row 1-1-1-2',
                 description: 'Row 1-1-1-1 description',
-                content: 'This is row 1-1-1-2',
+                content: <Text>This is row 1-1-1-2</Text>,
                 onClick: () => clickHandler('This is row 1-1-1-2'),
                 iconBefore: <Placeholder />,
                 disabled: true
@@ -111,7 +112,7 @@ export const mockedItems: SubmenuItemProps[] = [
                 key: 'row-1-1-1-3',
                 testId: 'row-1-1-1-3-test-id',
                 text: 'Row 1-1-1-3',
-                content: 'This is row 1-1-1-3',
+                content: <Text>This is row 1-1-1-3</Text>,
                 onClick: () => clickHandler('This is row 1-1-1-3'),
                 iconBefore: <Placeholder />
               }
@@ -125,7 +126,7 @@ export const mockedItems: SubmenuItemProps[] = [
         testId: 'row-1-2-test-id',
         text: 'Row 1-2',
         description: 'Row 1-2 description',
-        content: 'This is row 1-2',
+        content: <Text>This is row 1-2</Text>,
         onClick: () => clickHandler('This is row 1-2')
       }
     ]
@@ -135,7 +136,7 @@ export const mockedItems: SubmenuItemProps[] = [
     key: 'row-2',
     testId: 'row-2-test-id',
     text: 'Row 2',
-    content: 'This is row 2',
+    content: <Text>This is row 2</Text>,
     onClick: () => clickHandler('This is row 2'),
     iconBefore: <Placeholder />,
     notification: {
@@ -162,7 +163,7 @@ export const mockedItems: SubmenuItemProps[] = [
     key: 'row-3',
     testId: 'row-3-test-id',
     text: 'Row 3',
-    content: 'This is row 3',
+    content: <Text>This is row 3</Text>,
     onClick: () => clickHandler('This is row 3'),
     hoverElementAfter: <HoverActionButton />,
     children: [
@@ -172,7 +173,7 @@ export const mockedItems: SubmenuItemProps[] = [
         testId: 'row-3-1-test-id',
         text: 'Row 3-1',
         description: 'Row 3-1 description',
-        content: 'This is row 3-1',
+        content: <Text>This is row 3-1</Text>,
         onClick: () => clickHandler('This is row 3-1')
       },
       {
@@ -180,7 +181,7 @@ export const mockedItems: SubmenuItemProps[] = [
         key: 'row-3-2',
         testId: 'row-3-2-test-id',
         text: 'Row 3-2',
-        content: 'This is row 3-2',
+        content: <Text>This is row 3-2</Text>,
         onClick: () => clickHandler('This is row 3-2'),
         disabled: true
       },
@@ -189,7 +190,7 @@ export const mockedItems: SubmenuItemProps[] = [
         key: 'row-3-3',
         testId: 'row-3-3-test-id',
         text: 'Row 3-3',
-        content: 'This is row 3-3',
+        content: <Text>This is row 3-3</Text>,
         onClick: () => clickHandler('This is row 3-3')
       }
     ]
@@ -199,7 +200,7 @@ export const mockedItems: SubmenuItemProps[] = [
     key: 'row-4',
     testId: 'row-4-test-id',
     text: 'Row 4',
-    content: 'This is row 4',
+    content: <Text>This is row 4</Text>,
     onClick: () => clickHandler('This is row 4'),
     hoverElementAfter: <HoverActionButton />,
     elementAfter: customToggle,
@@ -214,7 +215,7 @@ export const mockedItems: SubmenuItemProps[] = [
         testId: 'row-4-1-test-id',
         text: 'Row 4-1',
         description: 'Row 4-1 description',
-        content: 'This is row 4-1',
+        content: <Text>This is row 4-1</Text>,
         onClick: () => clickHandler('This is row 4-1'),
         children: [
           {
@@ -222,7 +223,7 @@ export const mockedItems: SubmenuItemProps[] = [
             key: 'row-4-1-1',
             testId: 'row-4-1-1-test-id',
             text: 'Row 4-1-1',
-            content: 'This is row 4-1-1',
+            content: <Text>This is row 4-1-1</Text>,
             onClick: () => clickHandler('This is row 4-1-1'),
             elementAfter: customToggle
           }
@@ -233,7 +234,7 @@ export const mockedItems: SubmenuItemProps[] = [
         key: 'row-4-2',
         testId: 'row-4-2-test-id',
         text: 'Row 4-2',
-        content: 'This is row 4-2',
+        content: <Text>This is row 4-2</Text>,
         onClick: () => clickHandler('This is row 4-2'),
         notification: {
           type: 'indicator',
@@ -261,7 +262,7 @@ export const mockedItems: SubmenuItemProps[] = [
     key: 'row-5',
     testId: 'row-5-test-id',
     text: 'Row 5',
-    content: 'This is row 5',
+    content: <Text>This is row 5</Text>,
     onClick: () => clickHandler('This is row 5'),
     elementAfter: customToggle
   },
@@ -270,7 +271,7 @@ export const mockedItems: SubmenuItemProps[] = [
     key: 'row-6',
     testId: 'row-6-test-id',
     text: 'Long long long long long long long row 6',
-    content: 'This is row 6',
+    content: <Text>This is row 6</Text>,
     onClick: () => clickHandler('This is row 6'),
     notification: {
       type: 'badge',
@@ -283,7 +284,7 @@ export const mockedItems: SubmenuItemProps[] = [
     key: 'row-7',
     testId: 'row-7-test-id',
     text: 'Row 7',
-    content: 'This is row 7',
+    content: <Text>This is row 7</Text>,
     onClick: () => clickHandler('This is row 7'),
     notification: {
       type: 'badge',
@@ -303,7 +304,7 @@ export const mockedItems: SubmenuItemProps[] = [
     key: 'row-8',
     testId: 'row-8-test-id',
     text: 'Row 8',
-    content: 'This is row 8',
+    content: <Text>This is row 8</Text>,
     onClick: () => clickHandler('This is row 8'),
     notification: {
       type: 'badge',

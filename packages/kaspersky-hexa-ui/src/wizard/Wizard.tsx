@@ -106,9 +106,11 @@ const useWizardFooterConfig = ({
   cancelButtonText,
   backButtonText,
   nextButtonText,
-  finishButtonText
+  finishButtonText,
+  buttonSettings
 }: WizardFooterProps) => {
   const { isBackDisabled, isLastStep, totalSteps, back, next, isNextLoading } = useWizard()
+  const primarySettings = isLastStep ? buttonSettings?.finish : buttonSettings?.next
   const { t } = useTranslation()
 
   return (
@@ -117,12 +119,15 @@ const useWizardFooterConfig = ({
         text: cancelButtonText || t('wizard.actions.cancel'),
         mode: 'secondary',
         onClick: onCancel,
+        disabled: buttonSettings?.cancel?.disabled,
+        loading: buttonSettings?.cancel?.loading,
         testId: 'wizardCancelAction'
       },
       totalSteps > 1 && {
         text: backButtonText || t('wizard.actions.back'),
         mode: 'secondary',
-        disabled: isBackDisabled,
+        disabled: isBackDisabled || buttonSettings?.back?.disabled,
+        loading: buttonSettings?.back?.loading,
         onClick: back,
         testId: 'wizardBackAction'
       },
@@ -132,7 +137,8 @@ const useWizardFooterConfig = ({
           : (nextButtonText || t('wizard.actions.next')),
         mode: 'primary',
         onClick: next,
-        loading: isNextLoading,
+        disabled: primarySettings?.disabled,
+        loading: isNextLoading || primarySettings?.loading,
         testId: 'wizardNextAction'
       }
     ].filter(Boolean) as ButtonProps[]
@@ -272,7 +278,7 @@ const WizardSidebar: FC<WizardSidebarProps> = (props) => {
       klId={props.klId}
       testId={props.testId}
     >
-      <Space height="100%" width="unset" wrap="nowrap" align="normal" className={props.className}>
+      <Space height="100%" width="unset" wrap="nowrap" align="normal" className={cn(props.className, styles.overflowAuto)}>
         <StepStack
           vertical={true}
           steps={steps}

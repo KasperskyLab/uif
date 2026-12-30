@@ -1,3 +1,4 @@
+export * from './getBaseThemeKey'
 export { useTheme, useThemedColors } from './hooks'
 export * from './themes/dark'
 export * from './themes/light'

@@ -2,7 +2,7 @@ import { ITableProps, Table } from '@src/table'
 import { StoryObj } from '@storybook/react'
 import React from 'react'
 
-import { genArgType, generateDataSource, Wrapper } from './_commonConstants'
+import { basicTwoColumns, genArgType, generateDataSource, Wrapper } from './_commonConstants'
 
 type DashRowControls = {
   nameEmptyDash: boolean,
@@ -20,16 +20,12 @@ export const EmptyCellDash: EmptyDashStory = {
         {...args}
         columns={[
           {
-            title: 'table.column.name',
-            key: 'name',
-            hasEmptyCellDash: args.nameEmptyDash,
-            dataIndex: 'name'
+            ...basicTwoColumns[0],
+            hasEmptyCellDash: args.nameEmptyDash
           },
           {
-            title: 'table.column2.name',
-            key: 'description',
-            hasEmptyCellDash: args.descriptionEmptyDash,
-            dataIndex: 'description'
+            ...basicTwoColumns[1],
+            hasEmptyCellDash: args.descriptionEmptyDash
           }
         ]}
       />

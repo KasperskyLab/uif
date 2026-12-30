@@ -1,4 +1,3 @@
-import { themeColors } from '@design-system/tokens'
 import { badges } from '@sb/badges'
 import { withMeta } from '@sb/components/Meta'
 import { SBArgType, sbHideControls, sbSetDefaultValue } from '@sb/helpers'
@@ -29,23 +28,18 @@ const defaultATType = {
 const meta: Meta<HeadingProps> = {
   title: 'Hexa UI Components/Typography/Heading',
   component: Heading,
+  includeStories: ['Playground'],
   argTypes: {
     storyText: {
       control: { type: 'text' }
     },
     color: { ...defaultATColor },
-    themedColor: {
-      options: Object.keys(themeColors['text-icons-elements']),
-      control: { type: 'select' },
-      ...sbSetDefaultValue('primary')
-    },
     type: { ...defaultATType },
     ...sbHideControls(['theme', 'as', 'forwardedAs', 'ref'])
   },
   args: {
     storyText: 'I\'m header',
     color: undefined,
-    themedColor: 'primary',
     testId: 'heading-test-id',
     klId: 'heading-kl-id'
   },
@@ -66,10 +60,10 @@ const meta: Meta<HeadingProps> = {
 }
 export default meta
 
-type Story = StoryObj<HeadingProps>
+type Story = StoryObj<HeadingProps & { storyText: string }>
 
-export const Basic: Story = {
-  render: (args: HeadingProps) => (
+export const Playground: Story = {
+  render: (args) => (
     <Heading color={args.color} type={args.type} {...args}>
       {args.storyText} {args.type} {args.color}
     </Heading>
@@ -82,16 +76,4 @@ export const Basic: Story = {
     type: { ...defaultATType },
     ...sbHideControls(['themedColor'])
   }
-}
-
-export const AllTypes: Story = {
-  render: (args: HeadingProps) => (
-    <div>
-      {defaultTypes.map(type => (
-        <Heading key={type} color={args.color} type={type} {...args}>
-          I&apos;m header with type {type}
-        </Heading>
-      ))}
-    </div>
-  )
 }

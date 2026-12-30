@@ -1,7 +1,8 @@
 import React, {
   useEffect,
   useImperativeHandle,
-  useRef
+  useRef,
+  useState
 } from 'react'
 
 import { TableComponent } from '../modules'
@@ -17,6 +18,7 @@ import {
 export type { AddMethodToRef, TableContextProviderProps, TableStore, UpdateTableContext } from './tableStore'
 export {
   TableStoreContext as TableContext,
+  usePresetsUpdate,
   useRefMethod,
   useTableContext,
   useTableStore,
@@ -41,20 +43,53 @@ export const TableContextProvider = <T extends TableRecord = TableRecord>(
       dateFormat,
       filterVersion,
       enableNestedFilters,
-      useV3TestId
+      useV3TestId,
+      isServerFiltering: !!props.isServerFiltering
     }, methodsRef)
   }
   const store = storeRef.current
 
+  const [currentPreset, setCurrentPreset] = useState(() => store.getSnapshot().presets.currentPreset)
+  const [currentView, setCurrentView] = useState(() => store.getSnapshot().presets.currentView)
+
   useEffect(() => {
-    store.update({ dateFormat, filterVersion, useV3TestId })
-  }, [dateFormat, filterVersion, useV3TestId])
+    return store.subscribe(() => {
+      const { presets } = store.getSnapshot()
+      setCurrentPreset(presets.currentPreset)
+      setCurrentView(presets.currentView)
+    })
+  }, [store])
+
+  const isPresetControlled = !!(
+    props.presets &&
+    (
+      !props.presets?.autoSaveSystemPreset ||
+      !currentPreset?.system ||
+      (currentView && !currentView.default)
+    )
+  )
+
+  const storageKey = isPresetControlled ? undefined : props.storageKey
+
+  useEffect(() => {
+    store.update({
+      dateFormat,
+      filterVersion,
+      useV3TestId,
+      isServerFiltering: !!props.isServerFiltering,
+      storageKey
+    })
+  }, [dateFormat, filterVersion, useV3TestId, props.isServerFiltering, storageKey])
 
   useImperativeHandle(ref, () => methodsRef.current, [])
 
+  const tableProps = isPresetControlled
+    ? { ...props, storageKey: undefined }
+    : props
+
   return (
     <TableStoreContext.Provider value={store}>
-      <Component {...(props as ITableProps<T>)} ref={ref} />
+      <Component {...(tableProps as ITableProps<T>)} ref={ref} />
     </TableStoreContext.Provider>
   )
 })

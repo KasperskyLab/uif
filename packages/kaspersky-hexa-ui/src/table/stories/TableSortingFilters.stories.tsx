@@ -1,11 +1,14 @@
 import { badges } from '@sb/badges'
 import { withMeta } from '@sb/components/Meta'
+import { DropdownItemProps } from '@src/dropdown'
+import { SectionMessage } from '@src/section-message'
+import { Text } from '@src/typography'
 import { Meta } from '@storybook/react'
-import React from 'react'
+import React, { useState } from 'react'
 
-import { Placeholder } from '@kaspersky/hexa-ui-icons/16'
+import { Clock, Export, Placeholder } from '@kaspersky/hexa-ui-icons/16'
 
-import { ITableProps, Table } from '..'
+import { ITableProps, Table, TableRecord } from '..'
 import MetaData from '../__meta__/meta.json'
 
 import {
@@ -14,7 +17,9 @@ import {
   BasicRowType,
   BasicTableStory,
   basicTwoColumns,
-  Story
+  getBasicThirdColumn,
+  Story,
+  Wrapper
 } from './_commonConstants'
 
 type row = BasicRowType & { index?: number }
@@ -54,9 +59,7 @@ const columns = [
     ]
   },
   {
-    title: 'table.column3.name',
-    key: 'index',
-    dataIndex: 'index',
+    ...getBasicThirdColumn(),
     filters: [
       {
         name: 'Even',
@@ -233,4 +236,104 @@ export const FiltersWithORLogicOperation: Story = {
   argTypes: {
     initialFilters: basicArgTypes.initialFilters
   }
+}
+
+const CustomItemsColumnStory = <T extends TableRecord = TableRecord>(args: ITableProps<T>) => {
+  const [format, setFormat] = useState<'text' | 'time'>('text')
+  const [showDescription, setShowDescription] = useState(true)
+
+  const customDropdownItemsFirstColumn: DropdownItemProps[] = [
+    {
+      key: 'custom-actions',
+      type: 'group',
+      title: 'Actions',
+      children: [
+        {
+          key: 'custom-export',
+          componentsBefore: [<Export key="export-icon" />],
+          children: 'Export column',
+          onClick: () => console.log('Export column clicked')
+        },
+        { key: 'custom-divider', type: 'divider', children: null },
+        {
+          key: 'custom-display-format',
+          type: 'submenu',
+          title: 'Display format',
+          children: [
+            {
+              key: 'custom-format-text',
+              children: 'Text',
+              selected: format === 'text',
+              onClick: () => setFormat('text')
+            },
+            {
+              key: 'custom-format-time',
+              children: 'Time',
+              selected: format === 'time',
+              onClick: () => setFormat('time')
+            }
+          ]
+        }
+      ]
+    }
+  ]
+
+  const customDropdownItemsSecondColumn: DropdownItemProps[] = [
+    {
+      key: 'custom-toggle-description',
+      type: 'toggle',
+      checked: showDescription,
+      onChange: () => setShowDescription(!showDescription),
+      children: <Text>Show description</Text>
+    }
+  ]
+
+  const columns = [
+    {
+      ...basicTwoColumns[0],
+      isSortable: true,
+      filters: [
+        {
+          name: 'Starts with "V"',
+          filter: (element: T): boolean => element.name.startsWith('V')
+        },
+        {
+          name: 'Contains "5"',
+          filter: (element: T): boolean => element.name.includes('5')
+        }
+      ],
+      customDropdownItems: customDropdownItemsFirstColumn,
+      render: (value: string) => format === 'time'
+        ? <span><Clock /> {value}</span>
+        : value
+    },
+    {
+      ...basicTwoColumns[1],
+      filters: [
+        {
+          name: 'Ends with "0"',
+          filter: (element: T): boolean => element.description.endsWith('0')
+        }
+      ],
+      customDropdownItems: customDropdownItemsSecondColumn,
+      render: (value: string) => showDescription ? value : 'Hidden'
+    }
+  ] as ITableProps<T>['columns']
+
+  return (
+    <Wrapper>
+      <SectionMessage closable={false} mode="info" style={{ marginBottom: 16 }}>
+        Эти пункты нужно использовать только для действий над данными, которые не синхронизированы с
+        состоянием таблицы — они влияют только на отображение данных. Если нужны экшены для управления состоянием
+        таблицы — нужно использовать встроенные контролы, и если чего-то не хватает — заводить требование на ДС.
+        Для кастомных экшенов управления состоянием таблицы мы не гарантируем синхронизацию.
+      </SectionMessage>
+      <Table {...args} columns={columns} />
+    </Wrapper>
+  )
+}
+
+export const CustomItemsInColumnDropdown: Story = {
+  render: CustomItemsColumnStory,
+  tags: ['skip-visual']
 }

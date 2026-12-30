@@ -1,10 +1,12 @@
 import { SetState } from '@helpers/hooks/useStateProps'
 import { MakeRequired } from '@helpers/typesHelpers'
 import { useRefMethod } from '@src/table/context/TableContext'
+import { flattenDataSource } from '@src/table/helpers/common'
 import { TableRowSelection as RowSelectionAntd } from 'antd/lib/table/interface'
 import cn from 'classnames'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
+import checkboxStyles from '../../../../checkbox/Checkbox.module.scss'
 import radioStyles from '../../../../radio/Radio.module.scss'
 import { useTableContext, useTableUpdate } from '../../../context/TableContext'
 import {
@@ -16,8 +18,15 @@ import {
 import { PaginationMode } from '../../Initial'
 import { UsePaginationConfigReturn } from '../usePaginationConfig'
 
+import { getCascadeItems } from './cascade'
 import { HeaderCheckbox } from './HeaderCheckbox'
-import { renderCell, updateKeys, updateRows } from './helpers'
+import {
+  findRowByKey,
+  getSelectedRootKeys,
+  renderCell,
+  updateKeys,
+  updateRows
+} from './helpers'
 import { getGroupCheckboxOnChange, renderGroupCell } from './useGroupRowSelection'
 
 type UseRowSelectionProps<T extends TableRecord = TableRecord> = {
@@ -46,6 +55,8 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
 }: UseRowSelectionProps<T>): RowSelectionAntd<T> | undefined => {
   const updateContext = useTableUpdate<T>()
 
+  const flatDataSource = useMemo(() => flattenDataSource(dataSource), [dataSource])
+
   const {
     getPreselectedRows,
     hasSelectAll = true,
@@ -66,7 +77,8 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
         externalCheckboxProps?.className,
         {
           'table-row-has-expandable': withSelection,
-          [radioStyles.radio]: rowSelectionProps?.type === 'radio'
+          [radioStyles.radio]: rowSelectionProps?.type === 'radio',
+          [checkboxStyles.checkbox]: rowSelectionProps?.type !== 'radio'
         }
       ),
       disabled: externalCheckboxProps?.disabled || disabled || row._disabled || row._selectionDisabled
@@ -83,8 +95,14 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
   const [deselectedRowKeys, setDeselectedRowKeys] = useState<string[]>([])
   const [isSelectedAll, setIsSelectedAll] = useState(false)
 
+  const [selectedRootKeys, setSelectedRootKeys] = useState<string[]>([])
+
   const [selectedRows, setSelectedRows] = useState<T[]>([])
   const [deselectedRows, setDeselectedRows] = useState<T[]>([])
+
+  const selectableRows = flatDataSource.filter(row => !getCheckboxProps(row).disabled)
+
+  const currentPageRows = useTableContext((state) => state.currentPageRows)
 
   useEffect(() => {
     if (!builtInRowSelection) return
@@ -135,26 +153,43 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
   useEffect(() => {
     if (!builtInRowSelection) return
 
+    setSelectedRootKeys(prev => {
+      const selectedPageRoots = getSelectedRootKeys(dataSource, selectedRowKeys)
+      const unselectedPageRoots = dataSource.filter(row => !selectedPageRoots.includes(row.key)).map(row => row.key)
+      const result = updateKeys(prev, selectedPageRoots, unselectedPageRoots)
+
+      return prev.length === result.length && prev.every((key, index) => key === result[index]) ? prev : result
+    })
+  }, [dataSource, selectedRowKeys])
+
+  useEffect(() => {
+    if (!builtInRowSelection) return
+
     switch (paginationMode) {
       case 'client':
-        setIsSelectedAll(dataSource.length !== 0 && selectedRowKeys.length === dataSource.length)
+        setIsSelectedAll(flatDataSource.length !== 0 && selectableRows.length > 0 && selectableRows.every(row => selectedRowKeys.includes(row.key)))
         return
       case 'server':
       case 'pseudo-server':
         setIsSelectedAll(prevIsSelectedAll => (
-          prevIsSelectedAll || dataSource.length !== 0 && !!total && selectedRowKeys.length === total
+          prevIsSelectedAll || flatDataSource.length !== 0 && !!total && selectedRowKeys.length === total
         ))
     }
-  }, [useDataSourceFunction, selectedRowKeys.length, deselectedRowKeys.length, dataSource.length, total])
+  }, [useDataSourceFunction, selectedRowKeys.length, deselectedRowKeys.length, flatDataSource.length, total])
 
   useEffect(() => {
     if (!builtInRowSelection || !setSelected) return
 
     if (isSelectedAll) {
-      if (useDataSourceFunction) {
-        setSelected(total ? total - deselectedRowKeys.length : total)
+      const hasTreeData = flatDataSource.length !== dataSource.length
+      if (!hasTreeData) {
+        if (useDataSourceFunction) {
+          setSelected(total ? total - deselectedRowKeys.length : total)
+        } else {
+          setSelected(total)
+        }
       } else {
-        setSelected(total)
+        setSelected(selectedRowKeys.length)
       }
     } else {
       setSelected(selectedRowKeys.length)
@@ -169,7 +204,8 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
       selectedRows,
       deselectedRowKeys,
       deselectedRows,
-      isSelectedAll
+      isSelectedAll,
+      selectedRootKeys
     }
 
     updateContext({
@@ -180,7 +216,7 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
     /* Excluding selectedRowKeys, deselectedRowKeys and isSelectedAll from deps to prevent double processSelection calls,
      * because all of them cause selectedRows/deselectedRows recalculation.
      */
-  }, [selectedRows, deselectedRows])
+  }, [selectedRows, deselectedRows, selectedRootKeys])
 
   const selectAllRows = (rowsToSelect: T[], shouldClearDeselected = false) => {
     if (shouldClearDeselected) {
@@ -195,7 +231,7 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
 
   const processItemsSelection = useCallback((items: { key: string, isSelected: boolean }[]) => {
     const validItems = items.filter(item => {
-      const row = dataSource.find(row => row.key === item.key)
+      const row = findRowByKey(dataSource, item.key)
       return !row || !getCheckboxProps(row).disabled
     })
 
@@ -227,9 +263,9 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
   useEffect(() => {
     if (!builtInRowSelection) return
     if (isSelectedAll) {
-      selectAllRows(dataSource.filter(row => !deselectedRowKeys.includes(row.key)))
+      selectAllRows(flatDataSource.filter(row => !deselectedRowKeys.includes(row.key)))
     }
-  }, [dataSource])
+  }, [flatDataSource])
 
   const [triggerPreselectedRows, setTriggerPreselectedRows] = useState(false)
 
@@ -262,22 +298,33 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
   const resetSelection = useCallback(() => {
     setSelectedRowKeys([])
     setDeselectedRowKeys([])
+    setSelectedRows([])
+    setDeselectedRows([])
     setIsSelectedAll(false)
+    setSelectedRootKeys([])
   }, [])
 
   useRefMethod('resetSelection', resetSelection)
 
   const onSelectAll = () => {
-    selectAllRows(dataSource, true)
-    setIsSelectedAll(true)
+    selectAllRows(flatDataSource, true)
+    if (paginationMode === 'server' || paginationMode === 'pseudo-server') {
+      setIsSelectedAll(true)
+    }
   }
 
   const onSelectCurrentPage = () => {
-    selectAllRows(
-      useDataSourceFunction
-        ? dataSource
-        : dataSource.slice((current - 1) * pageSize, current * pageSize)
-    )
+    let rowsToSelect: T[]
+    switch (paginationMode) {
+      case 'client':
+        rowsToSelect = flattenDataSource(currentPageRows)
+        break
+      case 'server':
+      case 'pseudo-server':
+        rowsToSelect = flatDataSource
+    }
+
+    selectAllRows(rowsToSelect)
   }
 
   if (!rowSelectionProps) return
@@ -294,10 +341,12 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
     ? dataSource.length === 0 || dataSource.every(row => getCheckboxProps(row).disabled)
     : dataSource.length === 0
 
-  const disableSelectAllOnCurrentPage = dataSource.slice(0, pageSize).every(row => getCheckboxProps(row).disabled)
+  const currentPageData = flattenDataSource(currentPageRows)
+  const disableSelectAllOnCurrentPage = !currentPageData.length || currentPageData.every(row => getCheckboxProps(row).disabled)
 
-  const rowSelection: RowSelectionAntd<T> = {
+  const rowSelection: RowSelectionAntd<T> & Pick<TableRowSelection<T>, 'builtInRowSelection'> = {
     ...restRowSelection,
+    builtInRowSelection: true,
     columnWidth: 0,
     columnTitle: hasSelectAll && restRowSelection.type !== 'radio' && (
       <HeaderCheckbox
@@ -316,7 +365,15 @@ export const useRowSelection = <T extends TableRecord = TableRecord> ({
     hideSelectAll: hasSelectAll === false,
     onSelect: (row, isSelected) => {
       if (!row.isGroupTitle) {
-        processItemsSelection([{ key: row.key, isSelected }])
+        const isCascade = rowSelectionProps?.checkStrictly === false && rowSelectionProps?.type !== 'radio'
+        const itemsToProcess = isCascade
+          ? getCascadeItems(dataSource, row.key, isSelected, selectedRowKeys, key => {
+              const node = findRowByKey(dataSource, key)
+              return !!node && !!getCheckboxProps(node).disabled
+            })
+          : [{ key: row.key, isSelected }]
+
+        processItemsSelection(itemsToProcess)
       }
     },
     selectedRowKeys,

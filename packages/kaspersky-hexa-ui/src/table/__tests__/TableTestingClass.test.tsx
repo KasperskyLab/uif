@@ -1,6 +1,6 @@
 import { configure, waitFor } from '@testing-library/react'
 
-import { generatedData, tableColumns, TableMockProps } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns, TableMockProps } from '../__mocks__'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
 
 configure({ testIdAttribute: 'data-testid' })

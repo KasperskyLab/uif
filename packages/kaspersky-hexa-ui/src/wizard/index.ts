@@ -1,2 +1,8 @@
 export * from './Wizard'
-export type { WizardModalProps, WizardPageProps, WizardProps, WizardSidebarProps } from './types'
+export type {
+  StepConfig,
+  WizardModalProps,
+  WizardPageProps,
+  WizardProps,
+  WizardSidebarProps
+} from './types'

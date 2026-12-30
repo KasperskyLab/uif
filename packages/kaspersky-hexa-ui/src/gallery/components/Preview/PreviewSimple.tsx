@@ -23,7 +23,7 @@ type PreviewSimpleProps = {
   isLazy?: boolean
 }
 
-const PreviewSimpleRaw = forwardRef<HTMLElement, PreviewSimpleProps>(
+const PreviewSimpleRaw = forwardRef<HTMLButtonElement, PreviewSimpleProps>(
   (
     {
       screen,

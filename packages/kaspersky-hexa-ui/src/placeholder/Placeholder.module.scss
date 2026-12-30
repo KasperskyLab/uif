@@ -1,0 +1,48 @@
+.placeholder {
+  height: 100%;
+  background: transparent;
+
+  &.small {
+    padding: 24px;
+  }
+
+  &.medium {
+    padding: 32px;
+  }
+
+  &.filled {
+    background: var(--bg--neutral--level_2);
+  }
+
+  .title {
+    color: var(--fg--neutral--primary);
+  }
+
+  .description {
+    color: var(--fg--neutral--secondary);
+
+    &.left {
+      text-align: start;
+    }
+
+    &.center {
+      text-align: center;
+    }
+
+    &.right {
+      text-align: end;
+    }
+  }
+}
+
+.image {
+  &.small {
+    width: 48px;
+    height: 48px;
+  }
+
+  &.medium {
+    width: 150px;
+    height: 150px;
+  }
+}

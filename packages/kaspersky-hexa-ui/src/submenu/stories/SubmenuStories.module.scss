@@ -1,0 +1,9 @@
+.submenuWrapper :global {
+  .ant-drawer-body {
+    padding: 0;
+
+    .antd-sidebar-content {
+      height: 100%;
+    }
+  }
+}

@@ -13,6 +13,53 @@ const DefaultWizard = (props: WizardProps) => (
 
 describe('Wizard', () => {
 
+  it('applies external states independently and restores actions when cleared', () => {
+    const onCancel = jest.fn()
+    const onFinish = jest.fn()
+    const props = { steps: [{ name: 'First' }, { name: 'Last' }], onCancel, onFinish }
+    const { getByRole, rerender } = render(
+      <DefaultWizard view="page" {...props} buttonSettings={{ cancel: { loading: true }, next: { disabled: true } }} />
+    )
+    const cancel = getByRole('button', { name: /cancel/i })
+    expect(cancel).toHaveAttribute('aria-busy', 'true')
+    fireEvent.click(cancel)
+    expect(onCancel).not.toHaveBeenCalled()
+    expect(getByRole('button', { name: /next/i })).toBeDisabled()
+
+    rerender(<DefaultWizard view="page" {...props} buttonSettings={{ back: { disabled: true }, finish: { loading: true } }} />)
+    fireEvent.click(getByRole('button', { name: /next/i }))
+    expect(getByRole('button', { name: /back/i })).toBeDisabled()
+    const finish = getByRole('button', { name: /finish/i })
+    expect(finish).toHaveAttribute('aria-busy', 'true')
+    fireEvent.click(finish)
+    expect(onFinish).not.toHaveBeenCalled()
+
+    rerender(<DefaultWizard view="page" {...props} />)
+    expect(getByRole('button', { name: /back/i })).toBeEnabled()
+    fireEvent.click(getByRole('button', { name: /finish/i }))
+    expect(onFinish).toHaveBeenCalledTimes(1)
+  })
+
+  it('preserves first-step and pending onNext restrictions with explicit false flags', async () => {
+    let resolveNext: (success: boolean) => void
+    const onNext = jest.fn(() => new Promise<boolean>(resolve => { resolveNext = resolve }))
+    const { getByRole } = render(
+      <DefaultWizard
+        view="page"
+        steps={[{ name: 'First', onNext }, { name: 'Last' }]}
+        buttonSettings={{ back: { disabled: false }, next: { loading: false } }}
+      />
+    )
+    expect(getByRole('button', { name: /back/i })).toBeDisabled()
+    const next = getByRole('button', { name: /next/i })
+    fireEvent.click(next)
+    expect(next).toHaveAttribute('aria-busy', 'true')
+    fireEvent.click(next)
+    expect(onNext).toHaveBeenCalledTimes(1)
+    resolveNext!(false)
+    await waitFor(() => expect(next).toBeEnabled())
+  })
+
   it('should hide back button when has only one step', () => {
     const steps = [
       {

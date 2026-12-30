@@ -27,8 +27,8 @@ describe('Popover', () => {
 
   test('should render after hover', async () => {
     const { container } = render(<Popover {...defaultProps} />)
-    act(() => {
-      userEvent.click(getPopoverButton())
+    await act(async () => {
+      await userEvent.click(getPopoverButton())
     })
     await waitFor(() => expect(getPopover(container)).toBeInTheDocument())
   })
@@ -41,8 +41,8 @@ describe('Popover', () => {
         content={<div className={contentClassName}>Test</div>}
       />
     )
-    act(() => {
-      userEvent.click(getPopoverButton())
+    await act(async () => {
+      await userEvent.click(getPopoverButton())
     })
     await waitFor(() => {
       expect(

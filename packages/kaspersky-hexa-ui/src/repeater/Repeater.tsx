@@ -1,19 +1,14 @@
-import React from 'react'
+import React, { FC } from 'react'
 
-export interface IRepeaterProps {
-  component: React.ReactNode,
+export type IRepeaterProps = {
+  component: React.ComponentType<any>,
   data: Array<any>
 }
 
-export const Repeater = ({
-  component,
-  data
-}: IRepeaterProps): JSX.Element => {
-  return (
-    <>
-      {Array.isArray(data) && (typeof component === 'function') &&
-      data.map((props, key) => component({ key, ...props }))
-      }
-    </>
-  )
+export const Repeater: FC<IRepeaterProps> = ({ component: Component, data }) => {
+  if (Array.isArray(data) && typeof Component === 'function') {
+    return <>{data.map((props, key) => <Component key={key} {...props} />)}</>
+  }
+
+  return null
 }

@@ -1,0 +1,125 @@
+@use "sass:map";
+@use '../../design-system/tokens/typography.module.scss';
+
+$section-message-tokens: (
+  info: (
+    bg: var(--bg--info_subtle--enabled),
+    border: var(--common--info--enabled),
+    fade: linear-gradient(180deg, transparent 0%, var(--bg--info_subtle--enabled) 100%)
+  ),
+  success: (
+    bg: var(--bg--success_subtle--enabled),
+    border: var(--common--success--enabled),
+    fade: linear-gradient(180deg, transparent 0%, var(--bg--success_subtle--enabled) 100%)
+  ),
+  warning: (
+    bg: var(--bg--warning_subtle--enabled),
+    border: var(--fg--warning--muted),
+    fade: linear-gradient(180deg, transparent 0%, var(--bg--warning_subtle--enabled) 100%)
+  ),
+  error: (
+    bg: var(--bg--danger_subtle--enabled),
+    border: var(--common--danger--enabled),
+    fade: linear-gradient(180deg, transparent 0%, var(--bg--danger_subtle--enabled) 100%)
+  )
+);
+
+.sectionMessage {
+  display: flex;
+  padding: var(--s200) var(--s200) var(--s200) var(--s400);
+  gap: var(--spacing--gap_related);
+  flex-direction: row;
+  align-items: baseline;
+  position: relative;
+  border-radius: var(--s200);
+  overflow: hidden;
+  white-space: pre-wrap;
+  font-stretch: normal;
+  margin: 0;
+  width: var(--section_message--width, 100%);
+  @extend .btr3;
+
+  &::before {
+    content: '';
+    display: block;
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+    top: 0;
+    width: 4px;
+  }
+
+  &, h6 {
+    color: var(--fg--neutral--primary);
+  }
+
+  .title {
+    max-width: 100%;
+  }
+
+  &.collapsed {
+    .title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fadedContent {
+      position: relative;
+      overflow: hidden;
+      max-height: var(--text--btr3--line-height);
+
+      &::after {
+        content: '';
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+    }
+  }
+
+  @each $mode, $tokens in $section-message-tokens {
+    &.#{$mode} {
+      background: map.get($tokens, bg);
+
+      &::before {
+        background: map.get($tokens, border);
+      }
+
+      &.collapsed .fadedContent::after {
+        background: map.get($tokens, fade);
+      }
+    }
+  }
+}
+
+.expandIconRotated {
+  transform: rotate(-90deg);
+}
+
+.shouldTranslateIcon svg {
+  transform: translateY(2px);
+  &.expandIconRotated {
+    transform: translateY(2px) rotate(-90deg);
+  }
+}
+
+.closeIconWraper {
+  display: flex;
+}
+
+.spaceBox {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.actions {
+  gap: var(--spacing--gap_grouped);
+}
+
+@media (max-width: 767px) {
+  .actions {
+    gap: var(--spacing--gap_related);
+  }
+}

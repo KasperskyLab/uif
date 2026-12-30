@@ -1,4 +1,4 @@
-import { ThemedPalette, ThemedPaletteProps } from '@design-system/palette'
+import { ActionButton } from '@src/action-button'
 import { Button } from '@src/button'
 import { Expand } from '@src/expand'
 import { Field } from '@src/field'
@@ -9,7 +9,6 @@ import { Text } from '@src/typography'
 import { Meta, StoryObj } from '@storybook/react'
 import React from 'react'
 
-import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
 import {
   Menu2,
   Multidevice,
@@ -18,8 +17,6 @@ import {
   UserGroup
 } from '@kaspersky/hexa-ui-icons/16'
 import { ArrowForward } from '@kaspersky/hexa-ui-icons/24'
-
-import { ActionButton } from '@src/action-button'
 
 import { LicenseCard } from '../LicenseCard'
 import { LicenseCardProps } from '../types'
@@ -133,19 +130,4 @@ export const OnlyChildren: Story = {
     validitySection: false,
     children: <DefaultChildren />
   }
-}
-
-export const Compact: Story = {
-  args: {
-    title: 'Kaspersky | Russian Edition | Professional corporate license with extended access to updates and technical support for teams of any size',
-    style: { maxWidth: 600 },
-    compact: true,
-    elementAfter: <ActionButton icon={<Menu2 />} size="large" />
-  }
-}
-
-type PaletteStory = StoryObj<ThemedPaletteProps>
-export const ColorTokens: PaletteStory = {
-  args: { source: componentColors.license_card },
-  render: args => <ThemedPalette {...args} />
 }

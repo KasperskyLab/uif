@@ -4,7 +4,10 @@ import React, { ReactNode } from 'react'
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import styled, { css } from 'styled-components'
 
+import { isColumnVisible } from '../common'
+
 import { resizeColumns } from './../../modules/ResizableColumns/helpers'
+import { useVirtualColumns } from './../../modules/Virtualization/VirtualColumnsContext'
 import { useResizableColumnsContext } from './ResizableColumnsContext'
 
 type ScrollableContainerCssProps<T extends TableRecord = TableRecord> =
@@ -86,21 +89,34 @@ export const ObservableScrollableContainer = forwardRef(
     const { setOverflow, hasRowSelection, columns, setColumns } = useResizableColumnsContext()
     const columnsRef = useRef(columns)
     Object.assign(columnsRef.current, columns)
-    const plusDNDcol = useDragDrop ? 1 : 0
-    const plusSelection = hasRowSelection ? 1 : 0
+
+    const virtualColumns = useVirtualColumns()
 
     useEffect(() => {
       const colGroup = containerRef.current?.querySelector('table colgroup')
       if (!colGroup) return
 
-      columnsRef.current?.forEach((column, index) => {
+      if (useDragDrop) {
+        const dndColElement = colGroup.childNodes[hasRowSelection ? 1 : 0] as HTMLElement | undefined
+        dndColElement?.setAttribute('class', 'hexa-ui-dnd-cell')
+      }
+
+      const visibleColumns = (virtualColumns ?? columnsRef.current).filter(isColumnVisible)
+
+      visibleColumns.forEach((column, index) => {
         const { minWidth } = column
-        const colGroupIndex = index + plusSelection + plusDNDcol
+        let colGroupIndex = index
+
+        if (hasRowSelection) colGroupIndex++
+
+        // virtualColumns already includes DND column, so we shouldn't increment colGroupIndex
+        if (useDragDrop && !virtualColumns) colGroupIndex++
+
         const colGroupElement = colGroup.childNodes[colGroupIndex] as HTMLElement | undefined
 
         minWidth && colGroupElement && colGroupElement.style.setProperty('min-width', `${minWidth}px`)
       })
-    }, [useDragDrop, hasRowSelection])
+    }, [useDragDrop, hasRowSelection, virtualColumns])
 
     useEffect(() => {
       if (!containerRef.current) return
@@ -130,7 +146,7 @@ export const ObservableScrollableContainer = forwardRef(
           columnWidth: newWidth.width,
           columns: prev,
           columnMinWidth: newWidth.minWidth
-        }))
+        }, false))
       }
 
       const resizeObserver = new ResizeObserver((entries) => {

@@ -1,9 +1,9 @@
 import { ConfigProvider } from '@design-system/context'
 import { ThemeKey } from '@design-system/types'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { localization } from '@helpers/localization'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { TFunction } from 'i18next'
 import React from 'react'
-import { act } from 'react-test-renderer'
 
 import { getPageSizeOptions, Pagination } from '../Pagination'
 import { PaginationProps } from '../types'
@@ -26,9 +26,11 @@ const DefaultPagination = (props: PaginationProps) => (
   </ConfigProvider>
 )
 
-const getSummaryRegex = (total: number) => new RegExp(`total ${total} / selected 0`, 'i')
+const getSummary = (container: HTMLElement) => container.querySelector('[data-testid="total"]')
 
 describe('Pagination', () => {
+  const locale = localization['en-us'].translation.pagination
+
   test('should render', () => {
     const { container } = render(<DefaultPagination />)
 
@@ -138,30 +140,107 @@ describe('Pagination', () => {
 
   test('should render summary by default', () => {
     const total = 10
-    render(<DefaultPagination total={total} />)
-    expect(screen.getByText(getSummaryRegex(total))).toBeInTheDocument()
+    const { container } = render(<DefaultPagination total={total} />)
+    expect(getSummary(container)).toHaveTextContent(`Total: ${total}`)
   })
 
   test('should not render summary if it is in simple mode', () => {
     const total = 10
-    render(<DefaultPagination total={10} simple={true} />)
-    expect(screen.queryByText(getSummaryRegex(total))).not.toBeInTheDocument()
+    const { container } = render(<DefaultPagination total={10} simple={true} />)
+    expect(getSummary(container)).not.toBeInTheDocument()
   })
 
   describe('when rendered summary', () => {
     const total = 100
-    const totalRegex = new RegExp(`total ${total}`, 'i')
-    const totalAndSelectedRegex = new RegExp(`total ${total} / selected 0`, 'i')
 
     test('should show selected value by default', () => {
-      render(<DefaultPagination total={100} />)
-      expect(screen.getByText(totalAndSelectedRegex)).toBeInTheDocument()
+      const { container } = render(<DefaultPagination total={total} />)
+      expect(getSummary(container)).toHaveTextContent(`Total: ${total}`)
+      expect(getSummary(container)).toHaveTextContent('Selected: 0')
     })
 
     test('should not show selected value if selection is not possible', () => {
-      render(<DefaultPagination total={100} showSelected={false} />)
-      expect(screen.getByText(totalRegex)).toBeInTheDocument()
-      expect(screen.queryByText(totalAndSelectedRegex)).not.toBeInTheDocument()
+      const { container } = render(<DefaultPagination total={total} showSelected={false} />)
+      expect(getSummary(container)).toHaveTextContent(`Total: ${total}`)
+      expect(getSummary(container)).not.toHaveTextContent('Selected:')
+    })
+  })
+
+  describe('when rendered summary with tree props', () => {
+    const total = 100
+    const totalRoot = 20
+
+    test('should show total with root value when totalRoot passed', () => {
+      const { container } = render(<DefaultPagination total={total} totalRoot={totalRoot} />)
+
+      const summary = getSummary(container)
+
+      expect(summary).toHaveTextContent(`Total: ${totalRoot} / ${total}`)
+    })
+
+    test('should show selected with roots value when selectedRoot passed', () => {
+      const selected = 25
+      const selectedRoot = 3
+      const { container } = render(
+        <DefaultPagination total={total} selected={selected} selectedRoot={selectedRoot} />
+      )
+
+      const summary = getSummary(container)
+
+      expect(summary).toHaveTextContent(`Selected: ${selectedRoot} / ${selected}`)
+    })
+
+    test('should show total and selected with roots values when tree props passed', () => {
+      const selected = 25
+      const selectedRoot = 3
+      const { container } = render(
+        <DefaultPagination
+          total={total}
+          totalRoot={totalRoot}
+          selected={selected}
+          selectedRoot={selectedRoot}
+        />
+      )
+
+      const summary = getSummary(container)
+
+      expect(summary).toHaveTextContent(`Total: ${totalRoot} / ${total}`)
+      expect(summary).toHaveTextContent(`Selected: ${selectedRoot} / ${selected}`)
+    })
+
+    test('should not show selected with roots value if selection is not possible', () => {
+      const { container } = render(
+        <DefaultPagination total={total} totalRoot={totalRoot} showSelected={false} />
+      )
+
+      const summary = getSummary(container)
+
+      expect(summary).toHaveTextContent(`Total: ${totalRoot} / ${total}`)
+      expect(summary).not.toHaveTextContent('Selected:')
+    })
+  })
+
+  describe('when rendered tooltip for tree summary', () => {
+    test('should show total and selected details in tooltip', async () => {
+      const total = 100
+      const totalRoot = 20
+      const selected = 25
+      const selectedRoot = 3
+      const { container } = render(
+        <DefaultPagination
+          total={total}
+          totalRoot={totalRoot}
+          selected={selected}
+          selectedRoot={selectedRoot}
+        />
+      )
+
+      fireEvent.mouseOver(getSummary(container) as Element)
+
+      expect(await screen.findByText(locale.selectedTooltipRootsTotal.replace('{{roots}}', totalRoot), undefined)).toBeInTheDocument()
+      expect(screen.getByText(locale.selectedTooltipTotal.replace('{{total}}', total))).toBeInTheDocument()
+      expect(screen.getByText(locale.selectedTooltipRoots.replace('{{roots}}', selectedRoot))).toBeInTheDocument()
+      expect(screen.getByText(locale.selectedTooltipRows.replace('{{rows}}', selected))).toBeInTheDocument()
     })
   })
 
@@ -169,9 +248,10 @@ describe('Pagination', () => {
   it('should handle case when total is 0', () => {
     const total = 0
     const { container } = render(<DefaultPagination total={total} />)
-    const totalContainer = container.querySelector('[data-testid="total"]')
+    const totalContainer = getSummary(container)
 
-    expect(totalContainer?.textContent).toContain(`Total ${total} / Selected ${total}`)
+    expect(totalContainer?.textContent).toContain(`Total: ${total}`)
+    expect(totalContainer?.textContent).toContain(`Selected: ${total}`)
   })
 
   it('should handle case when pageSizeOptions is an empty array', () => {

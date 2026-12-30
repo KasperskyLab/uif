@@ -1,4 +1,5 @@
 import { TestingProps } from '@helpers/typesHelpers'
+import { ButtonProps } from '@src/button'
 import { ModalProps } from '@src/modal'
 import { SidebarProps } from '@src/sidebar'
 import { ComponentType, ReactNode } from 'react'
@@ -27,6 +28,7 @@ export type WizardCommonProps = {
   backButtonText?: string,
   nextButtonText?: string,
   finishButtonText?: string,
+  buttonSettings?: Partial<Record<'cancel' | 'back' | 'next' | 'finish', Pick<ButtonProps, 'loading' | 'disabled'>>>,
   testId?: string,
   isVertical?: boolean,
   footerAdditionalElement?: ReactNode
@@ -80,6 +82,7 @@ export type WizardFooterProps = Pick<
   'backButtonText' |
   'nextButtonText' |
   'finishButtonText' |
+  'buttonSettings' |
   'footerAdditionalElement'
 >
 

@@ -4,6 +4,7 @@ import { ThemeKey } from '@design-system/types'
 import { Link } from '@src/link'
 import { themes } from 'prism-react-renderer'
 import React, {
+  CSSProperties,
   FC,
   memo,
   ReactNode,
@@ -41,6 +42,7 @@ const liveEditorTypography = getTextCssSizes(MonoTextTypes.MTR3)
 export type PreviewLayout = {
   direction?: 'horizontal' | 'vertical'
   gap?: number
+  align?: CSSProperties['alignItems']
 }
 
 type PreviewWrapperProps = PreviewLayout & {
@@ -53,12 +55,14 @@ const PreviewWrapper: FC<PreviewWrapperProps> = ({
   children,
   direction,
   gap,
+  align,
   minHeight,
   maxHeight
 }) => (
   <PreviewContent
     $direction={direction}
     $gap={gap}
+    $align={align}
     $minHeight={minHeight}
     $maxHeight={maxHeight}
   >
@@ -84,6 +88,7 @@ export type EditorProps = {
   scope: Record<string, unknown>
   previewDirection?: PreviewLayout['direction']
   previewGap?: PreviewLayout['gap']
+  previewAlign?: PreviewLayout['align']
   /**
    * collapsed (по умолчанию) — превью; ссылка Show/Hide code под блоком;
    * visible — превью и кодовый блок;
@@ -103,6 +108,7 @@ export const Editor: FC<EditorProps> = ({
   scope,
   previewDirection = 'horizontal',
   previewGap = 16,
+  previewAlign,
   codeBlock = 'collapsed',
   mode
 }) => {
@@ -177,6 +183,7 @@ export const Editor: FC<EditorProps> = ({
               <PreviewWrapper
                 direction={previewDirection}
                 gap={previewGap}
+                align={previewAlign}
                 minHeight={minHeight}
                 maxHeight={maxHeight}
               >

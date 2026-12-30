@@ -1,60 +1,104 @@
 import { useBodyDirection } from '@helpers/bodyDirection'
 import useEscapeToClose from '@helpers/hooks/useCloseOnEscape'
 import { getChildTestAttr, useTestAttribute } from '@helpers/hooks/useTestAttribute'
-import Drawer from 'antd/es/drawer'
+import { hasOpenModal } from '@helpers/openModals'
+import DrawerDefault from 'antd/es/drawer'
 import cn from 'classnames'
-import React, { forwardRef, useEffect, useImperativeHandle, useState } from 'react'
-import styled from 'styled-components'
+import React, {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useState
+} from 'react'
 
 import SidebarHeader from './components/SidebarHeader'
-import { sidebarCss } from './sidebarCss'
-import { SidebarProps, SidebarViewProps } from './types'
-import { useThemedSidebar } from './useThemedSidebar'
+import { SidebarPortal } from './components/SidebarPortal'
+import { usePageScrollLock } from './components/usePageScrollLock'
+import { SidebarProps } from './types'
 
-const StyledSidebar = styled(Drawer).withConfig({
-  shouldForwardProp: (prop) => !['cssConfig'].includes(prop)
-})`
-  ${sidebarCss}
-`
+const Drawer = DrawerDefault as unknown as React.FC<
+  React.ComponentProps<typeof DrawerDefault> & { children?: React.ReactNode }
+>
+
+const sidebarWidthConfig = {
+  large: 1200,
+  medium: 800,
+  small: 640,
+  extraSmall: 480
+}
+
+export const DEFAULT_SIDEBAR_Z_INDEX = 1000
 
 export interface SidebarHandle {
   reassignTopmostSidebar: () => void
 }
 
-export const Sidebar = forwardRef<SidebarHandle, SidebarProps>((rawProps, ref) => {
-  const themedProps = useThemedSidebar(rawProps)
-  const props = useTestAttribute(themedProps)
+let openSidebars = 0
+let nextLayer = 0
 
-  const {
-    title,
-    className,
-    cssConfig,
-    mask = true,
-    visible = false,
-    zIndex = 1000,
-    flex = false,
-    onClose,
-    headerActions = null,
-    subtitle,
-    titlePrefix,
-    titlePostfix,
-    children,
-    testAttributes,
-    subHeader,
-    destroyOnClose,
-    truncateTitle,
-    footerLeft,
-    footerRight,
-    noPaddingContent,
-    titleLineClamp,
-    closeTestId,
-    afterVisibleChange,
-    ...rest
-  }: SidebarViewProps = props
+export const takeSidebarLayer = (): number => {
+  const layer = nextLayer
+
+  openSidebars += 1
+  nextLayer += 1
+
+  return layer
+}
+
+export const releaseSidebarLayer = () => {
+  openSidebars = Math.max(0, openSidebars - 1)
+  if (!openSidebars) nextLayer = 0
+}
+
+export const getTopmostSidebarZIndex = (): number => {
+  if (!openSidebars) return 0
+  return DEFAULT_SIDEBAR_Z_INDEX + nextLayer
+}
+
+export const Sidebar = forwardRef<SidebarHandle, SidebarProps>(({
+  title,
+  className,
+  size = 'medium',
+  mask = true,
+  visible = false,
+  zIndex = DEFAULT_SIDEBAR_Z_INDEX,
+  flex = false,
+  onClose,
+  headerActions = null,
+  subtitle,
+  titlePrefix,
+  titlePostfix,
+  children,
+  subHeader,
+  hideHeaderBorder,
+  destroyOnClose,
+  truncateTitle,
+  footerLeft,
+  footerRight,
+  noPaddingContent,
+  titleLineClamp,
+  closeTestId,
+  afterVisibleChange,
+  getContainer,
+  ...props
+}, ref) => {
+  const { testAttributes, ...rest } = useTestAttribute(props)
 
   const contentRef = React.useRef<HTMLDivElement>(null)
   const [key, setKey] = useState(Math.random())
   const [open, setOpen] = useState(false)
+  const [layer, setLayer] = useState(0)
+  const [everVisible, setEverVisible] = useState(visible)
+
+  useEffect(() => {
+    if (!visible) return
+
+    setLayer(takeSidebarLayer())
+    return releaseSidebarLayer
+  }, [visible])
+
+  // A sidebar without a mask does not cover the page, so it has no claim on its scroll.
+  usePageScrollLock(visible && !!mask)
 
   const { isRtl } = useBodyDirection()
 
@@ -86,6 +130,8 @@ export const Sidebar = forwardRef<SidebarHandle, SidebarProps>((rawProps, ref) =
 
   const handleClose = React.useCallback(
     (e: React.KeyboardEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement | HTMLButtonElement>) => {
+      if (e.type === 'keydown' && hasOpenModal()) return
+
       reassignTopmostSidebar()
       onClose?.(e)
     },
@@ -132,74 +178,87 @@ export const Sidebar = forwardRef<SidebarHandle, SidebarProps>((rawProps, ref) =
     }
   }, [destroyOnClose, open, visible])
 
-  const sidebarWidth = flex ? `calc(100% - ${cssConfig.flexMarginLeft}px)` : cssConfig.width
+  const sidebarWidth = flex ? 'calc(100% - 40px)' : sidebarWidthConfig[size]
+
+  // rc-drawer mounts lazily only while it owns the portal: rc-util's PortalWrapper
+  // renders nothing until the first open. Our default body portal and an explicit
+  // getContainer={false} take rc-drawer's inline branch instead — and that one mounts
+  // unconditionally, so every sidebar on the page would build its content without ever
+  // being opened. Holding the subtree back until the first open keeps the behaviour antd had.
+  if (visible && !everVisible) setEverVisible(true)
+  if (!everVisible) return null
+
+  const SidebarContainer = getContainer === false ? React.Fragment : SidebarPortal
 
   return (
-    <StyledSidebar
-      className={cn(className, 'hexa-ui-sidebar', { 'no-padding': noPaddingContent })}
-      key={key}
-      maskStyle={{
-        backgroundColor: cssConfig.mask.background,
-        animation: 'none',
-        transition: 'none'
-      }}
-      drawerStyle={{ backgroundColor: cssConfig.drawer.background }}
-      afterVisibleChange={(visible) => {
-        handleVisibleChange(visible)
-        afterVisibleChange?.(visible)
-      }}
-      destroyOnClose={destroyOnClose}
-      title={(
-        <SidebarHeader
-          title={title}
-          subtitle={subtitle}
-          prefix={titlePrefix}
-          postfix={titlePostfix}
-          headerActions={headerActions}
-          onClose={handleClose}
-          subHeader={subHeader}
-          truncateTitle={truncateTitle}
-          lineClamp={titleLineClamp}
-          closeTestId={closeTestId}
-        />
-      )}
-      closeIcon={null}
-      width={sidebarWidth}
-      onClose={handleClose}
-      cssConfig={cssConfig}
-      closable={false}
-      keyboard={true}
-      mask={mask}
-      maskClosable={true}
-      placement={isRtl ? 'left' : 'right'}
-      visible={visible}
-      zIndex={zIndex}
-      push={false}
-      footer={
-        (footerLeft || footerRight)
-          ? (
-              <div>
-                {footerLeft && (
-                  <div className="antd-sidebar-footer-left">
-                    {footerLeft}
-                  </div>
-                )}
-                {footerRight && (
-                  <div className="antd-sidebar-footer-right">
-                    {footerRight}
-                  </div>
-                )}
-              </div>
-            )
-          : undefined
-      }
-      {...testAttributes}
-      {...rest}
-    >
-      <div className="antd-sidebar-content" ref={contentRef} {...getChildTestAttr('sidebar-content', testAttributes)}>
-        {children}
-      </div>
-    </StyledSidebar>
+    <SidebarContainer>
+      <Drawer
+        className={cn(className, 'hexa-ui-sidebar', { 'no-padding': noPaddingContent })}
+        key={key}
+        maskStyle={{
+          backgroundColor: 'var(--overlay--bg)',
+          animation: 'none',
+          transition: 'none'
+        }}
+        drawerStyle={{ backgroundColor: 'var(--bg--neutral--level_0)' }}
+        afterVisibleChange={(visible) => {
+          handleVisibleChange(visible)
+          afterVisibleChange?.(visible)
+        }}
+        destroyOnClose={destroyOnClose}
+        title={(
+          <SidebarHeader
+            title={title}
+            subtitle={subtitle}
+            prefix={titlePrefix}
+            postfix={titlePostfix}
+            headerActions={headerActions}
+            onClose={handleClose}
+            subHeader={subHeader}
+            hideBorder={hideHeaderBorder}
+            truncateTitle={truncateTitle}
+            lineClamp={titleLineClamp}
+            closeTestId={closeTestId}
+          />
+        )}
+        closeIcon={null}
+        width={sidebarWidth}
+        onClose={handleClose}
+        closable={false}
+        keyboard={true}
+        mask={mask}
+        maskClosable={true}
+        placement={isRtl ? 'left' : 'right'}
+        visible={visible}
+        zIndex={visible ? zIndex + layer : zIndex}
+        push={false}
+        footer={
+          (footerLeft || footerRight)
+            ? (
+                <div>
+                  {footerLeft && (
+                    <div className="antd-sidebar-footer-left">
+                      {footerLeft}
+                    </div>
+                  )}
+                  {footerRight && (
+                    <div className="antd-sidebar-footer-right">
+                      {footerRight}
+                    </div>
+                  )}
+                </div>
+              )
+            : undefined
+        }
+        {...testAttributes}
+        {...rest}
+        getContainer={getContainer ?? false}
+      >
+        <div className="antd-sidebar-content" ref={contentRef} {...getChildTestAttr('sidebar-content', testAttributes)}>
+          {children}
+        </div>
+      </Drawer>
+    </SidebarContainer>
   )
 })
 

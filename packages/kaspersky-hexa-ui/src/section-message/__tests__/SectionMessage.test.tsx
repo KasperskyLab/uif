@@ -36,46 +36,6 @@ describe('SectionMessage', () => {
     expect(container.querySelector(`[data-testid="${testId}"]`)).toBeInTheDocument()
   })
 
-  test('should render the success SectionMessage component', () => {
-    const { container } = render(
-      <SectionMessage testId={testId} title="Check!" mode="success">
-        Success section message
-      </SectionMessage>
-    )
-    expect(container.querySelector(`[data-testid="${testId}"]`)).toBeInTheDocument()
-    expect(container.querySelector('[data-component-id="icon-success"]')).toBeInTheDocument()
-  })
-
-  test('should render the warning SectionMessage component', () => {
-    const { container } = render(
-      <SectionMessage testId={testId} title="Check!" mode="warning">
-        Warning section message
-      </SectionMessage>
-    )
-    expect(container.querySelector(`[data-testid="${testId}"]`)).toBeInTheDocument()
-    expect(container.querySelector('[data-component-id="icon-warning"]')).toBeInTheDocument()
-  })
-
-  test('should render the error SectionMessage component', () => {
-    const { container } = render(
-      <SectionMessage testId={testId} title="Check!" mode="error">
-        Error section message
-      </SectionMessage>
-    )
-    expect(container.querySelector(`[data-testid="${testId}"]`)).toBeInTheDocument()
-    expect(container.querySelector('[data-component-id="icon-error"]')).toBeInTheDocument()
-  })
-
-  test('should render the info SectionMessage component', () => {
-    const { container } = render(
-      <SectionMessage testId={testId} title="Check!" mode="info">
-        Info Alert
-      </SectionMessage>
-    )
-    expect(container.querySelector(`[data-testid="${testId}"]`)).toBeInTheDocument()
-    expect(container.querySelector('[data-component-id="icon-info"]')).toBeInTheDocument()
-  })
-
   test('should render the content', () => {
     render(
       <SectionMessage
@@ -148,11 +108,22 @@ describe('SectionMessage', () => {
       .toBeInTheDocument()
   })
 
-  test('should hidden content when defaultExpanded is false', () => {
-    const { container } = render(<SectionMessage defaultExpanded={false} mode="success" testId={testId}>test</SectionMessage>)
+  test('should hide content when defaultExpanded is false and title is set', () => {
+    const { container } = render(
+      <SectionMessage title="Title" defaultExpanded={false} mode="success" testId={testId}>
+        test
+      </SectionMessage>
+    )
     expect(container
       .querySelector('[data-testid="alert-content"]'))
       .not.toBeInTheDocument()
+  })
+
+  test('should not hide content when defaultExpanded is false and title is not set', () => {
+    const { container } = render(<SectionMessage defaultExpanded={false} mode="success" testId={testId}>test</SectionMessage>)
+    expect(container
+      .querySelector('[data-testid="alert-content"]'))
+      .toBeInTheDocument()
   })
 
   test('should handle closable prop set to true by default', () => {

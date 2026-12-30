@@ -1,20 +1,14 @@
-import { ThemedPalette, ThemedPaletteProps } from '@design-system/palette'
 import { useTheme } from '@design-system/theme'
-import { ThemeKey } from '@design-system/types'
 import { badges } from '@sb/badges'
 import { withMeta } from '@sb/components/Meta'
 import { Meta, StoryObj } from '@storybook/react'
+import cn from 'classnames'
 import React from 'react'
-import styled from 'styled-components'
-
-import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
 
 import MetaData from '../__meta__/meta.json'
-import { content, wrapperCss } from '../common'
-import { ScrollbarCssConfig } from '../types'
-import { useThemedScrollbar } from '../useThemedScrollbar'
+import { content, StoryWrapper } from '../common'
+import styles from '../common.module.scss'
 
-import { scrollbarCss } from './scrollbarCss'
 import { ScrollbarProps } from './types'
 
 const meta: Meta<ScrollbarProps> = {
@@ -29,45 +23,13 @@ const meta: Meta<ScrollbarProps> = {
 }
 export default meta
 
-const VerticalWrapper = styled.div.withConfig({ shouldForwardProp: prop => !['cssConfig'].includes(prop) })<{
-  theme: ThemeKey,
-  cssConfig: ScrollbarCssConfig
-}>`
-  overflow-y: scroll;
-  overflow-x: hidden;
-  ${wrapperCss}
-  ${scrollbarCss}
-`
-
-const HorizontalWrapper = styled.div.withConfig({ shouldForwardProp: prop => !['cssConfig'].includes(prop) })<{
-  theme: ThemeKey,
-  cssConfig: ScrollbarCssConfig
-}>`
-  overflow-y: hidden;
-  overflow-x: scroll;
-  p { width: 800px; }
-  ${wrapperCss}
-  ${scrollbarCss}
-`
-
-const Wrapper = styled.div.withConfig({ shouldForwardProp: prop => !['cssConfig'].includes(prop) })<{
-  theme: ThemeKey,
-  cssConfig: ScrollbarCssConfig
-}>`
-  overflow: scroll;
-  p { width: 600px; }
-  ${wrapperCss}
-  ${scrollbarCss}
-`
-
 export const Vertical: StoryObj<ScrollbarProps> = {
   render: () => {
     const theme = useTheme()
-    const { cssConfig } = useThemedScrollbar({ theme: theme.key })
     return (
-      <VerticalWrapper cssConfig={cssConfig} theme={theme.key}>
+      <StoryWrapper theme={theme.key} className={cn(styles.nativeVertical, styles.browserScrollbar)}>
         <p>{content}</p>
-      </VerticalWrapper>
+      </StoryWrapper>
     )
   }
 }
@@ -75,11 +37,10 @@ export const Vertical: StoryObj<ScrollbarProps> = {
 export const Horizontal: StoryObj<ScrollbarProps> = {
   render: () => {
     const theme = useTheme()
-    const { cssConfig } = useThemedScrollbar({ theme: theme.key })
     return (
-      <HorizontalWrapper cssConfig={cssConfig} theme={theme.key}>
+      <StoryWrapper theme={theme.key} className={cn(styles.nativeHorizontal, styles.paragraph800, styles.browserScrollbar)}>
         <p>{content}</p>
-      </HorizontalWrapper>
+      </StoryWrapper>
     )
   }
 }
@@ -87,17 +48,10 @@ export const Horizontal: StoryObj<ScrollbarProps> = {
 export const Both: StoryObj<ScrollbarProps> = {
   render: () => {
     const theme = useTheme()
-    const { cssConfig } = useThemedScrollbar({ theme: theme.key })
     return (
-      <Wrapper cssConfig={cssConfig} theme={theme.key}>
+      <StoryWrapper theme={theme.key} className={cn(styles.nativeBoth, styles.paragraph600, styles.browserScrollbar)}>
         <p>{content}</p>
-      </Wrapper>
+      </StoryWrapper>
     )
   }
-}
-
-type PaletteStory = StoryObj<ThemedPaletteProps>
-export const ColorTokens: PaletteStory = {
-  args: { source: componentColors.scrollbar },
-  render: args => <ThemedPalette {...args} />
 }

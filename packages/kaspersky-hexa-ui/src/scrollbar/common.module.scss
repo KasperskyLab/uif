@@ -1,0 +1,47 @@
+@use './browser/scrollbar.module.scss' as *;
+
+.wrapper {
+  height: 200px;
+  width: 400px;
+  background: white;
+  color: black;
+
+  p {
+    margin: 0;
+  }
+
+  &:global(.theme-dark) {
+    background: #1D1C28;
+    color: white;
+  }
+}
+
+.paragraph600 {
+  p {
+    width: 600px;
+  }
+}
+
+.paragraph800 {
+  p {
+    width: 800px;
+  }
+}
+
+.nativeVertical {
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
+
+.nativeHorizontal {
+  overflow-y: hidden;
+  overflow-x: scroll;
+}
+
+.nativeBoth {
+  overflow: scroll;
+}
+
+.browserScrollbar {
+  @include browser-scrollbar;
+}

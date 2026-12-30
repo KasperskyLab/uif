@@ -1,6 +1,5 @@
-import { Focus } from '@design-system/tokens/focus'
-import { Theme } from '@design-system/types/Theme'
-import { TestingProps, ToViewProps } from '@helpers/typesHelpers'
+import { Theme } from '@design-system/types'
+import { TestingProps } from '@helpers/typesHelpers'
 import { IndicatorMode } from '@src/indicator'
 import type { TabPaneProps } from 'antd'
 import {
@@ -11,32 +10,6 @@ import {
   PropsWithChildren,
   ReactNode
 } from 'react'
-
-type StateProps = {
-  color?: string,
-  border?: string,
-  background?: string
-}
-
-type TabsStateConfig = {
-  enabled?: StateProps,
-  hover?: StateProps,
-  pressed?: StateProps,
-  disabled?: StateProps
-}
-
-export type TabsColorConfig = Focus & {
-  selected: TabsStateConfig,
-  unselected: TabsStateConfig,
-  divider: StateProps
-}
-
-export type TabsCssConfig = TabsColorConfig
-
-export type TabsThemeProps = {
-  /** Custom theme */
-  theme?: Theme
-}
 
 export type TabsVariants = {
   TabPane: FC<TabPaneProps>,
@@ -49,7 +22,7 @@ export const tabPositionArray = ['top', 'left'] as const
 /** @deprecated Vertical tabs are not recommended. Use Submenu component instead. */
 export type TabPosition = typeof tabPositionArray[number]
 
-export type TabsProps = TabsThemeProps & PropsWithChildren<{
+export type TabsProps = PropsWithChildren<{
   /** Extra content at left and right side of tabs. Intends should be set manually (until design review) */
   tabBarExtraContent?: ReactNode | ComplexTabBarExtraContent,
   /** TabPane's className */
@@ -76,12 +49,10 @@ export type TabsProps = TabsThemeProps & PropsWithChildren<{
   /** Add horizontal padding (24px) */
   padding?: boolean,
   /** Removes the margin from the component */
-  noMargin?: boolean
+  noMargin?: boolean,
+  /** Custom theme */
+  theme?: Theme
 }> & TestingProps
-
-type TabsToViewProps<T> = ToViewProps<T, TabsCssConfig>
-
-export type TabsViewProps = TabsToViewProps<TabsProps>
 
 export type TabPaneHeadProps = {
   /** Tab text */
@@ -100,10 +71,9 @@ export type TabPaneHeadProps = {
   indicator?: boolean,
   /** Indicator mode,  */
   indicatorMode?: Extract<IndicatorMode, 'critical' | 'accent'>,
-  cssConfig?: TabsCssConfig
+  /** Max count to show */
+  overflowCount?: number
 } & TestingProps
-
-export type StyledTabPanedHeadProps = { cssConfig: TabsCssConfig }
 
 export type TabPaneHeaderProps = PropsWithChildren<{
   divider?: boolean,

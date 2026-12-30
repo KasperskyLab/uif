@@ -10,7 +10,7 @@ import {
   waitFor
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import React from 'react'
+import React, { useState } from 'react'
 
 import { Select } from '../Select'
 import { SelectProps } from '../types'
@@ -91,8 +91,8 @@ describe('Select', () => {
 
     await waitForDropdown()
 
-    userEvent.type(screen.getByRole('combobox'), inputValue)
-    getFirstOption(container).click()
+    await userEvent.type(screen.getByRole('combobox'), inputValue)
+    await act(async () => { await userEvent.click(getFirstOption(container)) })
 
     expect((await getSelect()).querySelector('input')).toHaveValue(inputValue)
   })
@@ -268,14 +268,14 @@ describe('Select', () => {
     expect(selectItem).toHaveTextContent(option.label)
   })
 
-  test('should call onBlur', () => {
+  test('should call onBlur', async () => {
     const onBlur = jest.fn()
     render(<>
       <DefaultSelect autoFocus onBlur={onBlur} />
       <Button klId="test-button" />
     </>)
-    act(() => {
-      userEvent.click(screen.getByTestId('test-button'))
+    await act(async () => {
+      await userEvent.click(screen.getByTestId('test-button'))
     })
     expect(onBlur).toHaveBeenCalledTimes(1)
   })
@@ -284,8 +284,8 @@ describe('Select', () => {
     const onSearch = jest.fn()
     render(<DefaultSelect showSearch onSearch={onSearch} />)
 
-    act(() => {
-      userEvent.type(screen.getByRole('combobox'), 'f')
+    await act(async () => {
+      await userEvent.type(screen.getByRole('combobox'), 'f')
     })
 
     expect(onSearch).toHaveBeenCalledTimes(1)
@@ -296,7 +296,7 @@ describe('Select', () => {
     const { container } = render(<DefaultSelect defaultValue={2} mode={undefined} onChange={onChange} />)
 
     await waitForDropdown()
-    getFirstOption(container).click()
+    await act(async () => { await userEvent.click(getFirstOption(container)) })
 
     expect(getSelectedLabel(container)).toBe(defaultProps.options[0].label)
   })
@@ -306,7 +306,7 @@ describe('Select', () => {
     const { container } = render(<DefaultSelect defaultValue={2} mode={undefined} onChange={onChange} />)
 
     await waitForDropdown()
-    getFirstOption(container).click()
+    await act(async () => { await userEvent.click(getFirstOption(container)) })
 
     expect(onChange).toHaveBeenCalledTimes(1)
   })
@@ -316,7 +316,7 @@ describe('Select', () => {
     const { container } = render(<DefaultSelect defaultValue={undefined} mode={undefined} onSelect={onSelect} />)
 
     await waitForDropdown()
-    getFirstOption(container).click()
+    await act(async () => { await userEvent.click(getFirstOption(container)) })
 
     expect(onSelect).toHaveBeenCalledTimes(1)
   })
@@ -326,7 +326,7 @@ describe('Select', () => {
     const { container } = render(<DefaultSelect onDeselect={onDeselect} />)
 
     await waitForDropdown()
-    getFirstOption(container).click()
+    await act(async () => { await userEvent.click(getFirstOption(container)) })
 
     expect(onDeselect).toHaveBeenCalledTimes(1)
   })
@@ -335,8 +335,8 @@ describe('Select', () => {
     const onDropdownVisibleChange = jest.fn()
     render(<DefaultSelect open={false} onDropdownVisibleChange={onDropdownVisibleChange} />)
 
-    act(() => {
-      userEvent.click(screen.getByRole('combobox'))
+    await act(async () => {
+      await userEvent.click(screen.getByRole('combobox'))
     })
 
     expect(onDropdownVisibleChange).toHaveBeenCalledTimes(1)
@@ -373,12 +373,12 @@ describe('Select', () => {
     expect(onMouseLeave).toHaveBeenCalledTimes(1)
   })
 
-  test('should call onClear when close button was clicked', () => {
+  test('should call onClear when close button was clicked', async () => {
     const onClear = jest.fn()
     render(<DefaultSelect allowClear onClear={onClear} />)
 
-    act(() => {
-      userEvent.click(screen.getByTestId('clear-icon'))
+    await act(async () => {
+      await userEvent.click(screen.getByTestId('clear-icon'))
     })
 
     expect(onClear).toHaveBeenCalledTimes(1)
@@ -455,9 +455,9 @@ describe('Select', () => {
     const selectItems = container.querySelectorAll('.ant-select-item')
     expect(selectItems.length).toBeGreaterThan(1)
 
-    selectItems.forEach(item => {
-      (item as HTMLDivElement).click()
-    })
+    for (const item of Array.from(selectItems)) {
+      await act(async () => { await userEvent.click(item as HTMLDivElement) })
+    }
 
     expect(onChange).toHaveBeenCalledTimes(selectItems.length)
   })
@@ -479,10 +479,72 @@ describe('Select', () => {
     expect(selectItem).toBeDefined()
 
     if (selectItem) {
-      (selectItem as HTMLDivElement).click();
-      (selectItem as HTMLDivElement).click()
+      await act(async () => { await userEvent.click(selectItem) })
+      await act(async () => { await userEvent.click(selectItem) })
     }
 
     expect(onChange).toHaveBeenCalledTimes(2)
+  })
+
+  describe('combobox mode', () => {
+    const comboboxProps: SelectProps = {
+      options: [
+        { label: 'apple option', value: 'apple' },
+        { label: 'banana option', value: 'banana' }
+      ],
+      klId: 'combobox-select',
+      mode: 'combobox',
+      open: true,
+      testId: 'combobox-test-id'
+    }
+
+    const ComboboxSelect = (props: SelectProps) => {
+      const [value, setValue] = useState()
+      return (
+        <ConfigProvider>
+          <Select {...comboboxProps} value={value} onChange={(val) => setValue(val)} {...props} />
+        </ConfigProvider>
+      )
+    }
+
+    test('should render search input and allow selecting an option', async () => {
+      const onChange = jest.fn()
+      const { container } = render(<ComboboxSelect onChange={onChange} />)
+
+      await waitForDropdown(comboboxProps.klId)
+      expect(container.querySelector('.ant-select-selector input')).toBeInTheDocument()
+
+      await act(async () => { await userEvent.click(getFirstOption(container)) })
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+    })
+
+    test('should show custom value option and handle its selection', async () => {
+      const { container } = render(<ComboboxSelect />)
+      const customValue = 'pineapple'
+      const selectorInput = container.querySelector('.ant-select-selection-search-input')!
+      await userEvent.click(selectorInput)
+      await userEvent.type(screen.getByRole('combobox'), customValue)
+      await screen.findByText(customValue)
+
+      await act(async () => { await userEvent.click(getFirstOption(container)) })
+
+      await waitFor(() => expect(container.querySelector('.ant-select-selector input')).toHaveValue(customValue))
+    })
+
+    test('should show controlled value as input value', async () => {
+      const { container } = render(<ComboboxSelect open={false} value="banana" />)
+
+      await waitFor(() => expect(container.querySelector('.ant-select-selector input')).toHaveValue('banana'))
+    })
+
+    test('should not render multiselect checkbox', async () => {
+      const { container } = render(<ComboboxSelect />)
+
+      await waitForDropdown(comboboxProps.klId)
+
+      expect(container.querySelector('.dropdown-v6-multi-checkbox')).not.toBeInTheDocument()
+      expect(container.querySelector('.ant-select-selection-overflow')).not.toBeInTheDocument()
+    })
   })
 })

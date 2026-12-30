@@ -100,8 +100,17 @@ export const findParentForClassName = (el: HTMLElement, className: string) => {
   return node
 }
 
-export const flattenDataSource = <T extends TableRecord = TableRecord>(items: T[]): T[] =>
-  items.flatMap(x => [x, ...(x.children ? flattenDataSource(x.children as T[]) : [])])
+export const flattenDataSource = <T extends TableRecord = TableRecord>(rows: T[]): T[] => {
+  const hasTreeData = rows.some(row => Boolean(row.children?.length))
+  if (!hasTreeData) {
+    return rows
+  }
+
+  return rows.flatMap(row => [
+    row,
+    ...(Array.isArray(row.children) ? flattenDataSource(row.children as T[]) : [])
+  ])
+}
 
 export const checkExpandableGrouping = (columns: Pick<TableColumn, 'expandableGrouping'>[]) =>
   columns.some(({ expandableGrouping }) => expandableGrouping)
@@ -121,3 +130,9 @@ export const isRenderCellObject = (node: unknown): node is { children: React.Rea
   !React.isValidElement(node) &&
   'children' in (node as Record<string, unknown>)
 )
+
+export const sort = (a: string, b: string) =>
+  String(a).localeCompare(String(b), undefined, {
+    numeric: true,
+    sensitivity: 'base'
+  })

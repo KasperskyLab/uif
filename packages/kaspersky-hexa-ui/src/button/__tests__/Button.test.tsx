@@ -30,10 +30,10 @@ describe('Button', () => {
     expect(container.querySelector('[data-testid="test-id"]')).toBeInTheDocument()
   })
 
-  test('should call onClick when clicked', () => {
+  test('should call onClick when clicked', async () => {
     const handleClick = jest.fn()
     render(<DefaultButton onClick={handleClick} />)
-    userEvent.click(screen.getByRole('button', { name: defaultProps.text }))
+    await userEvent.click(screen.getByRole('button', { name: defaultProps.text }))
     expect(handleClick).toHaveBeenCalledTimes(1)
   })
 

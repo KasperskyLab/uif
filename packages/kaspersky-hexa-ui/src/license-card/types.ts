@@ -7,7 +7,8 @@ export const licenseCardModes = [
   'warning',
   'expiresSoon',
   'expired',
-  'finished'
+  'finished',
+  'notActivated'
 ] as const
 
 export type LicenseCardMode = typeof licenseCardModes[number]
@@ -32,6 +33,8 @@ export type LicenseCardProps = LicenseCardThemeProps & {
   daysRemaining?: number,
   /** License activation date */
   activationDate?: Date,
+  /** End date of license key */
+  activationEndDate?: Date,
   /** License term */
   term?: number,
   /** Icon display before the title */

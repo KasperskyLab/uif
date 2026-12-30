@@ -1,11 +1,41 @@
+@use 'sass:map';
 @use '../../design-system/tokens/typography.module.scss';
+
+$horizontal-nav-tokens: (
+  default: (
+    color: var(--fg--neutral--primary),
+    hoverBg: var(--bg--base--active),
+    activeBg: var(--bg--hover)
+  ),
+  selected: (
+    color: var(--common--accent--enabled),
+    hoverBg: var(--bg--accent_subtle--enabled),
+    activeBg: var(--bg--accent_subtle--hover)
+  ),
+  disabled: (
+    color: var(--fg--neutral--tertiary),
+    hoverBg: unset,
+    activeBg: unset
+  )
+);
+
+@mixin nav-item-states($state) {
+  color: map.get($horizontal-nav-tokens, $state, color);
+
+  &:hover .hexa-ui-horizontal-nav-item-inner {
+    background-color: map.get($horizontal-nav-tokens, $state, hoverBg);
+  }
+  &:active .hexa-ui-horizontal-nav-item-inner {
+    background-color: map.get($horizontal-nav-tokens, $state, activeBg);
+  }
+}
 
 .hexa-ui-horizontal-nav {
   display: flex;
   justify-content: start;
   gap: var(--spacing--gap_dependent);
   user-select: none;
-  border-bottom: 1px solid var(--tabs--border);
+  border-bottom: 1px solid var(--border--neutral--medium);
 
   &.borderless {
     border-bottom: none;
@@ -19,14 +49,12 @@
   padding-bottom: 8px;
   cursor: pointer;
   position: relative;
-  color: var(--tabs_item--text--unselected--base);
 
   .hexa-ui-horizontal-nav-item-inner {
     display: flex;
     gap: var(--spacing--gap_dependent);
     padding: 2px var(--spacing--padding_m);
     border-radius: var(--radius--s);
-    background-color: var(--tabs_item--bg--unselected--enabled);
     @extend .btm3;
 
     .additionalComponent {
@@ -36,63 +64,27 @@
   }
 
   &.selected {
-    color: var(--tabs_item--text--selected--base);
-    background-color: var(--tabs_item--bg--selected--enabled);
-
     &::after {
       display: block;
     }
 
-    &:hover {
-      color: var(--tabs_item--text--selected--base);
-      .hexa-ui-horizontal-nav-item-inner {
-        background-color: var(--tabs_item--bg--selected--hover);
-      }
-      
-    }
-    &:active {
-      .hexa-ui-horizontal-nav-item-inner {
-        background-color: var(--tabs_item--bg--selected--active);
-      }
-    }
+    @include nav-item-states(selected);
   }
 
   &[disabled] {
-    color: var(--tabs_item--text--selected--disabled);
-    background-color: var(--tabs_item--bg--selected--enabled);
     cursor: not-allowed;
 
     &::after {
-      background-color: var(--tabs_item--border--selected--disabled);
+      background-color: var(--border--neutral--medium);
     }
 
-    &:hover {
-      .hexa-ui-horizontal-nav-item-inner {
-        color: var(--tabs_item--text--selected--disabled);
-        background-color: unset;
-      }
-      
-    }
-    &:active {
-      .hexa-ui-horizontal-nav-item-inner {
-        background-color: unset;
-      }
-    }
+    @include nav-item-states(disabled);
   }
+
+  @include nav-item-states(default);
 
   &:hover {
-    color: var(--tabs_item--text--unselected--base);
     text-decoration: none;
-
-    .hexa-ui-horizontal-nav-item-inner {
-      background-color: var(--tabs_item--bg--unselected--hover);
-    }
-    
-  }
-  &:active {
-    .hexa-ui-horizontal-nav-item-inner {
-      background-color: var(--tabs_item--bg--unselected--active);
-    }
   }
 
   &:focus,
@@ -110,11 +102,10 @@
     content: '';
     position: absolute;
     bottom: -1px;
-    left: 0;
-    right: 0;
+    inset-inline: 0;
     height: 2px;
     border-radius: var(--radius--m);
-    background-color: var(--tabs_item--border--selected--base);
+    background-color: var(--common--accent--enabled);
     display: none;
   }
 }

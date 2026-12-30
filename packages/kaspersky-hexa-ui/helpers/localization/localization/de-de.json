@@ -118,16 +118,6 @@
         "noGrouping": "Nicht gruppiert",
         "apply": "Übernehmen",
         "cancel": "Abbrechen",
-        "columnTitles": {
-        "name": "Name",
-        "country": "Staat",
-        "age": "Alter",
-        "city": "Stadt",
-        "date": "Datum",
-        "isSortable": "Ist sortierbar",
-        "sorter": "Sortierer",
-        "sorterIsSortable": "Sortieren ist verfügbar"
-        },
         "filtering": {
           "add": "Hinzufügen",
           "addCondition": "Bedingung hinzufügen",

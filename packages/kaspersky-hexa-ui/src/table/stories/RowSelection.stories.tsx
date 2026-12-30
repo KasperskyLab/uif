@@ -18,7 +18,7 @@ import {
   tableColumns,
   TableMockProps,
   TableMockStory
-} from '../__mocks__/filtersMockData'
+} from '../__mocks__'
 import { GetLeftItems } from '../modules/ToolbarIntegration'
 import { TableRowSelection, TableRowSelectionData } from '../types'
 

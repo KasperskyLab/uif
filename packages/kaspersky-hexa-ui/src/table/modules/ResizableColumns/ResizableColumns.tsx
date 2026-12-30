@@ -1,4 +1,6 @@
 import { useUpdateEffect } from '@helpers/useUpdateEffect'
+import { ColumnState, useTableContext } from '@src/table/context/tableStore'
+import { getPersistentStorageValue } from '@src/table/helpers/persistentStorage/persistentStorage'
 import React, {
   MouseEventHandler,
   useCallback,
@@ -9,13 +11,17 @@ import React, {
 } from 'react'
 
 import { TableComponent } from '..'
-import { ITableProps, TableColumn, TableRecord } from '../..'
-import { isColumnReadonly, isColumnVisible } from '../../helpers/common'
-import { getPersistentStorageValue, updatePersistentStorage } from '../../helpers/persistentStorage'
-import { ResizableColumnsContext, STICKY_HEADER_CLASS, StickyHeaderWrapper } from '../../helpers/stickyHeader'
-import { ResizableHeaderCellProps, SetColumns } from './types'
+import {
+  ITableProps,
+  TableColumn,
+  TableRecord
+} from '../..'
+import { findColumnByKey, isColumnReadonly } from '../../helpers/common'
+import { ResizableColumnsContext, StickyHeaderWrapper } from '../../helpers/stickyHeader'
+import { useSaveColumnsState } from '../hooks/useSaveColumnsState'
 
-import { addWidthFromStorage, applyResizingMode, selectAutoResizingMode, resizeColumns } from './helpers'
+import { addWidthFromStorage, applyResizingMode, resizeColumns, selectAutoResizingMode } from './helpers'
+import { ResizableHeaderCellProps, SetColumns } from './types'
 
 const DEFAULT_COLUMN_WIDTH = 220
 const COLUMN_DEFAULT_MIN_WIDTH = 100
@@ -26,7 +32,8 @@ const ResizableHeaderCell: React.FC<ResizableHeaderCellProps> = ({
   width,
   minWidth = 0,
   onResize,
-  disabled
+  disabled,
+  ...rest
 }) => {
   const handleRef = useRef<HTMLDivElement>(null)
   const [isResizing, setIsResizing] = useState(false)
@@ -82,7 +89,7 @@ const ResizableHeaderCell: React.FC<ResizableHeaderCellProps> = ({
   }, [isResizing, handleMouseMove, handleMouseUp])
 
   return (
-    <th>
+    <th {...rest}>
       {children}
       {!disabled && (
         <div
@@ -114,7 +121,7 @@ const ResizableTitle = (props: any) => {
   }
 
   if (!width || (resizing && resizing.disabled)) {
-    return <th {...tableHeaderCellProps}>{children}</th>
+    return <th {...tableHeaderCellProps} />
   }
 
   return (
@@ -123,9 +130,8 @@ const ResizableTitle = (props: any) => {
       minWidth={minWidth}
       onResize={onResize}
       disabled={resizing?.disabled}
-    >
-      {children}
-    </ResizableHeaderCell>
+      {...tableHeaderCellProps}
+    />
   )
 }
 
@@ -200,6 +206,52 @@ export const ResizableColumns = <T extends TableRecord = TableRecord> (
     applyResizingMode(columnsFromStorage, resolvedInitialResizingMode, defaultColumnWidth)
   )
 
+  const [prevCurrentPresetRef, triggerPresetResetVersion, triggerResetWidth] = useTableContext(state => [
+    state.presets.prevCurrentPresetRef,
+    state.presets.triggerPresetResetVersion,
+    state.triggerResetWidth
+  ])
+
+  const presetColumnsState = prevCurrentPresetRef?.current?.settings?.columns
+
+  const savedColumns = useMemo(
+    () => props.storageKey
+      ? getPersistentStorageValue({ storageKey: props.storageKey, featureKey: 'columns' })
+      : undefined,
+    [props.storageKey, presetColumnsState, triggerPresetResetVersion]
+  )
+
+  useEffect(() => {
+    if (!presetColumnsState) return
+
+    setColumns(prevColumns => {
+      const nextColumns = prevColumns.map(column => {
+        if (isColumnReadonly(column)) {
+          return column
+        }
+
+        const presetColumn = presetColumnsState[column.key]
+        const savedColumn = savedColumns?.[column.key]
+
+        const originalColumn = findColumnByKey(props.columns!, column.key)
+
+        return {
+          ...column,
+          width: savedColumn?.isUserDefinedWidth
+            ? savedColumn.width
+            : presetColumn?.width ?? originalColumn?.width,
+          isUserDefinedWidth: savedColumn?.isUserDefinedWidth || presetColumn?.isUserDefinedWidth
+        }
+      })
+
+      return applyResizingMode(
+        nextColumns,
+        resizingMode,
+        defaultColumnWidth
+      )
+    })
+  }, [presetColumnsState, savedColumns, props.columns, resizingMode, defaultColumnWidth, triggerPresetResetVersion])
+
   const [resizableColumns, setResizableColumns] = useState(
     mapColumns(columns, setColumns, props.onColumnResize, props.onManualColumnResize)
   )
@@ -258,61 +310,35 @@ export const ResizableColumns = <T extends TableRecord = TableRecord> (
   useEffect(() => {
     const columnsWithSyncedWidth = columnsFromStorage.map(column => {
       const processedColumn = columns.find(col => col.key === column.key)
-      return { ...column, width: processedColumn?.width ?? column?.width }
+
+      return {
+        ...column,
+        width: processedColumn?.width ?? column.width,
+        isUserDefinedWidth: processedColumn?.isUserDefinedWidth ?? column.isUserDefinedWidth
+      }
     })
     setColumns(applyResizingMode(columnsWithSyncedWidth, resolvedInitialResizingMode, defaultColumnWidth))
   }, [props.columns])
 
-  const hasRowSelection = !!props.rowSelection
-
-  /**
-   * StickyHeader реализован через вынос thead в отдельную таблицу, потому что браузеры не умеют держать общий
-   * лейаут у горизонтально скроллящейся таблицы и ее thead { position: sticky; }.
-   *
-   * Логика ниже отвечает за синхронизацию ширины колонок tbody и thead при отклонении от лейаута на стороне thead
-   * (ширина ячеек в thead больше чем в tbody)
-   *
-   * TODO: как предложение вынести синхронизацию ширины в отдельный сервис, который будет единственным источником правды
-   * ширины колонок
-   */
   useUpdateEffect(() => {
-    let interval: any
-    if (props.stickyHeader !== undefined && isTableVisible) {
-      interval = setInterval(() => {
-        const tableWrapper = siblingRef.current!.parentNode!
-        const colgroupColumns = tableWrapper.querySelectorAll('.table-scrolling-wrapper colgroup col')
-        if (colgroupColumns.length > 0) {
-          clearInterval(interval)
-          const stickyHeaderColumns = tableWrapper.querySelectorAll(`.${STICKY_HEADER_CLASS} th`)
+    const nextColumns = (props.columns ?? []).map(column => {
+      if (isColumnReadonly(column)) return column
 
-          setColumns(prev => {
-            const next = [...prev]
-            // `next` now carries hidden columns too, but the sticky <th> exist only for visible
-            // columns — map the i-th visible <th> back to that column's position in the full array.
-            const visiblePositions = next.reduce<number[]>((acc, column, position) => {
-              if (isColumnVisible(column)) acc.push(position)
-              return acc
-            }, [])
-            let index = 0
-            stickyHeaderColumns.forEach(stickyHeaderColumn => {
-              if (!stickyHeaderColumn.classList.contains('ant-table-selection-column')) {
-                const width = stickyHeaderColumn.getBoundingClientRect().width
-                const key = hasRowSelection ? index + 1 : index
-                const position = visiblePositions[index]
-                if (position !== undefined && colgroupColumns[key]?.clientWidth !== width) {
-                  next[position] = { ...next[position], width }
-                }
-                index++
-              }
-            })
+      const presetColumn = presetColumnsState?.[column.key]
 
-            return next
-          })
-        }
-      }, 150)
-    }
-    return () => interval && clearInterval(interval)
-  }, [props.stickyHeader, props.dataSource, hasRowSelection, isTableVisible, props.columns])
+      return {
+        ...column,
+        ...(presetColumn?.width !== undefined && { width: presetColumn.width }),
+        isUserDefinedWidth: false
+      }
+    })
+
+    setColumnsFromStorage(nextColumns)
+    setColumns(applyResizingMode(nextColumns, resizingMode, defaultColumnWidth))
+  }, [triggerResetWidth])
+
+  const hasRowSelection = !!props.rowSelection
+  const hasDragDrop = !!props.useDragDrop
 
   useEffect(() => {
     setColumns((prevState) => {
@@ -329,7 +355,8 @@ export const ResizableColumns = <T extends TableRecord = TableRecord> (
 
         return {
           ...column,
-          width: prevColumnState.width
+          width: prevColumnState.width,
+          isUserDefinedWidth: prevColumnState.isUserDefinedWidth
         }
       })
 
@@ -337,40 +364,32 @@ export const ResizableColumns = <T extends TableRecord = TableRecord> (
     })
   }, [columnsFromStorage, resizingMode, defaultColumnWidth])
 
-  useEffect(() => {
-    if (props.storageKey) {
-      const oldColumns = getPersistentStorageValue({
-        storageKey: props.storageKey,
-        featureKey: 'columns'
-      }) || {}
-
-      const newColumnsWidths = resizableColumns.reduce((acc, item) => {
-        acc[item.key] = {
-          ...acc[item.key],
-          width: item.width,
-          isUserDefinedWidth: item.isUserDefinedWidth
-        }
-
-        return acc
-      }, oldColumns)
-      updatePersistentStorage({
-        storageKey: props.storageKey,
-        featureKey: 'columns',
-        updatedValue: newColumnsWidths
-      })
-    }
-  }, [resizableColumns, props.storageKey])
-
   useUpdateEffect(() => {
     setResizableColumns(
       mapColumns(columns, setColumns, props.onColumnResize, props.onManualColumnResize)
     )
   }, [columns, props.onColumnResize, props.onManualColumnResize])
 
+  const resizableColumnsState = useMemo(() => resizableColumns.reduce((stateMap, column) => {
+    if (!isColumnReadonly(column)) {
+      stateMap[column.key] = {
+        width: column.width,
+        isUserDefinedWidth: column.isUserDefinedWidth
+      }
+    }
+    return stateMap
+  }, {} as Record<string, Pick<ColumnState, 'width' | 'isUserDefinedWidth'>>), [resizableColumns])
+
+  useSaveColumnsState({
+    columnsStateUpdates: resizableColumnsState,
+    storageKey: props.storageKey
+  })
+
   return (
     <ResizableColumnsContext.Provider value={{
       columns: resizableColumns,
       hasRowSelection,
+      hasDragDrop,
       setOverflow,
       setColumns: setColumns as SetColumns
     }}>

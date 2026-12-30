@@ -1,4 +1,7 @@
+import { SetState } from '@helpers/hooks/useStateProps'
+import cn from 'classnames'
 import React, {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -58,12 +61,17 @@ export const SortingAndFilters = <T extends TableRecord = TableRecord> (
     setSortingWithExternal(activeSorting || initialSorting)
   }, [props.initialSorting, activeSorting])
 
+  const setSortingFromContext = useCallback<SetState<ActiveSorting<T>>>(sorting => {
+    setSortingWithExternal(sorting)
+    setActiveSorting(sorting)
+  }, [])
+
   useEffect(() => {
     updateContext({
       sorting: sortingWithExternal,
-      setSorting: setSortingWithExternal
+      setSorting: setSortingFromContext
     })
-  }, [sortingWithExternal])
+  }, [sortingWithExternal, setSortingFromContext])
 
   useEffect(() => {
     if (!props.initialSorting && !externalSorting && storageKey) {
@@ -76,7 +84,7 @@ export const SortingAndFilters = <T extends TableRecord = TableRecord> (
 
   const processedColumns = useMemo(() => (
     columns.map((column, index): TableColumn<T> => {
-      if (!isColumnVisible(column) || !hasFiltersOrSorting(column) || isColumnReadonly(column)) {
+      if (!isColumnVisible(column) || (!hasFiltersOrSorting(column) && !column.customDropdownItems?.length) || isColumnReadonly(column)) {
         return column
       }
 
@@ -90,6 +98,16 @@ export const SortingAndFilters = <T extends TableRecord = TableRecord> (
         sorter: undefined,
         filters: undefined,
         key: column.filterName || column.key || String(index),
+        onHeaderCell: (headerColumn) => {
+          const result = typeof column.onHeaderCell === 'function'
+            ? column.onHeaderCell(headerColumn)
+            : column.onHeaderCell
+
+          return {
+            ...result,
+            className: cn(result?.className, 'table-header-cell-dropdown')
+          }
+        },
         title:
             <DropdownColumnTitle
               testId={props?.testId}
@@ -105,12 +123,13 @@ export const SortingAndFilters = <T extends TableRecord = TableRecord> (
               filters={column.filters}
               isSortable={Boolean(column.isSortable || column.sorter)}
               sortingAttributes={column.sortingAttributes}
+              customDropdownItems={column.customDropdownItems}
               filterApi={filterApi}
               onDropdownFiltersChange={onDropdownFiltersChange}
               activeSorting={activeSorting}
               setActiveSorting={setExternalSorting || setActiveSorting}
               showFilterIcon={column.showFilterIcon}
-              enumOptionsGetter={column.filterType?.type === FilterType.Enum ? column?.filterType?.getAvailableOptions : undefined}
+              enumFilterType={column.filterType?.type === FilterType.Enum ? column.filterType : undefined}
               hasMultichoiceEnumFilter={hasMultichoiceEnumFilter}
             />
       }

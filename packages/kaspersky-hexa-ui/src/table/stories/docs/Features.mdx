@@ -1,0 +1,131 @@
+import { Link } from '@src/link'
+
+### Виртуализация
+
+Обеспечивает плавную работу с таблицей на большом объеме данных.
+
+<Link href="./?path=/story/hexa-ui-components-table-dev-virtualization--virtualization" target="_blank">Story</Link>
+
+```tsx
+<Table virtualization  />
+<Table virtualization={{ columns: true, rows: true }}  />
+```
+
+### Выбор строк на большом объеме данных
+
+Таблица способна сама запоминать выбранные пользователем строчки. Выбор сохраняется, если строчки выгружаются со страницы, допустим, если пользователь переходит на другую страницу или применяет фильтрацию. Эти данные будут переданы в onClick хендлеры кнопок тулбара и в хендлер вызова контекстного меню. Так же изменение можно слушать через `processSelection` колбэк.
+
+<Link href="./?path=/docs/hexa-ui-components-table-row-selection--docs" target="_blank">Story</Link>
+
+```tsx
+<Table
+  rowSelection={{
+    builtInRowSelection: true,
+    processSelection: ({ deselectedRowKeys, selectedRowKeys, isSelectedAll }) => {
+      if (isSelectedAll) {
+        console.log('all rows are selected except', deselectedRowKeys)
+      } else {
+        console.log('selected rows', selectedRowKeys)
+      }
+    }
+  }
+/>
+```
+
+### Controlled настройки
+
+Таблица способна сама управлять своими подкомпонентами, правильно реагируя на клики пользователя. Но если нужен точный контроль, то и он есть.
+
+#### Пагинация
+
+Нужно задать параметры `current`, `pageSize`, слушать изменение можно через колбэк `onChange`
+
+```tsx
+const [page, setPage] = useState(1)
+const [pageSize, setPageSize] = useState(20)
+
+<Table
+  dataSourceFunction={fetchPage}
+  pagination={{
+    current: page,
+    pageSize,
+    total,
+    onChange: (nextPage, nextSize) => {
+      setPage(nextPage)
+      setPageSize(nextSize)
+    }
+  }}
+/>
+```
+
+#### Сортировка
+
+```tsx
+<Table
+  externalSorting={sorting}
+  setExternalSorting={setSorting}
+  onSortChange={(sorting) => fetch(sorting)}
+/>
+```
+
+#### Фильтры
+
+```tsx
+<Table
+  isServerFiltering
+  externalFilters={filters}
+  onFiltersChange={(filters) => fetch(filters)}
+/>
+```
+
+#### Выбор строк
+
+```tsx
+const [selectedRowKeys, setSelectedKeys] = useState([])
+
+<Table
+  rowSelection={{
+    builtInRowSelection: false,
+    selectedRowKeys,
+    onChange: (keys) => setSelectedKeys(keys)
+  }}
+/>
+```
+
+Не рекомендуется так делать. Рекомендуется все же опираться на `builtInRowSelection: true` и логику выбора строк <Link href="./?path=/docs/hexa-ui-components-table-row-selection--docs" target="_blank">встроенную в таблицу</Link>.
+
+### Управление через ref
+
+Позволяет изменить внутреннее состояние таблицы без изменения пропов. На данный момент доступны методы, позволяющие повторно запросить данные, сбросить фильтры или выбор строк.
+
+<Link href="./?path=/story/hexa-ui-components-table-dev-refhandlers--ref-handlers" target="_blank">Story</Link>
+
+```tsx
+const ref = useRef<TableRef>(null)
+
+<Table ref={ref} dataSourceFunction={fetchPage} />
+<Button 
+  onClick={() => {
+    ref.current.reinitFilterApi()
+    ref.current.resetSelection()  
+    ref.current.setPreselectedRows()
+    ref.current.triggerDataSourceFunction()
+  }}
+>
+  Обновить
+</Button>
+```
+
+### Колонки
+
+#### Фильтрация по скрытой колонке
+
+Позволяет скрыть колонку от пользователя, но оставить возможность ее выбора при добавлении фильтра.
+
+<Link href="./?path=/story/hexa-ui-components-table-dev--only-for-filtering" target="_blank">Story</Link>
+
+```tsx
+const columns: TableColumn[] = [
+  { key: 'id', dataIndex: 'id', onlyForFiltering: true }
+]
+```

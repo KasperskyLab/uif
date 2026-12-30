@@ -10,7 +10,7 @@ export type KeyValueMap<T, V> = {
   [Key in T as string | number | symbol]: V
 }
 
-export const THEME_CONFIG: KeyValueMap<ThemeKey, ThemeConfig> = {
+export const THEME_CONFIG: KeyValueMap<ThemeKey.Light | ThemeKey.Dark, ThemeConfig> = {
   [ThemeKey.Light]: LIGHT_THEME,
   [ThemeKey.Dark]: DARK_THEME
 }

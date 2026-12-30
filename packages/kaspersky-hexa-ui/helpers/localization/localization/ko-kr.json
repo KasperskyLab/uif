@@ -118,16 +118,6 @@
         "noGrouping": "그룹화 안 됨",
         "apply": "적용",
         "cancel": "취소",
-        "columnTitles": {
-        "name": "이름",
-        "country": "국가",
-        "age": "나이",
-        "city": "도시",
-        "date": "날짜",
-        "isSortable": "정렬 가능",
-        "sorter": "정렬 도구",
-        "sorterIsSortable": "정렬을 이용할 수 있음"
-        },
         "filtering": {
           "add": "추가",
           "addCondition": "조건 추가",

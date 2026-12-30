@@ -1,18 +1,19 @@
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import { ActionButton } from '@src/action-button'
 import { Checkbox } from '@src/checkbox'
 import { Radio } from '@src/radio'
 import type { TreeNodeProps, TreeProps } from 'antd'
 import TreeAntd from 'antd/es/tree'
+import cn from 'classnames'
 import React, { FC, MouseEventHandler } from 'react'
-import styled from 'styled-components'
 
 import { SettingsGear } from '@kaspersky/hexa-ui-icons/16'
 import { ArrowDownSolid } from '@kaspersky/hexa-ui-icons/8'
 
 import { Loader } from '../loader'
 
-import { treeCss } from './treeCss'
+import styles from './Tree.module.scss'
 import {
   DataNode,
   ITreeProps,
@@ -29,11 +30,19 @@ import {
   uncheckNode
 } from './utils'
 
-const CustomCheckboxIcon = ({ checked, disabled, invalid }: { checked?: boolean, disabled?: boolean, invalid?: boolean }) => (
-  <>
-    <Checkbox className="kl-v6-checkbox-icon-normal" checked={checked} disabled={disabled} invalid={invalid} />
-    <Checkbox className="kl-v6-checkbox-icon-indeterminate" disabled={disabled} indeterminate invalid={invalid} />
-  </>
+const CustomCheckboxIcon = ({
+  checked,
+  disabled,
+  halfChecked,
+  invalid
+}: { checked?: boolean, disabled?: boolean, halfChecked?: boolean, invalid?: boolean }) => (
+  <Checkbox
+    className={halfChecked ? 'kl-v6-checkbox-icon-indeterminate' : 'kl-v6-checkbox-icon-normal'}
+    checked={checked}
+    disabled={disabled}
+    indeterminate={halfChecked}
+    invalid={invalid}
+  />
 )
 
 const CustomRadioIcon = ({ checked, disabled, invalid, testId }: { checked?: boolean, disabled?: boolean, invalid?: boolean, testId?: string }) => (
@@ -52,10 +61,19 @@ export const TreeNodeCheckIcon = ({
   checkable,
   checked,
   disabled,
+  halfChecked,
   multiple,
   invalid,
   ...props
-}: { checkable?: boolean, checked?: boolean, disabled?: boolean, multiple?: boolean, invalid?: boolean, 'data-testid'?: string }) => {
+}: {
+  checkable?: boolean,
+  checked?: boolean,
+  disabled?: boolean,
+  halfChecked?: boolean,
+  multiple?: boolean,
+  invalid?: boolean,
+  'data-testid'?: string
+}) => {
   if (checkable === false) {
     return null
   }
@@ -64,33 +82,21 @@ export const TreeNodeCheckIcon = ({
     return <CustomRadioIcon checked={checked} disabled={disabled} invalid={invalid} testId={props['data-testid'] ? `${props['data-testid']}-radio` : undefined} />
   }
 
-  return <CustomCheckboxIcon checked={checked} disabled={disabled} invalid={invalid} />
+  return (
+    <CustomCheckboxIcon
+      checked={checked}
+      disabled={disabled}
+      halfChecked={halfChecked}
+      invalid={invalid}
+    />
+  )
 }
 
-export const Spinner = styled(({ className }) => {
-  return (
-    <span className={className}>
-      <Loader size="small" />
-    </span>
-  )
-})`
-  width: 0;
-  height: 0;
-  display: block;
-
-  > .ant-spin {
-    transform: translate(calc(-100% - 4px), -1px);
-  }
-`
-
-const StyledTreeView = styled(TreeAntd)`
-  ${treeCss}
-
-  .ant-tree-icon__customize:has(${Spinner}:last-child) {
-    width: 0;
-    margin-right: -4px;
-  }
-`
+export const Spinner = () => (
+  <span className={styles.spinner}>
+    <Loader size="small" />
+  </span>
+)
 
 /** @deprecated Use TreeList or TreeNav instead */
 export const Tree: FC<ITreeProps> = ({
@@ -111,11 +117,14 @@ export const Tree: FC<ITreeProps> = ({
   checkParents = false,
   showLine = false,
   interactive = false,
+  disableNodeBg,
   renderAction,
   actionIcon = <SettingsGear />,
+  theme,
+  className,
   ...props
 }) => {
-  const { testAttributes } = useTestAttribute(props)
+  const { testAttributes, ...rest } = useTestAttribute(props)
   const parents = React.useMemo(() => getParents(treeData), [treeData])
   const [nonStrictlyCheckedKeys, setNonStrictlyCheckedKeys] = React.useState<{ checked: Key[], halfChecked: Key[] }>(
     () => sortCheckedKeys(treeData, defaultCheckedKeys)
@@ -236,11 +245,18 @@ export const Tree: FC<ITreeProps> = ({
   }
 
   return (
-    <StyledTreeView
+    <TreeAntd
+      className={cn(
+        getClassNameWithTheme(className, theme),
+        styles.tree,
+        {
+          [styles.interactive]: interactive,
+          [styles.disableNodeBg]: disableNodeBg
+        }
+      )}
       draggable={draggable as TreeProps['draggable']}
       checkStrictly
       checkable={checkable}
-      interactive={interactive}
       checkedKeys={treeCheckedKeys}
       disabled={disabled}
       icon={(props: TreeNodeProps) => {
@@ -280,7 +296,7 @@ export const Tree: FC<ITreeProps> = ({
         )
       }}
       {...testAttributes}
-      {...props}
+      {...rest}
       showLine={showLine}
       motion={false}
     />

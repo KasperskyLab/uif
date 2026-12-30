@@ -1,4 +1,4 @@
-import { generatedData, tableColumns, TableMockStory } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns, TableMockStory } from '../__mocks__'
 
 import { basicArgTypes, BasicTableStory } from './_commonConstants'
 

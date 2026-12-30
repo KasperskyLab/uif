@@ -18,6 +18,8 @@ export type LoaderThemeProps = {
 export type LoaderProps = {
   /** Is centered */
   centered?: boolean,
+  /** Content that the spinner overlays */
+  children?: React.ReactNode,
   /** Specifies a delay in milliseconds for loading state (prevent flush) */
   delay?: number,
   /** Whether Spin is visible */

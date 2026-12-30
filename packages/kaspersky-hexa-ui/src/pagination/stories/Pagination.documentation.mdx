@@ -79,6 +79,14 @@ import { paginationDesignPropPresentation } from './Pagination.design.properties
       />
 
       <DocExampleBlock
+        title="totalDisplayText"
+        description="**totalDisplayText** позволяет вывести любой текст в заголовке общего колличества сущностей. Если не передан, используется значение **total**."
+        code={`
+          <Pagination total={100} selected={12} totalDisplayText="Custom Total Text" />
+        `}
+      />
+
+      <DocExampleBlock
         title="showSizeChanger и pageSizeOptions"
         description="**showSizeChanger** отображает Select для выбора размера страницы. По умолчанию — `false`. **pageSizeOptions** задаёт список размеров в этом Select; по умолчанию используется `DEFAULT_TABLE_PAGE_SIZE_OPTIONS`. При изменении размера вызывается **onShowSizeChange**."
         code={`

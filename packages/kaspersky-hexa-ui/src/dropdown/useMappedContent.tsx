@@ -7,17 +7,23 @@ import { v4 as uuid } from 'uuid'
 import { DropdownItem } from './DropdownItem'
 import { DropdownItemInner } from './DropdownItemInner'
 import styles from './styles/Dropdown.module.scss'
-import { DropdownItemProps, DropdownItemToggleProps, DropdownProps } from './types'
+import {
+  DropdownItemProps,
+  DropdownItemToggleProps,
+  DropdownProps,
+  DropdownStickyProp
+} from './types'
 import {
   DropdownDivider,
   DropdownGroup,
   DropdownInnerActions,
   DropdownMenu,
+  DropdownStickyGroup,
   DropdownSubmenu,
   DropdownToggle
 } from './wrappers'
 
-const mapOverlay = (items: DropdownItemProps[], overlayClassName?: string) => {
+const mapOverlay = (items: DropdownItemProps[], overlayClassName?: string, nested = false) => {
   return (
     items.map(({
       key = uuid(),
@@ -35,11 +41,13 @@ const mapOverlay = (items: DropdownItemProps[], overlayClassName?: string) => {
       ...props
     }: DropdownItemProps): ReactNode | ReactNode[] => {
       const { testAttributes, ...rest } = useTestAttribute(props)
+      const nestedProps = nested ? { eventKey: String(key) } : {}
       switch (type) {
         case 'submenu':
           return (
             <DropdownSubmenu
               key={key}
+              {...nestedProps}
               title={(
                 <DropdownItemInner
                   description={description}
@@ -51,26 +59,30 @@ const mapOverlay = (items: DropdownItemProps[], overlayClassName?: string) => {
                   {title}
                 </DropdownItemInner>
               )}
-              popupOffset={[16, -10]}
+              popupOffset={[4, -4]}
               popupClassName={overlayClassName}
               disabled={disabled}
               className={rest.className}
               {...testAttributes}
             >
-              {mapOverlay(children as DropdownItemProps[], overlayClassName)}
+              {mapOverlay(children as DropdownItemProps[], overlayClassName, nested)}
             </DropdownSubmenu>
           )
         case 'group':
           return (
-            <>
-              <DropdownGroup data-dropdown-item-group key={key}>{title}</DropdownGroup>
-              {mapOverlay(children as DropdownItemProps[], overlayClassName)}
-            </>
+            <React.Fragment key={key}>
+              <DropdownGroup data-dropdown-item-group>{title}</DropdownGroup>
+              {mapOverlay(children as DropdownItemProps[], overlayClassName, nested)}
+            </React.Fragment>
           )
         case 'divider':
           return <DropdownDivider key={key} />
         case 'innerActions':
-          return <DropdownInnerActions key={key}>{children}</DropdownInnerActions>
+          return (
+            <DropdownInnerActions key={key} className={rest.className} {...testAttributes}>
+              {children as ReactNode}
+            </DropdownInnerActions>
+          )
         case 'toggle':
           return (
             <DropdownToggle
@@ -85,6 +97,7 @@ const mapOverlay = (items: DropdownItemProps[], overlayClassName?: string) => {
           return (
             <DropdownItem
               key={key}
+              {...nestedProps}
               disabled={disabled}
               componentsBefore={componentsBefore}
               componentsAfter={componentsAfter}
@@ -107,12 +120,32 @@ const mapOverlay = (items: DropdownItemProps[], overlayClassName?: string) => {
   )
 }
 
-const getStickyItem = (item: DropdownProps['header'] | DropdownProps['footer'], className: string) => {
-  if (!item) return
+const getStickyItem = (item: DropdownStickyProp | undefined, className: string, key: string) => {
+  if (!item) return {}
+
+  if ('items' in item) {
+    if (!item.items.length) return {}
+
+    const { sticky, items } = item
+
+    const node = (
+      <DropdownStickyGroup key={key} className={cn(styles.dropdownStickyGroup, { [className]: sticky })}>
+        {mapOverlay(items, undefined, true)}
+      </DropdownStickyGroup>
+    )
+
+    return sticky
+      ? { fixed: node }
+      : { scroll: node }
+  }
 
   const { sticky, ...itemWithoutSticky } = item
 
-  return mapOverlay([{ ...itemWithoutSticky, className: cn(item.className, { [className]: sticky }) }])
+  const node = mapOverlay([{ ...itemWithoutSticky, className: cn(item.className, { [className]: sticky }) }])
+
+  return sticky
+    ? { fixed: node }
+    : { scroll: node }
 }
 
 export const useMappedContent = ({
@@ -123,38 +156,62 @@ export const useMappedContent = ({
   overlayClassName,
   onOverlaySelect,
   selectedItemsKeys,
+  defaultOpenKeys,
   header,
   footer,
   ...rest
 }: DropdownProps) => {
   const content = useMemo(() => {
     if (Array.isArray(overlay)) {
+      const headerItem = getStickyItem(header, styles.dropdownItemStickyHeader, 'dropdown-header')
+      const footerItem = getStickyItem(footer, styles.dropdownItemStickyFooter, 'dropdown-footer')
+
+      const menuProps = {
+        triggerSubMenuAction: 'click' as const,
+        onSelect: onOverlaySelect,
+        selectedKeys: selectedItemsKeys,
+        defaultOpenKeys
+      }
+
       return (
-        <DropdownMenu
-          data-testid={testId}
-          kl-id={klId}
-          className={cn({ [styles.dropdownLoading]: loading })}
-          triggerSubMenuAction="click"
-          onSelect={onOverlaySelect}
-          selectedKeys={selectedItemsKeys}
-        >
-          {
-            loading
-              ? <Loader size="medium" />
-              : [
-                  getStickyItem(header, styles.dropdownItemStickyHeader),
-                  mapOverlay(overlay, overlayClassName),
-                  getStickyItem(footer, styles.dropdownItemStickyFooter)
-                ]
-          }
-        </DropdownMenu>
+        <div className={styles.dropdownContent}>
+          {!loading && headerItem.fixed && (
+            <DropdownMenu {...menuProps}>
+              {headerItem.fixed}
+            </DropdownMenu>
+          )}
+          <DropdownMenu
+            data-testid={testId}
+            kl-id={klId}
+            className={cn(
+              styles.dropdownScrollableArea,
+              {
+                [styles.dropdownLoading]: loading,
+                [styles.hasFixedHeader]: !!headerItem.fixed,
+                [styles.hasFixedFooter]: !!footerItem.fixed
+              }
+            )}
+            {...menuProps}
+          >
+            {
+              loading
+                ? <Loader size="medium" />
+                : [headerItem.scroll, mapOverlay(overlay, overlayClassName), footerItem.scroll]
+            }
+          </DropdownMenu>
+          {!loading && footerItem.fixed && (
+            <DropdownMenu {...menuProps}>
+              {footerItem.fixed}
+            </DropdownMenu>
+          )}
+        </div>
       )
     } else if (typeof overlay === 'function') {
       return React.cloneElement(overlay(), { onSelect: onOverlaySelect })
     } else {
       return React.cloneElement(overlay, { onSelect: onOverlaySelect })
     }
-  }, [overlay, loading, klId, testId, overlayClassName, onOverlaySelect, selectedItemsKeys, footer, header])
+  }, [overlay, loading, klId, testId, overlayClassName, onOverlaySelect, selectedItemsKeys, defaultOpenKeys, footer, header])
 
   return { overlay: content, overlayClassName, ...rest }
 }

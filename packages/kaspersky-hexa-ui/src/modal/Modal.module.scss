@@ -190,6 +190,7 @@ $modal-modes: (
   }
 
   :global(.ant-modal-content) {
+    border: 1px solid var(--border--neutral--medium);
     border-radius: 12px;
     box-shadow:
       0 8px 12px 0 var(--elevation--shadow_drop),
@@ -256,6 +257,8 @@ $modal-modes: (
 }
 
 .modalContent {
+  display: flex;
+  flex-direction: column;
   max-height: calc(
     100vh
     - var(--modal-top)

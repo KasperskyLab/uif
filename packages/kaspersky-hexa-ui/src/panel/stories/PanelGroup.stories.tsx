@@ -41,7 +41,7 @@ type Story = StoryObj<PanelProps>
 export const PanelGroupVertical: Story = {
   render: (args) => (
     <PanelsLayout>
-      <Panel {...args} resizable={true}>
+      <Panel {...args} resizable={true} minimizable={true}>
         <Panel resizeHandle="bottom" title="Top" closable={false} resizable={true} initialSize={250}>{mockText}</Panel>
         <Panel closable={false} title="Bottom" resizable={false}>{mockText}</Panel>
       </Panel>

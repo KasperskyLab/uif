@@ -73,16 +73,16 @@ describe('TimeInput', () => {
   })
 
   // Codium AI
-  it('should update mask options when format changes', () => {
+  it('should update mask options when format changes', async () => {
     const { rerender, getByPlaceholderText } = render(<TimeInput format="HH:mm" placeholder="Time" />)
     let inputElement = getByPlaceholderText('Time')
-    userEvent.type(inputElement, '1020')
+    await userEvent.type(inputElement, '1020')
     expect(inputElement).toHaveValue('10:20')
 
     rerender(<TimeInput format="HH:mm:ss" placeholder="Time" />)
     inputElement = getByPlaceholderText('Time')
-    userEvent.clear(inputElement)
-    userEvent.type(inputElement, '102030')
+    await userEvent.clear(inputElement)
+    await userEvent.type(inputElement, '102030')
     expect(inputElement).toHaveValue('10:20:30')
   })
 
@@ -92,10 +92,10 @@ describe('TimeInput', () => {
     expect(inputElement).toBeInTheDocument()
   })
 
-  it('should handle undefined onChange prop without errors', () => {
+  it('should handle undefined onChange prop without errors', async () => {
     render(<TimeInput onChange={undefined} />)
     const inputElement = screen.getByRole('textbox')
-    userEvent.type(inputElement, '1234')
+    await userEvent.type(inputElement, '1234')
     expect(inputElement).toHaveValue('12:34')
   })
 })

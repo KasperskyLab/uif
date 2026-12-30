@@ -1,0 +1,153 @@
+@use 'sass:list';
+@use 'sass:map';
+@use '../../design-system/tokens/typography.module.scss' as *;
+
+$arrow-size: 12px;
+$rotate-width: 4.25px;
+$min-width: 240px;
+$min-height: 52px;
+$max-width: 560px;
+$max-height: 320px;
+
+$arrow-placements: (
+  top: (
+    placements: (top topLeft topRight),
+    arrow-offsets: (
+      top: (left: 50%, right: auto),
+      topLeft: (left: 12px, right: auto),
+      topRight: (right: 12px, left: auto)
+    ),
+    side: bottom,
+    arrow-transform: translateX(-50%),
+    radius: bottom-right,
+    before-transform: translateY(-#{$rotate-width}) rotate(45deg)
+  ),
+  right: (
+    placements: (right rightTop rightBottom),
+    arrow-offsets: (
+      right: (top: 50%, bottom: auto),
+      rightTop: (top: 12px, bottom: auto),
+      rightBottom: (bottom: 12px, top: auto)
+    ),
+    side: left,
+    arrow-transform: translateY(-50%),
+    radius: bottom-left,
+    before-transform: translateX(#{$rotate-width}) rotate(45deg)
+  ),
+  bottom: (
+    placements: (bottom bottomLeft bottomRight),
+    arrow-offsets: (
+      bottom: (left: 50%, right: auto),
+      bottomLeft: (left: 12px, right: auto),
+      bottomRight: (right: 12px, left: auto)
+    ),
+    side: top,
+    arrow-transform: translateX(-50%),
+    radius: top-left,
+    before-transform: translateY(#{$rotate-width}) rotate(45deg)
+  ),
+  left: (
+    placements: (left leftTop leftBottom),
+    arrow-offsets: (
+      left: (top: 50%, bottom: auto),
+      leftTop: (top: 12px, bottom: auto),
+      leftBottom: (bottom: 12px, top: auto)
+    ),
+    side: right,
+    arrow-transform: translateY(-50%),
+    radius: top-right,
+    before-transform: translateX(-#{$rotate-width}) rotate(45deg)
+  )
+);
+
+.popover {
+  :global(.ant-popover-inner) {
+    min-width: $min-width;
+    min-height: $min-height;
+    text-align: start;
+    overflow: auto;
+    border-radius: 8px;
+    background-color: var(--bg--neutral--level_0);
+    color: var(--fg--neutral--primary);
+    box-shadow:
+      0px 0px 1px 0px var(--elevation--shadow_contour),
+      0px 8px 12px 0px var(--elevation--shadow_drop);
+    @include apply-font-styles(btr3);
+  }
+
+  &.limitSize :global(.ant-popover-inner) {
+    max-width: $max-width;
+    max-height: $max-height;
+  }
+
+  :global(.ant-popover-title) {
+    color: var(--fg--neutral--primary);
+  }
+
+  :global(.ant-popover-inner-content) {
+    padding: 16px;
+    white-space: pre-wrap;
+    color: inherit;
+  }
+
+  :global(.ant-popover-arrow) {
+    width: $arrow-size;
+    height: $arrow-size;
+    border: none;
+  }
+
+  :global(.ant-popover-arrow:before) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    margin: auto;
+    content: '';
+    pointer-events: auto;
+    background-color: var(--bg--neutral--level_0);
+    box-shadow:
+      0px 0px 1px 0px var(--elevation--shadow_contour),
+      0px 0px 1px 0px var(--elevation--shadow_drop);
+    width: $arrow-size;
+    height: $arrow-size;
+  }
+
+  :global(.ant-popover-inner),
+  :global(.ant-popover-arrow:before) {
+    border: 1px solid var(--border--neutral--medium);
+  }
+
+  @each $direction, $config in $arrow-placements {
+    $selector: ();
+    @each $placement in map.get($config, placements) {
+      $selector: list.append($selector, "&:global(.ant-popover-placement-#{$placement})", comma);
+    }
+    #{$selector} {
+      :global(.ant-popover-arrow) {
+        #{map.get($config, side)}: 2px !important;
+        transform: map.get($config, arrow-transform);
+      }
+
+      :global(.ant-popover-arrow:before) {
+        border-#{map.get($config, radius)}-radius: 2px;
+        transform: map.get($config, before-transform);
+      }
+    }
+    
+    @each $placement, $offsets in map.get($config, arrow-offsets) {
+      &:global(.ant-popover-placement-#{$placement}) {
+        :global(.ant-popover-arrow) {
+          @each $property, $value in $offsets {
+            #{$property}: $value;
+          }
+
+          @if ($placement != $direction) {
+            transform: none;
+          }
+        }
+      }
+    }
+  }
+}

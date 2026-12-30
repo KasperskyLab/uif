@@ -3,6 +3,7 @@ import { SetState } from '@helpers/hooks/useStateProps'
 import { TestingProps } from '@helpers/typesHelpers'
 import { ButtonProps } from '@src/button'
 import { ChipProps } from '@src/chip'
+import { DropdownItemProps } from '@src/dropdown'
 import { PaginationProps } from '@src/pagination'
 import { ToolbarItems } from '@src/toolbar'
 import { TooltipProps } from '@src/tooltip/types'
@@ -28,11 +29,13 @@ import {
   UnitedFilter
 } from './modules/Filters'
 import { GroupTitleItem } from './modules/Groups/types'
+import { TablePresetsProp } from './modules/Presets/types'
 import {
   ActiveSorting,
   IFiltersSavingSettings
 } from './modules/SortingAndFilters'
 import { GetLeftItemsProps, ToolbarProps } from './modules/ToolbarIntegration'
+import { TableVirtualization } from './modules/Virtualization'
 
 export type TableThemeProps = {
   theme?: ThemeKey
@@ -55,6 +58,8 @@ export type DefaultSorter<T extends TableRecord> = (rows: T[], propName: keyof T
 export type TablePaginationProps<T extends TableRecord = TableRecord> = PaginationProps & {
   paginationDisabled?: boolean,
   showOnlyTotalSummary?: boolean,
+  /** Load additional pages from dataSourceFunction as the user scrolls */
+  infiniteScroll?: boolean,
   /** Page getter function when infinite scrolling is enabled */
   infiniteScrollPageGetter?: (page: number) => null | T[] | Promise<null | T[]>,
   /** Experimental flag to enable infinite scrolling with virtualization */
@@ -63,6 +68,7 @@ export type TablePaginationProps<T extends TableRecord = TableRecord> = Paginati
   rowHeight?: number,
   /** Table body height in pixels. Has effect when virtualInfiniteScroll flag is enabled */
   tableBodyHeight?: number,
+  /** @deprecated Resetting to the first page when out of bounds is now always performed; this prop is no longer needed. */
   restoreCurrentWhenDataChange?: boolean,
   isServerPagination?: boolean
 }
@@ -77,7 +83,8 @@ export type TableRowSelectionData<T extends TableRecord = TableRecord> = {
   selectedRows?: T[],
   deselectedRowKeys?: string[],
   deselectedRows?: T[],
-  isSelectedAll?: boolean
+  isSelectedAll?: boolean,
+  selectedRootKeys?: string[]
 }
 
 export type TableRowSelectionAdditionalProps<T extends TableRecord = TableRecord> = {
@@ -110,6 +117,8 @@ export type ColumnFilter<T extends TableRecord = TableRecord> = {
 // TODO: adjust dropdown and sidebar filter more correctly
 export type DropdownOrSidebarFilter<T extends TableRecord = TableRecord> = ColumnFilter<T> | FilterConfig
 
+export type EnumOptionsGetter = (searchString?: string, page?: number) => Promise<EnumOption[]>
+
 export type EnumFilterType = {
   type: FilterType.Enum,
   /**
@@ -117,6 +126,9 @@ export type EnumFilterType = {
    */
   getAvailableValues?: () => Promise<LegacyEnumOption[]>,
   /**
+   * Enum options getter for the column dropdown.
+   * Use it with `search.isServer=true` for server-side search.
+   *
    * @returns Array of options
    *
    * @example
@@ -127,15 +139,20 @@ export type EnumFilterType = {
    * ])
    * ```
    */
-  getAvailableOptions?: () => Promise<EnumOption[]>,
+  getAvailableOptions?: EnumOptionsGetter,
   /**
    * By default the search is performed on the `dataLabel` value, which is taken from the option's `label`.
    * You can override `dataLabel` on each `EnumOption` to define what text should be searched.
-   * To fully override the search behavior, provide a `customSearchFunction` instead.
+   * To fully override the search behavior, provide a `getAvailableOptions` with customSearch="true" instead.
    */
   search?: {
     enabled?: boolean,
-    customSearchFunction?: (searchValue: string, options: EnumOption[]) => EnumOption[];
+    isServer?: boolean,
+    customSearch?: boolean,
+    /**
+     * @deprecated Use **getAvailableOptions** instead
+     */
+    customSearchFunction?: (searchValue: string, options: EnumOption[]) => EnumOption[]
   }
 } & SharedFilterType<FilterType.Enum>
 
@@ -144,6 +161,20 @@ export type BooleanFilterType = {
   onStateName?: string,
   offStateName?: string
 } & SharedFilterType<FilterType.Boolean>
+
+export type TableFilterUnitsOption = {
+  /** Value of the unit */
+  value: string,
+  /** Text shown in the unit control and in the filter chip */
+  label?: string
+}
+
+export type TableFilterUnits = {
+  /** Control used to pick the units */
+  control: 'select' | 'segmented-button',
+  /** Available units to choose from */
+  options: TableFilterUnitsOption[]
+}
 
 type TableFilterType =
   {
@@ -157,7 +188,9 @@ type TableFilterType =
   {
     type: FilterType.Number,
     /** The min value */
-    min?: number
+    min?: number,
+    /** Units of measure for the filter value. Works only with isServerFiltering: true */
+    units?: TableFilterUnits
   } & SharedFilterType<FilterType.Number> |
   { type: FilterType.DateRange } & SharedFilterType<FilterType.DateRange> |
   { type: FilterType.DaysBefore } & SharedFilterType<FilterType.DaysBefore> |
@@ -206,7 +239,7 @@ export type TableColumn<T extends TableRecord = TableRecord> = Omit<
   ellipsisTooltip?: (value: any, record: T, index: number) => string
   isSortable?: boolean,
   allowMultipleFilters?: boolean,
-  sorter?: CustomSorter,
+  sorter?: CustomSorter<T>,
   /** @deprecated Use **sorter** for custom column sorting */
   customSorter?: DefaultSorter<T>,
   filteringAvailable?: boolean,
@@ -230,6 +263,12 @@ export type TableColumn<T extends TableRecord = TableRecord> = Omit<
    * Example: `groupBy = 'status'` and `row = { a: 1, status: { value: 1, text: 'active' }, c: 2 }`
    */
   resolveGroupingValue?: (row: T, groupBy: string) => string,
+  /**
+   * Path to get inner property witch chosen for grouping
+   * Example: `groupBy = 'status'` and `row = { a: 1, status: { value: 1, text: 'active' }, c: 2 }`
+   * for correct DND support should be provided path as string 'status.value'
+  */
+  groupingPropertyPath?: string,
   /** Custom group title renderer */
   renderGroupTitle?: (text: string, row: T) => ReactNode,
   /** Group title icon renderer */
@@ -254,6 +293,11 @@ export type TableColumn<T extends TableRecord = TableRecord> = Omit<
   showFilterIcon?: boolean,
   /** Is the column for filtering only. If true, it ignores the 'show' prop and this column is always hidden. */
   onlyForFiltering?: boolean,
+  /**
+   * Extra items rendered in the column dropdown between the sort block and the filter block.
+   * Use these items only for product actions over displayed data that are **not synchronized** with the table state.
+   */
+  customDropdownItems?: DropdownItemProps[],
   width?: number | string,
   /** column minimum width */
   minWidth?: number,
@@ -310,6 +354,13 @@ type TableDataSourceFunctionReturn<T> = {
   isDefaultSortDisabled?: boolean,
   isClientGroupsSortingDisabled?: boolean,
   totalCount: number,
+  /** Total number of root data items. When provided, the tree pagination footer shows "roots / all rows".
+   */
+  totalRoot?: number,
+  /**
+   * Text to be displayed in the "Total" heading instead of the default text
+   */
+  totalDisplayText?: string,
   /** @deprecated If you have only one page, use hideOnSinglePage prop for Table */
   paginationDisabled?: boolean
 }
@@ -397,7 +448,7 @@ export type ITableProps<T extends TableRecord = TableRecord> = Omit<
   clientSearchFields?: string[],
   groupTitleRender?: (data: string) => ReactNode,
   resizingMode?: TableResizingMode,
-  /** @deprecated render :after as last column to compensate width in case table-width < screen-width */
+  /** render :after as last column to compensate width in case table-width < screen-width */
   afterColumn?: boolean,
   /** Enable table resizingMode transtion from 'scroll' to 'last' on containerWidth > tableWidth */
   overflowTransition?: boolean,
@@ -421,6 +472,8 @@ export type ITableProps<T extends TableRecord = TableRecord> = Omit<
   isInited?: boolean,
   /** Config object for spinner while loading */
   loaderProps?: SpinProps,
+  /** Show a default skeleton during the first dataSourceFunction request, including debounce */
+  skeleton?: boolean,
   useV3TestId?: boolean,
   useDragDrop?: boolean,
   onDragStart?: (rows: T[]) => void,
@@ -441,8 +494,35 @@ export type ITableProps<T extends TableRecord = TableRecord> = Omit<
   fullHeight?: boolean,
   /** Date format for filters */
   dateFormat?: string,
-  /** Key for localStorage to store different settings - column width, sorting, filters, etc... */
+  /**
+   * `localStorage` key for persisting table settings (column widths, sorting, filters, etc.).
+   * When `presets` are used, applies on initial render and for system presets only with
+   * `presets.autoSaveSystemPreset` (works correctly with a single system preset);
+   * always ignored for custom presets.
+   */
   storageKey?: string,
+  /**
+   * Configures toolbar table presets.
+   * System presets are read-only (changes are saved to `storageKey` and can be reset).
+   * Custom presets are managed via `presets` callbacks; their column state comes from `settings.columns` and updates only on explicit save.
+   */
+  presets?: TablePresetsProp<T>,
+
+  /**
+   * Render only the rows and columns that are in view.
+   *
+   * `true` turns both axes on with the defaults; an object tunes them.
+   *
+   * Row windowing requires that the table own row selection: with `rowSelection` set and
+   * `builtInRowSelection` not on, the rows are left alone and only the columns are windowed.
+   * antd derives selection from the rows it was handed, so a windowed table would quietly narrow
+   * what "selected" and "select all" mean; the built-in selection keeps its own list against the
+   * whole data and is unaffected. A table with no selection at all windows its rows either way.
+   *
+   * Column windowing needs every visible column to have a numeric width, which
+   * `resizingMode: 'scroll'` provides
+   */
+  virtualization?: boolean | TableVirtualization,
 
   // Filters
   /** Filters to set by default. Prop is applied only once, further changes won't change the filters. If you want to
@@ -474,6 +554,7 @@ export type ITableProps<T extends TableRecord = TableRecord> = Omit<
   filterVersion?: TableFilterVersion,
   /** Enable nested OR filtering */
   enableNestedFilters?: boolean,
+  hideFiltersChips?: boolean,
   /** Function for custom filtering */
   customFilterFunction?: TableCustomFilterFunction<T>,
   /** Callback for any filters change */

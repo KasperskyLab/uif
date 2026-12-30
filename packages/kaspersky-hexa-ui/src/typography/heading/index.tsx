@@ -1,2 +1,2 @@
-export * from './Heading.styled'
+export * from './Heading'
 export * from './types'

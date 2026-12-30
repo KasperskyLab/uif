@@ -1,12 +1,19 @@
 {
   "translation": {
     "common": {
+      "back": "Назад",
+      "cancel": "Отмена",
+      "delete": "Удалить",
       "empty": "Нет информации",
       "import": "Импортировать",
       "export": "Экспортировать",
       "filters": "Фильтры",
+      "next": "Далее",
       "no": "Нет",
-      "yes": "Да"
+      "ok": "ОК",
+      "rename": "Переименовать",
+      "yes": "Да",
+      "save": "Сохранить"
     },
     "upload": {
       "dropFileTitle": "Перетащить файл сюда",
@@ -58,6 +65,21 @@
         "format": "Количество файлов, которые не могут быть загружены из-за недопустимого формата: {{count}}."
       }
     },
+    "onboarding": {
+      "modal": {
+        "actions": {
+          "tryNow": "Попробовать сейчас",
+          "skip": "Пропустить"
+        },
+        "dontShowAgain": "Больше не показывать"
+      },
+      "interactiveTour": {
+        "actions": {
+          "complete": "Завершить"
+        },
+        "stepStack": "Шаг {{currentStep}} из {{totalSteps}}"
+      }
+    },
     "wizard": {
       "actions": {
         "cancel": "Отмена",
@@ -81,11 +103,17 @@
         "addPrefix": "Добавить: \"",
         "removePrefix": "Удалить: \"",
         "addRemovePostfix": "\""
-      }
+      },
+      "useCustomPrefix": "Использовать: \"",
+      "useCustomPostfix": "\""
     },
     "pagination": {
-      "total": "Всего {{count}}",
-      "selected": "Выбрано {{count}}",
+      "totalLabel": "Всего: ",
+      "selectedLabel": "Выбрано: ",
+      "selectedTooltipRootsTotal": "Строки верхнего уровня: {{roots}}",
+      "selectedTooltipTotal": "Всего строк по всем уровням: {{total}}",
+      "selectedTooltipRoots": "Выбрано строк верхнего уровня: {{roots}}",
+      "selectedTooltipRows": "Выбрано строк по всем уровням: {{rows}}",
       "page": "страница",
       "goto": "Перейти на страницу"
     },
@@ -99,7 +127,12 @@
         "descending": "По убыванию",
         "sorting": "Сортировать",
         "filters": "Фильтр",
-        "resetFilters": "Сбросить фильтр"
+        "apply": "Применить",
+        "reset": "Сбросить",
+        "showSelected": "Показать выбранные ({{count}})",
+        "showAll": "Показать все",
+        "nothingFound": "Ничего не найдено",
+        "loadingError": "Не удалось загрузить параметры"
       },
       "contextMenu": {
         "selected": "Выбрано: {{count}}"
@@ -118,16 +151,6 @@
         "noGrouping": "Без группировки",
         "apply": "Применить",
         "cancel": "Отмена",
-        "columnTitles": {
-        "name": "Имя",
-        "country": "Страна",
-        "age": "Возраст",
-        "city": "Город",
-        "date": "Дата",
-        "isSortable": "Сортируется",
-        "sorter": "Сортировка",
-        "sorterIsSortable": "Сортировка доступна"
-        },
         "filtering": {
           "add": "Добавить",
           "addCondition": "Добавить условие",
@@ -152,7 +175,7 @@
           }
         },
         "resetSettingsModal": {
-          "content": "Все параметры задач будут сброшены до параметров по умолчанию",
+          "content": "Все параметры столбцов задач будут сброшены до значений по умолчанию.",
           "header": "Сбросить параметры столбцов?",
           "firstButton": "Сбросить",
           "secondButton": "Отмена"
@@ -181,6 +204,39 @@
         "nrange": "Не включает {{from}}–{{to}}"
       },
       "groupingEmpty": "Другое"
+    },
+    "tablePresets": {
+      "actions": {
+        "createPreset": "Сохранить как набор параметров",
+        "updatePreset": "Обновить набор параметров",
+        "resetPreset": "Сбросить изменения"
+      },
+      "createFirstPresetTip": "Создавайте наборы параметров с нужными вам фильтрами, столбцами и их порядком. Переключайтесь между наборами параметров, не тратя время на повторную настройку таблицы.",
+      "createPresetModal": {
+        "header": "Сохранить как новый набор параметров?",
+        "presetName": "Название набора параметров",
+        "tip": "Настройте таблицу, наиболее подходящую для ваших потребностей: выбирайте и упорядочивайте столбцы, группируйте строки и применяйте фильтры. Сохраните конфигурацию в качестве набора параметров, чтобы быстро использовать его в дальнейшем."
+      },
+      "renamePresetModal": {
+        "header": "Переименовать набор параметров?"
+      },
+      "deletePresetModal": {
+        "header": "Удалить набор параметров?",
+        "message": "Вы собираетесь удалить набор параметров \"{{name}}\". Это действие невозможно отменить."
+      },
+      "errors": {
+        "presetCreate": "Не удалось создать набор параметров {{name}}",
+        "presetDelete": "Не удалось удалить набор параметров {{name}}",
+        "presetUpdate": "Не удалось обновить набор параметров {{name}}"
+      },
+      "presetCreated": "Набор параметров {{name}} сохранен",
+      "presetDeleted": "Набор параметров {{name}} удален",
+      "presetUpdated": "Набор параметров {{name}} сохранен",
+      "presets": "Набор параметров",
+      "validation": {
+        "presetNameEmpty": "Введите название набора параметров",
+        "presetNameExists": "Набор параметров с таким названием уже существует"
+      }
     },
     "tabs": {
       "dropdown": {
@@ -233,14 +289,16 @@
       "number": "Номер лицензионного ключа",
       "remaining": "Осталось",
       "activationDate": "Дата активации",
+      "activationEndDate": "Срок действия",
       "expirationDate": "Срок действия",
       "term": "Условие",
       "dayLeft": "дней: {{count}}",
       "daysLeft": "дней: {{count}}",
       "termDays": "дней: {{count}}",
       "statuses": {
-        "valid": "Активна",
-        "expired": "Срок действия истек"
+        "valid": "Активный",
+        "expired": "Срок действия истек",
+        "notActivated": "Не активирован"
       }
     },
     "input": {

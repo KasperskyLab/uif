@@ -304,11 +304,10 @@ export const RichTextEditor = ({
     [limitTextSize, getAvailableLength, editor]
   )
 
-  const customPlaceholder = useCallback(
+  const customPlaceholder = useCallback<NonNullable<React.ComponentProps<typeof Editable>['renderPlaceholder']>>(
     (props) => {
       return (
         <CustomPlaceholder
-          color="secondary"
           {...props}
           renderPlaceholder={renderPlaceholder}
           placeholder={placeholder}

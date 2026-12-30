@@ -43,10 +43,8 @@ describe('Global', () => {
       <Dropdown {...dropdownDefaultProps} overlayClassName={className} />
     )
 
-    await act(async () => {
-      userEvent.click(getButton())
-      await screen.findByTestId(dropdownDefaultProps.klId)
-    })
+    await act(async () => { await userEvent.click(getButton()) })
+    await screen.findByTestId(dropdownDefaultProps.klId)
     expect(
       container.parentElement?.querySelector(`.${className}`)
     ).toBeInTheDocument()
@@ -58,7 +56,7 @@ describe('Global', () => {
       <Popover {...popoverDefaultProps} overlayClassName={className} />
     )
 
-    act(() => { userEvent.click(getButton()) })
+    await act(async () => { await userEvent.click(getButton()) })
     expect(
       container.parentElement?.querySelector(`.${className}`)
     ).toBeInTheDocument()

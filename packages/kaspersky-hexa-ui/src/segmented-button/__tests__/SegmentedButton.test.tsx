@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React, { FC, useState } from 'react'
 
@@ -66,6 +66,48 @@ const DefaultSegmentedButton: FC<SegmentedButtonTestProps> = (props) => {
 }
 
 describe('SegmentedButton', () => {
+  test('selects an option on the first click when the previous field updates the form on blur', async () => {
+    const Form = () => {
+      const [path, setPath] = useState('')
+      const [value, setValue] = useState(['cancel'])
+      return (
+        <>
+          <input defaultValue="file.txt" onBlur={event => setPath(event.currentTarget.value)} />
+          <output>{path}</output>
+          <SegmentedButton
+            items={[{ value: 'cancel', text: 'Cancel' }, { value: 'overwrite', text: 'Overwrite' }]}
+            value={value}
+            onChange={setValue}
+          />
+        </>
+      )
+    }
+    const { getByRole, getByText } = render(<Form />)
+    await act(async () => {
+      await userEvent.click(getByRole('textbox'))
+      await userEvent.click(getByText('Overwrite'))
+    })
+    expect(getByText('file.txt')).toBeInTheDocument()
+    expect(getByRole('radio', { name: 'Overwrite' })).toBeChecked()
+  })
+
+  test('uses the supplied input id and keeps generated ids unique across groups', () => {
+    const items = [{ value: 'a b', text: 'Option' }]
+    const externalItems = [{ ...items[0], id: 'provided-id' }]
+    const props = { value: [], onChange: jest.fn() }
+    const { getAllByRole } = render(
+      <>
+        <SegmentedButton {...props} items={externalItems} />
+        <SegmentedButton {...props} items={items} />
+        <SegmentedButton {...props} items={items} />
+      </>
+    )
+    const [external, first, second] = getAllByRole('radio', { name: 'Option' })
+    expect(external).toHaveAttribute('id', 'provided-id')
+    expect(first.id).toMatch(/^\S+$/)
+    expect(second.id).not.toBe(first.id)
+  })
+
   const klId = 'test-segmented-button-kl-id'
   const testId = 'test-segmented-button-test-id'
 
@@ -113,12 +155,12 @@ describe('SegmentedButton', () => {
     expect(getByTestId(klId)).toHaveClass(className)
   })
 
-  test('should call onChange callback after click on button', () => {
+  test('should call onChange callback after click on button', async () => {
     const handleOnChange = jest.fn()
     const { getByText } = render(<SegmentedButton klId={klId} items={defaultItems} value={[]} onChange={handleOnChange} />)
 
     const btn = getByText('default')
-    userEvent.click(btn)
+    await act(async () => { await userEvent.click(btn) })
 
     expect(handleOnChange).toHaveBeenCalledWith(['default'])
   })

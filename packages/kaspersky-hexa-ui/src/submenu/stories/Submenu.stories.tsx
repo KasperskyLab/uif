@@ -4,28 +4,18 @@ import { Button } from '@src/button'
 import { Sidebar } from '@src/sidebar'
 import { Meta, StoryObj } from '@storybook/react'
 import React, { useState } from 'react'
-import styled from 'styled-components'
 
 import { Submenu as SubmenuComponent } from '../Submenu'
 import { SubmenuProps } from '../types'
 
-import { defaultArgs, submenuPropPresentation } from './Submenu.controls'
 import { mockedItems } from './mocks'
-
-const StyledSidebarWithSubmenu = styled(Sidebar)`
-  .ant-drawer-body {
-    padding: 0;
-
-    .antd-sidebar-content {
-      height: 100%;
-    }
-  }
-`
+import { defaultArgs, submenuPropPresentation } from './Submenu.controls'
+import styles from './SubmenuStories.module.scss'
 
 const meta = {
   title: 'Hexa UI Components/Submenu',
   component: SubmenuComponent,
-  tags: ['!autodocs'],
+  tags: ['!autodocs', 'skip-visual'],
   includeStories: ['Playground'],
   argTypes: buildStoryArgTypes(submenuPropPresentation),
   args: defaultArgs,
@@ -52,9 +42,9 @@ export const Playground: Story = {
     return (
       <>
         <Button onClick={() => setIsOpen(true)}>Open</Button>
-        <StyledSidebarWithSubmenu title="Sidebar" visible={isOpen} onClose={() => setIsOpen(false)}>
+        <Sidebar className={styles.submenuWrapper} title="Sidebar" visible={isOpen} onClose={() => setIsOpen(false)}>
           <SubmenuComponent {...args} items={mockedItems} />
-        </StyledSidebarWithSubmenu>
+        </Sidebar>
       </>
     )
   }

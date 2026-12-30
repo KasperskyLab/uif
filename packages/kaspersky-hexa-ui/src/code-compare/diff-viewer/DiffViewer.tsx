@@ -42,7 +42,7 @@ export const DiffViewer: FC<DiffViewerProps> = ({ oldValue = '', newValue = '', 
   }, [hunksWithSourceExpansion])
 
   const renderHunk = useCallback(
-    (output, currentHunk: HunkData, index, hunks) => {
+    (output: React.ReactElement[], currentHunk: HunkData, index: number, hunks: HunkData[]) => {
       const previousHunk = hunks[index - 1]
       const nextHunk = hunks[index + 1]
 

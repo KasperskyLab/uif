@@ -1,13 +1,12 @@
-import { navCss, navSeparator } from '@src/menu/navCss'
 import { NavItemData, NavItemProps, NavProps, StateActions } from '@src/menu/types'
 import cn from 'classnames'
 import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import styled from 'styled-components'
 
 import { Pin } from '@kaspersky/hexa-ui-icons/16'
 
 import { MenuContext } from './Menu'
+import styles from './Nav.module.scss'
 import { NavCaptionItem } from './NavCaptionItem'
 import { NavItem } from './NavItem'
 import { NavUserItem } from './NavUserItem'
@@ -15,7 +14,7 @@ import { NavUserItem } from './NavUserItem'
 const EMPTY_ITEMS: NavItemData[] = []
 export const FAVORITES_ITEM_STATE = 'favorites'
 
-const NavComponent = ({
+export const Nav = ({
   beforeItems = EMPTY_ITEMS,
   navItems = EMPTY_ITEMS,
   favItems = EMPTY_ITEMS,
@@ -122,22 +121,20 @@ const NavComponent = ({
     setNavState(resolveNavStateArr())
   }
 
-  const handleClickOutside = useCallback((event) => {
+  const handleClickOutside = useCallback((event: MouseEvent) => {
     if (
       (minimized || !!childPop) &&
-      !document.querySelectorAll('.ant-layout-sider')[0].contains(event.target)
+      !document.querySelectorAll('.ant-layout-sider')[0].contains(event.target as Node)
     ) {
       collapseAll()
     }
   }, [minimized])
 
   useEffect(() => {
-    const { addEventListener, removeEventListener } = document
-    addEventListener('click', handleClickOutside)
-    return () => {
-      removeEventListener('click', handleClickOutside)
-    }
-  }, [minimized])
+    document.addEventListener('click', handleClickOutside)
+
+    return () => document.removeEventListener('click', handleClickOutside)
+  }, [handleClickOutside])
 
   useEffect(() => {
     updateFavState()
@@ -203,12 +200,6 @@ const NavComponent = ({
   )
 }
 
-export const Nav = styled(NavComponent)`
-  ${navCss}
-`
-
-export const UserNav = styled(NavComponent)`
-  margin-top: auto;
-  ${navCss}
-  ${navSeparator}
-`
+export const UserNav = ({ className, ...props }: NavProps) => (
+  <Nav {...props} className={cn(styles.userNav, className)} />
+)

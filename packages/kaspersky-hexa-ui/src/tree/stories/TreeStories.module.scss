@@ -1,0 +1,18 @@
+.flatList {
+  :global {
+    .ant-tree-indent,
+    .ant-tree-switcher {
+      display: none;
+    }
+
+    .ant-tree-list .ant-tree-list-holder .ant-tree-treenode {
+      gap: 0;
+      padding-inline-start: 0;
+      border-inline-start: none;
+    }
+  }
+}
+
+.panel {
+  height: calc(100vh - 48px);
+}

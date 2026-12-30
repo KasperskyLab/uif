@@ -4,7 +4,7 @@ import { LicenseCardProps } from '@src/license-card'
 import { LoadingOverlayProps } from '@src/loading-overlay'
 import { LockGroupProps } from '@src/lock-group/types'
 import { MenuProps } from '@src/menu'
-import { MenuStoryProps } from '@src/menu/stories/Menu.stories'
+import { MenuStoryProps } from '@src/menu/stories/helpers'
 import { PageHeaderProps } from '@src/page-header'
 import { PanelProps } from '@src/panel'
 import { PlaceholderProps } from '@src/placeholder'
@@ -262,10 +262,20 @@ export const designControlsConfig: DesignControlsConfig = {
       description: 'Размер заголовка'
     },
     closable: {
-      description: 'Возможность закрыть панель'
+      description: 'Возможность закрыть панель',
+      control: { type: 'boolean' }
+    },
+    minimizable: {
+      description: 'Возможность свернуть панель',
+      control: { type: 'boolean' }
+    },
+    minimized: {
+      description: 'Свёрнута или развёрнута панель',
+      control: { type: 'boolean' }
     },
     resizable: {
-      description: 'Возможность ресайзить панель'
+      description: 'Возможность ресайзить панель',
+      control: { type: 'boolean' }
     },
     initialSize: {
       description: 'Изначальный размер панели'

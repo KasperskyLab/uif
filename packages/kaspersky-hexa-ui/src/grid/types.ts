@@ -1,6 +1,6 @@
 import { type Gap } from '@helpers/getGapStyle'
 import { TestingProps } from '@helpers/typesHelpers'
-import { CSSProperties, FC, PropsWithChildren } from 'react'
+import { CSSProperties, FC, PropsWithChildren, ReactNode } from 'react'
 import { AnyStyledComponent } from 'styled-components'
 
 type GridTypeVariants = 'fix' | 'stretch' | 'sidebar'
@@ -49,6 +49,7 @@ export type GridProps = TestingProps & PropsWithChildren<{
 
 export type GridItemProps = {
   areaName?: string,
+  children?: ReactNode,
   className?: string,
   columnSpan?: number,
   rowSpan?: number

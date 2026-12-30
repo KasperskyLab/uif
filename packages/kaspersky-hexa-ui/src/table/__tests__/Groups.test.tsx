@@ -9,7 +9,7 @@ import {
   MockRow,
   tableColumns,
   TableMockProps
-} from '../__mocks__/filtersMockData'
+} from '../__mocks__'
 import { modifyColumns } from '../test-utils/helpers'
 import { MODES, renderByMode } from '../test-utils/renderByMode'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
@@ -36,6 +36,8 @@ const defaultProps = {
 }
 
 describe('Groups module', () => {
+  const locale = localization['en-us'].translation
+
   it('should render table without groups when groupBy is not provided', async () => {
     const table = await renderTable({ ...defaultProps, groupBy: undefined })
 
@@ -195,9 +197,9 @@ describe('Groups module', () => {
     await table.columnSettings.open()
     const groupingSelector = document.querySelector('.grouping-item') as HTMLElement
 
-    expect(groupingSelector.textContent).toContain('table.columns.group') // groupingAvailable: true
-    expect(groupingSelector.textContent).toContain('table.columns.isTrainee') // groupingAvailable: true
-    expect(groupingSelector.textContent).not.toContain('table.columns.fullname') // без groupingAvailable
+    expect(groupingSelector.textContent).toContain('Group') // groupingAvailable: true
+    expect(groupingSelector.textContent).toContain('Trainee') // groupingAvailable: true
+    expect(groupingSelector.textContent).not.toContain('Fullname') // без groupingAvailable
   })
 
   it('should call onGroupByChange when groupBy is set via the settings grouping selector', async () => {
@@ -212,7 +214,7 @@ describe('Groups module', () => {
 
     await table.columnSettings.open()
     const groupingSelector = document.querySelector('.grouping-item') as HTMLElement
-    fireEvent.click(within(groupingSelector).getByText('table.columns.group'))
+    fireEvent.click(within(groupingSelector).getByText('Group'))
     table.columnSettings.apply()
 
     expect(onGroupByChange).toHaveBeenCalledWith('group')
@@ -230,11 +232,7 @@ describe('Groups module', () => {
     })
     expect(table.rows.getGroupTitles().length).toBeGreaterThan(0)
 
-    await table.columnSettings.open()
-    const groupingSelector = document.querySelector('.grouping-item') as HTMLElement
-    const noGroupingText = localization['en-us'].translation.table.columnsSettings.noGrouping
-    fireEvent.click(within(groupingSelector).getByText(noGroupingText))
-    table.columnSettings.apply()
+    await table.grouping.selectGrouping(locale.table.columnsSettings.noGrouping)
 
     await waitFor(() => expect(table.rows.getGroupTitles()).toHaveLength(0))
     expect(onGroupByChange).toHaveBeenCalledWith('')

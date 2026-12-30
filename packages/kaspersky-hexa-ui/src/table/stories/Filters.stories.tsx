@@ -12,15 +12,15 @@ import { Placeholder } from '@kaspersky/hexa-ui-icons/16'
 import { FilterConfig, Table } from '..'
 import MetaData from '../__meta__/meta.json'
 import {
+  createMockDataSourceFunction,
+  fileSizeColumn,
   generatedData,
-  groups,
   mockCustomFilterFunction,
   tableColumns,
   TableMockProps,
   TableMockStory
-} from '../__mocks__/filtersMockData'
+} from '../__mocks__'
 import { FilterGroup, FilterOperation, FilterType, TextFilter } from '../modules/Filters'
-import { EnumOption } from '../modules/Filters/types'
 import { modifyColumns } from '../test-utils/helpers'
 
 import { Wrapper } from './_commonConstants'
@@ -103,6 +103,20 @@ const sidebarFilter2: FilterConfig = {
   value: 'a'
 }
 
+const sidebarFilter3: FilterConfig = {
+  name: 'isTrainee',
+  condition: FilterOperation.eq,
+  type: FilterType.Boolean,
+  value: false
+}
+
+const sidebarFilter4: FilterConfig = {
+  name: 'group',
+  condition: FilterOperation.eq,
+  type: FilterType.Enum,
+  value: 'Developers'
+}
+
 const columnFilter1: FilterGroup = {
   id: 'column.fullname',
   items: [
@@ -152,6 +166,8 @@ export const DefaultFilters: TableMockStory = {
     defaultFilters: [
       sidebarFilter1,
       sidebarFilter2,
+      sidebarFilter3,
+      sidebarFilter4,
       columnFilter1,
       columnFilter2
     ],
@@ -196,8 +212,11 @@ export const SavingFilters: TableMockStory = {
 }
 
 export const ServerFiltering: TableMockStory = {
+  // не хватает таймаута для загрузки при скриншотном тестировании
+  tags: ['skip-visual'],
   args: {
-    isServerFiltering: true
+    isServerFiltering: true,
+    dataSourceFunction: createMockDataSourceFunction(generatedData, tableColumns)
   }
 }
 
@@ -207,77 +226,46 @@ export const CustomFilterFunction: TableMockStory = {
   }
 }
 
-export const ShowEnumFiltersInColumn: TableMockStory = {
-  args: {
-    columns: modifyColumns(tableColumns, 'group', { showEnumFiltersInColumn: true })
-  }
-}
-
-const groupedGroupOptions: EnumOption[] = [
-  {
-    value: 'group-leadership',
-    label: 'Leadership',
-    options: [
-      { value: 'CEO', label: 'CEO' },
-      { value: 'Managers', label: 'Managers' }
-    ]
-  },
-  {
-    value: 'group-people',
-    label: 'People',
-    options: [
-      { value: 'HR', label: 'HR' },
-      { value: 'Teamleads', label: 'Teamleads' }
-    ]
-  },
-  {
-    value: 'group-engineering',
-    label: 'Engineering',
-    options: [
-      { value: 'Developers', label: 'Developers' },
-      { value: 'Financials', label: 'Financials' }
-    ]
-  },
-  {
-    value: 'group-other',
-    label: 'Other',
-    options: [
-      { value: 'Sales', label: 'Sales' },
-      { value: 'Unmanaged', label: 'Unmanaged' }
-    ]
-  }
+const fileSizeColumns = (control: 'select' | 'segmented-button') => [
+  ...tableColumns,
+  fileSizeColumn(control)
 ]
 
-export const EnumGroupedWithBasicSearch: TableMockStory = {
+export const FilterWithUnitSelect: TableMockStory = {
+  // не хватает таймаута для загрузки при скриншотном тестировании
+  tags: ['skip-visual'],
   args: {
-    filterVersion: 2,
-    columns: modifyColumns(tableColumns, 'group', {
-      showEnumFiltersInColumn: true,
-      filterType: {
-        type: FilterType.Enum,
-        getAvailableOptions: async () => groupedGroupOptions,
-        search: { enabled: true }
+    isServerFiltering: true,
+    columns: fileSizeColumns('select'),
+    dataSourceFunction: createMockDataSourceFunction(generatedData, fileSizeColumns('select')),
+    defaultSidebarFilters: [
+      {
+        name: 'fileSize',
+        type: FilterType.Number,
+        condition: FilterOperation.gt,
+        value: 1,
+        unit: 'gb'
       }
-    })
+    ]
   }
 }
 
-export const EnumFlatWithCustomSearch: TableMockStory = {
+export const FilterWithUnitSegmented: TableMockStory = {
+  // не хватает таймаута для загрузки при скриншотном тестировании
+  tags: ['skip-visual'],
   args: {
-    columns: modifyColumns(tableColumns, 'group', {
-      showEnumFiltersInColumn: true,
-      filterType: {
-        type: FilterType.Enum,
-        getAvailableOptions: async () => groups.map(group => ({ value: group, label: group })),
-        search: {
-          enabled: true,
-          customSearchFunction: (searchValue: string, options: EnumOption[]): EnumOption[] => {
-            const query = searchValue.toLowerCase()
-            return options.filter(option => String(option.label ?? '').toLowerCase().includes(query))
-          }
-        }
+    isServerFiltering: true,
+    columns: fileSizeColumns('segmented-button'),
+    dataSourceFunction: createMockDataSourceFunction(generatedData, fileSizeColumns('segmented-button')),
+    defaultSidebarFilters: [
+      {
+        name: 'fileSize',
+        type: FilterType.Number,
+        condition: FilterOperation.gt,
+        value: 100,
+        unit: 'mb'
       }
-    })
+    ]
   }
 }
 

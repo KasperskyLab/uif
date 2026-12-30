@@ -1,5 +1,3 @@
-### Table
-
 #### Basic Usage
 
 Базовый пример использования компонента таблицы с кастомной оберткой и типом `ProductTableRow` для данных.
@@ -138,7 +136,7 @@ Sidebar-фильтры задаются на рутовом уровне мас�
 
 ##### @deprecated: defaultFiltersConfig?: FilterConfig[]
 ##### @deprecated: defaultSidebarFilters?: FilterConfig[]
-См. defaultFilters. Задает sidebar-фильтры по умолчанию (аналог default-фильтров в автогенерации. Пример:
+См. defaultFilters. Задает sidebar-фильтры по умолчанию. Пример:
 ```ts
 defaultSidebarFilters: [
   {

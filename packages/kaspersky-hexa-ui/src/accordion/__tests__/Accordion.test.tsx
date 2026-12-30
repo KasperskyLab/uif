@@ -1,6 +1,6 @@
 import { Tag } from '@src/tag'
 import { Text } from '@src/typography'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 
@@ -45,7 +45,7 @@ describe('Accordion', () => {
     expect(container.querySelector('[data-testid="test-id"]')).toBeInTheDocument()
   })
 
-  test('should call onChange when clicked', () => {
+  test('should call onChange when clicked', async () => {
     const handleClick = jest.fn()
     render(
       <Accordion {...defaultProps} onChange={handleClick}>
@@ -54,12 +54,11 @@ describe('Accordion', () => {
         </AccordionPanel>
       </Accordion>
     )
-    userEvent.click(getAccordionFirstPanel())
+    await act(async () => { await userEvent.click(getAccordionFirstPanel()) })
     expect(handleClick).toHaveBeenCalledTimes(1)
   })
 
-  // Codium AI
-  test('should open accordion panel when clicked', () => {
+  test('should open accordion panel when clicked', async () => {
     render(
       <Accordion {...defaultProps}>
         <AccordionPanel {...defaultPanelProps}>
@@ -67,11 +66,10 @@ describe('Accordion', () => {
         </AccordionPanel>
       </Accordion>
     )
-    userEvent.click(getAccordionFirstPanel())
+    await act(async () => { await userEvent.click(getAccordionFirstPanel()) })
     expect(screen.getByText('Text should be displayed')).toBeInTheDocument()
   })
 
-  // Tabnine
   test('should render multiple accordion panels', () => {
     render(
       <Accordion klId="test-accordion">

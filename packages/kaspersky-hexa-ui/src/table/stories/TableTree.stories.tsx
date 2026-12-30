@@ -1,12 +1,23 @@
 import { badges } from '@sb/badges'
 import { withMeta } from '@sb/components/Meta'
-import { TableTreeInfo } from '@sb/components/Warnings'
+import { StyledTag, TableTreeInfo } from '@sb/components/Warnings'
 import { Link } from '@src/link'
+import { SectionMessage } from '@src/section-message'
 import MetaData from '@src/table/__meta__/meta.json'
-import { Meta } from '@storybook/react'
+import { Text } from '@src/typography'
+import { Meta, StoryObj } from '@storybook/react'
 import React, { useEffect, useState } from 'react'
 
-import { ITableProps, Table } from '../index'
+import { flattenDataSource } from '../helpers/common'
+import {
+  FilterOperation,
+  FilterType,
+  ITableProps,
+  Table,
+  TableColumn,
+  TableRecord
+} from '../index'
+import { FilterApi, TextFilter } from '../modules/Filters'
 import { modifyColumns } from '../test-utils/helpers'
 
 import {
@@ -15,6 +26,8 @@ import {
   basicTreeDataSource,
   basicTwoColumns,
   genArgType,
+  getBasicThirdColumn,
+  paginatedTreeData,
   patchKeys,
   Story,
   Wrapper
@@ -33,14 +46,41 @@ const columns = [
     hideColumnAvailable: true
   },
   {
-    key: 'age',
-    title: 'table.column3.name',
-    dataIndex: 'age',
+    ...getBasicThirdColumn('age'),
     width: 200,
     show: true,
     hideColumnAvailable: false
   }
 ]
+
+type TreeCascadeControls = {
+  checkStrictly: boolean
+}
+
+type TreeCascadeStory = StoryObj<ITableProps & TreeCascadeControls>
+
+const TableCascadeSelectionInfo = () => (
+  <SectionMessage closable={false} mode="info">
+    <Text>
+      Cascade row selection can be enabled via <StyledTag>rowSelection.checkStrictly: false</StyledTag>
+      <br />
+      Checking a parent selects its whole subtree, unchecking deselects it; if all children are checked, the parent gets selected automatically.
+    </Text>
+  </SectionMessage>
+)
+
+const TableTotalInfo = () => (
+  <SectionMessage closable={false} mode="info">
+    <Text>
+      The tree pagination summary is driven by
+      {' '}<StyledTag>pagination.total</StyledTag> (all rows) and
+      {' '}<StyledTag>pagination.totalRoot</StyledTag> (top-level rows).
+      <br />
+      With both set, the summary shows top-level rows and all rows.
+      Without <StyledTag>totalRoot</StyledTag> only all rows are displayed.
+    </Text>
+  </SectionMessage>
+)
 
 const meta: Meta<ITableProps> = {
   title: 'Hexa UI Components/Table/Tree',
@@ -81,10 +121,21 @@ export const Tree: Story = {
 }
 
 export const TreeWithBuiltInRowSelection: Story = {
+  render: (args) => {
+    return (
+      <>
+        <TableTotalInfo />
+        <BasicTableStory {...args} />
+      </>
+    )
+  },
   args: {
     rowSelection: {
       builtInRowSelection: true,
       processSelection: console.debug
+    },
+    pagination: {
+      showSizeChanger: true
     },
     columns: modifyColumns(columns, 'name', {
       render: (value, row) => <div style={{ width: '100%' }}>{value}</div>,
@@ -193,5 +244,117 @@ export const ExpandedRowsMemorization: Story = {
         />
       </Wrapper>
     )
+  }
+}
+
+const treePaginationColumns: TableColumn<TableRecord>[] = [
+  {
+    ...basicTwoColumns[0],
+    show: true,
+    hideColumnAvailable: true,
+    isSortable: true,
+    filterType: {
+      type: FilterType.Text,
+      operations: [{ operation: FilterOperation.cont }]
+    }
+  },
+  ...columns.slice(1)
+]
+
+const nameFilter: TextFilter = {
+  name: 'name',
+  type: FilterType.Text,
+  condition: FilterOperation.cont,
+  value: 'Alpha'
+}
+
+export const TreeCascadeSelection: TreeCascadeStory = {
+  render: (args) => {
+    const { checkStrictly, ...rest } = args
+    return (
+      <div style={{ width: '100%' }}>
+        <TableCascadeSelectionInfo />
+        <BasicTableStory
+          {...rest}
+          rowSelection={{
+            ...args.rowSelection,
+            checkStrictly: checkStrictly
+          }}
+        />
+      </div>
+    )
+  },
+  name: 'Tree Cascade Selection',
+  tags: ['skip-visual'],
+  args: {
+    dataSource: paginatedTreeData,
+    pagination: { pageSize: 2 },
+    checkStrictly: false,
+    rowSelection: {
+      builtInRowSelection: true
+    }
+  },
+  argTypes: {
+    checkStrictly: genArgType('Cascade tree row selection', 'boolean', 'false')
+  }
+}
+
+export const TreePaginationWithSidebarFilters: Story = {
+  render: (args) => (
+    <>
+      <TableTotalInfo />
+      <BasicTableStory {...args} />
+    </>
+  ),
+  tags: ['skip-visual'],
+  args: {
+    dataSource: paginatedTreeData,
+    columns: treePaginationColumns,
+    useFiltersSidebar: true,
+    toolbar: {
+      showFilterSidebar: true
+    },
+    pagination: {
+      pageSize: 2,
+      restoreCurrentWhenDataChange: true,
+      showSizeChanger: true
+    },
+    defaultFilters: [nameFilter]
+  }
+}
+
+export const TreeServerPaginationWithSidebarFilters: Story = {
+  render: (args) => (
+    <>
+      <TableTotalInfo />
+      <BasicTableStory {...args} />
+    </>
+  ),
+  tags: ['skip-visual'],
+  args: {
+    dataSource: undefined,
+    dataSourceFunction: async ({ page, pageSize, params }) => {
+      let roots: TableRecord[] = paginatedTreeData
+      if (params?.filters?.length) {
+        roots = new FilterApi<TableRecord>({ defaultFilters: params.filters, columns: treePaginationColumns }).filterRows(roots)
+      }
+      const rows = roots.slice(page * pageSize, page * pageSize + pageSize)
+      return {
+        rows,
+        totalCount: flattenDataSource(roots).length,
+        totalRoot: roots.length
+      }
+    },
+    isServerFiltering: true,
+    useFiltersSidebar: true,
+    toolbar: {
+      showFilterSidebar: true
+    },
+    pagination: {
+      pageSize: 2,
+      current: 3,
+      restoreCurrentWhenDataChange: true
+    },
+    defaultFilters: [nameFilter]
   }
 }

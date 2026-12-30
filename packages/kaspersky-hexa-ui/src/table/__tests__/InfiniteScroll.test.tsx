@@ -1,4 +1,4 @@
-import { TableRecord } from '@src/table'
+import { FilterType, TableRecord } from '@src/table'
 import {
   act,
   configure,
@@ -9,7 +9,7 @@ import {
 import React from 'react'
 
 import { TableColumn } from '..'
-import { generatedData, tableColumns } from '../__mocks__/filtersMockData'
+import { createMockDataSourceFunction, generatedData, tableColumns } from '../__mocks__'
 import { TableTestingClass, TestTable } from '../test-utils/TableTestingClass'
 
 configure({ testIdAttribute: 'data-testid' })
@@ -192,6 +192,176 @@ describe('Table InfiniteScroll module', () => {
 
       await table.rows.findByKey('fresh')
       expect(table.rows.getByKey('loaded')).toBeNull()
+    } finally {
+      io.restore()
+    }
+  })
+})
+
+describe('Table InfiniteScroll with dataSourceFunction', () => {
+  const rows: TableRow[] = [
+    { key: 'a', fullname: 'Alpha' },
+    { key: 'b', fullname: 'Beta' },
+    { key: 'g', fullname: 'Gamma' }
+  ]
+  const props = {
+    columns,
+    pagination: { infiniteScroll: true, pageSize: 2 },
+    infiniteScrollEndTableText: 'End of list'
+  }
+
+  it('appends the last partial page and shows the end of the list', async () => {
+    const io = mockIntersectionObserver()
+    const dataSourceFunction = jest.fn(createMockDataSourceFunction(rows, columns))
+
+    try {
+      const table = await TableTestingClass.render({ ...props, dataSourceFunction })
+      await table.rows.findByKey('b')
+      expect(table.rows.getColumnValues(0)).toEqual(['Alpha', 'Beta'])
+      expect(screen.queryByText('End of list')).not.toBeInTheDocument()
+
+      io.intersect()
+
+      expect(await screen.findByText('End of list')).toBeInTheDocument()
+      expect(table.rows.getColumnValues(0)).toEqual(['Alpha', 'Beta', 'Gamma'])
+      expect(dataSourceFunction.mock.calls.map(([args]) => args.page)).toEqual([0, 1])
+    } finally {
+      io.restore()
+    }
+  })
+
+  it('retries the failed page and keeps the previously loaded rows', async () => {
+    const io = mockIntersectionObserver()
+    const dataSourceFunction = jest.fn(createMockDataSourceFunction(rows, columns))
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
+
+    try {
+      const table = await TableTestingClass.render({
+        ...props,
+        dataSourceFunction,
+        infiniteScrollErrorText: 'Load failed',
+        infiniteScrollRetryText: 'Retry'
+      })
+      await table.rows.findByKey('b')
+      dataSourceFunction.mockRejectedValueOnce(new Error('Page unavailable'))
+      io.intersect()
+
+      expect(await screen.findByText('Load failed')).toBeInTheDocument()
+      expect(table.rows.getColumnValues(0)).toEqual(['Alpha', 'Beta'])
+      fireEvent.click(screen.getByText('Retry'))
+
+      await table.rows.findByKey('g')
+      expect(table.rows.getColumnValues(0)).toEqual(['Alpha', 'Beta', 'Gamma'])
+      expect(screen.queryByText('Load failed')).not.toBeInTheDocument()
+      expect(dataSourceFunction.mock.calls.map(([args]) => args.page)).toEqual([0, 1, 1])
+    } finally {
+      errorSpy.mockRestore()
+      io.restore()
+    }
+  })
+
+  it('starts at page zero and renders matching rows after applying a sidebar filter', async () => {
+    const io = mockIntersectionObserver()
+    const filterColumns: TableColumn<TableRow>[] = [{
+      ...columns[0],
+      show: true,
+      filterType: { type: FilterType.Text }
+    }]
+    const dataSourceFunction = jest.fn(createMockDataSourceFunction(rows, filterColumns))
+
+    try {
+      const table = await TableTestingClass.render({
+        ...props,
+        columns: filterColumns,
+        dataSourceFunction,
+        isServerFiltering: true,
+        useFiltersSidebar: true,
+        toolbar: { showFilterSidebar: true }
+      })
+      await table.rows.findByKey('b')
+      io.intersect()
+      await table.rows.findByKey('g')
+
+      await table.filters.openSidebar()
+      await table.filters.add()
+      table.filters.setValue(0, 'Gamma')
+      await table.filters.apply()
+
+      await waitFor(() => expect(table.rows.getColumnValues(0)).toEqual(['Gamma']))
+      expect(dataSourceFunction).toHaveBeenLastCalledWith(expect.objectContaining({
+        page: 0,
+        params: expect.objectContaining({
+          filters: [expect.objectContaining({ name: 'fullname', value: 'Gamma' })]
+        })
+      }))
+    } finally {
+      io.restore()
+    }
+  })
+
+  it('starts at page zero and renders rows in the requested sort order', async () => {
+    const io = mockIntersectionObserver()
+    const sortableColumns: TableColumn<TableRow>[] = [{ ...columns[0], isSortable: true }]
+    const dataSourceFunction = jest.fn(createMockDataSourceFunction(rows, sortableColumns))
+
+    try {
+      const table = await TableTestingClass.render({ ...props, columns: sortableColumns, dataSourceFunction })
+      await table.rows.findByKey('b')
+      io.intersect()
+      await table.rows.findByKey('g')
+
+      await table.sorting.sortBy('fullname', 'desc')
+
+      await waitFor(() => expect(table.rows.getColumnValues(0)).toEqual(['Gamma', 'Beta']))
+      expect(dataSourceFunction).toHaveBeenLastCalledWith(expect.objectContaining({
+        page: 0,
+        sorting: expect.objectContaining({ field: 'fullname', isAsc: false })
+      }))
+    } finally {
+      io.restore()
+    }
+  })
+
+  it('starts at page zero and replaces accumulated rows when the search changes', async () => {
+    const io = mockIntersectionObserver()
+    const dataSourceFunction = jest.fn(createMockDataSourceFunction(rows, columns))
+
+    try {
+      const table = await TableTestingClass.render({ ...props, dataSourceFunction, toolbar: { showSearch: true } })
+      await table.rows.findByKey('b')
+      io.intersect()
+      await table.rows.findByKey('g')
+
+      table.search.type('Beta')
+
+      await waitFor(() => expect(table.rows.getColumnValues(0)).toEqual(['Beta']))
+      expect(dataSourceFunction).toHaveBeenLastCalledWith(expect.objectContaining({
+        page: 0,
+        params: expect.objectContaining({ searchString: 'Beta' })
+      }))
+    } finally {
+      io.restore()
+    }
+  })
+
+  it('keeps loading when patchDataSource hides every row from the first page', async () => {
+    const io = mockIntersectionObserver()
+    const onDataSourceChange = jest.fn()
+
+    try {
+      const table = await TableTestingClass.render({
+        ...props,
+        dataSourceFunction: createMockDataSourceFunction(rows, columns),
+        patchDataSource: pageRows => pageRows.filter(row => row.key === 'g'),
+        onDataSourceChange
+      })
+      await waitFor(() => expect(onDataSourceChange).toHaveBeenCalledWith([]))
+      expect(screen.queryByText('End of list')).not.toBeInTheDocument()
+
+      io.intersect()
+
+      expect(await screen.findByText('End of list')).toBeInTheDocument()
+      expect(table.rows.getColumnValues(0)).toEqual(['Gamma'])
     } finally {
       io.restore()
     }

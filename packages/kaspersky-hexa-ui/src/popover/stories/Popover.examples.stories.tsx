@@ -1,4 +1,3 @@
-import { ThemedPalette, ThemedPaletteProps } from '@design-system/palette'
 import { ContentContainer, ScrollableContainer } from '@sb/components/ScrollableContainer'
 import { ActionButton } from '@src/action-button'
 import { Button } from '@src/button'
@@ -11,7 +10,6 @@ import { Meta, StoryObj } from '@storybook/react'
 import React, { CSSProperties } from 'react'
 import styled from 'styled-components'
 
-import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
 import { StatusInfoOutline } from '@kaspersky/hexa-ui-icons/16'
 
 import { Popover } from '../Popover'
@@ -254,10 +252,4 @@ export const ThreeWaysToTrigger: Story = {
       </Popover>
     </div>
   )
-}
-
-type PaletteStory = StoryObj<ThemedPaletteProps>
-export const ColorTokens: PaletteStory = {
-  args: { source: componentColors.popover },
-  render: args => <ThemedPalette {...args} />
 }

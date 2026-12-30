@@ -1,25 +1,15 @@
-import { Theme } from '@design-system/types'
-import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
+import { getBaseThemeKey } from '@design-system/theme'
+import { Theme, ThemeKey } from '@design-system/types'
 import { Tooltip } from '@src/tooltip'
 import cn from 'classnames'
 import React, { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
-import styled from 'styled-components'
 
 import { productColors } from '@kaspersky/hexa-ui-core/colors/js'
 import { ITestIds, StatusNoThreatSolid, StatusOkSolid } from '@kaspersky/hexa-ui-icons/16'
 
 import { MenuContext } from './Menu'
-import { navItemCss } from './navCss'
-import { MenuViewProps, NavItemProps, UserStatus } from './types'
-import { useThemedMenu } from './useThemedMenu'
-
-export const NavUserItem = (rawProps: NavItemProps): JSX.Element => {
-  const { applyAppTheme } = useContext(MenuContext)
-  const themedProps: MenuViewProps = useThemedMenu({ ...rawProps, applyAppTheme })
-  const props = useTestAttribute(themedProps)
-  return <StyledNavUserItem {...props} {...rawProps} />
-}
+import { NavItemProps, UserStatus } from './types'
 
 export const getStatusIcon = (status?: UserStatus, theme?: Theme) => {
   if (theme) {
@@ -28,27 +18,28 @@ export const getStatusIcon = (status?: UserStatus, theme?: Theme) => {
         return (args: ITestIds) => (
           <StatusOkSolid
             {...args}
-            color={productColors.icon.status.statuspositive[theme]}
+            color={productColors.icon.status.statuspositive[getBaseThemeKey(theme)]}
           />
         )
       case 'unavailable':
         return (args: ITestIds) => (
           <StatusNoThreatSolid
             {...args}
-            color={productColors.icon.status.statuscritical[theme]}
+            color={productColors.icon.status.statuscritical[getBaseThemeKey(theme)]}
           />
         )
     }
   }
 }
 
-const NavUserItemComponent = ({
-  theme,
+export const NavUserItem = ({
+  theme: themeProp,
   data: { icon, state, onClick, active, userProps: { role, name, status: userStatus } = {} },
   className,
   menuState
 }: NavItemProps) => {
-  const { setMenuActiveItem } = useContext(MenuContext)
+  const { theme: menuTheme, setMenuActiveItem } = useContext(MenuContext)
+  const theme = themeProp ?? menuTheme ?? ThemeKey.Dark
   const { t } = useTranslation()
   const localizedUserStatus = userStatus && t(`menu.navUserItem.userProps.status.${userStatus}`)
   const StatusIcon = getStatusIcon(userStatus, theme)
@@ -91,9 +82,3 @@ const NavUserItemComponent = ({
     </div>
   )
 }
-
-const StyledNavUserItem = styled(NavUserItemComponent).withConfig({
-  shouldForwardProp: (prop) => !['cssConfig'].includes(prop)
-})`
-  ${navItemCss};
-`

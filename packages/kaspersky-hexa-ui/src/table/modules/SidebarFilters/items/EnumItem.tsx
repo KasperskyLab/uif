@@ -1,10 +1,25 @@
 import { Textbox } from '@src/input'
 import { Select } from '@src/select'
-import React, { FC, useEffect, useState } from 'react'
+import { BaseOptionType as RcBaseOptionType, DefaultOptionType as RcDefaultOptionType } from 'rc-select/es/Select'
+import React, {
+  FC,
+  useCallback,
+  useEffect,
+  useState
+} from 'react'
+import { useTranslation } from 'react-i18next'
 import styled from 'styled-components'
 
+import { useLatestRequest } from '../../../helpers/useLatestRequest'
 import { EnumOption, FilterOperation } from '../../Filters'
-import { isMultipleOp, resolveEnumOptions } from '../../Filters/helpers'
+import { ENUM_OPTIONS_FIRST_PAGE } from '../../Filters/constants'
+import {
+  isEnumServerMode,
+  isMultipleOp,
+  resolveEnumOptions,
+  resolveServerEnumOptions
+} from '../../Filters/helpers'
+import { useEnumOptionsSearch } from '../../Filters/useEnumOptionsSearch'
 
 import { EnumItemProps } from './types'
 
@@ -39,11 +54,30 @@ export const EnumItem: FC<EnumItemProps> = ({
   search,
   ...props
 }) => {
-  const [filteredOptions, setFilteredOptions] = useState<EnumOption[]>([])
-  const [allOptions, setAllOptions] = useState<EnumOption[]>([])
+  const [options, setOptions] = useState<EnumOption[]>([])
+  const [isLoading, setIsLoading] = useState(false)
+  const { run: runLoadOptions, invalidate } = useLatestRequest({
+    getter: (searchString?: string) => resolveEnumOptions(getAvailableOptions, getAvailableValues, filter.name, searchString),
+    onSuccess: (result) => {
+      setOptions(result ?? [])
+      setIsLoading(false)
+    }
+  })
   const testId = `filter-item-value-select-${props.index}`
 
+  const { t } = useTranslation()
+  const isServerMode = isEnumServerMode(getAvailableOptions, search)
+  const hasClientSearch = !isServerMode && search?.enabled
+  const isCustomSearch = hasClientSearch && !!search?.customSearch
+
+  const loadOptions = useCallback((searchString?: string) => {
+    setIsLoading(true)
+    runLoadOptions(searchString)
+  }, [runLoadOptions])
+
   useEffect(() => {
+    if (isServerMode) return
+
     if (!getAvailableOptions && !getAvailableValues) {
       console.warn(
         'getAvailableOptions or getAvailableValues is required for EnumItem'
@@ -51,19 +85,27 @@ export const EnumItem: FC<EnumItemProps> = ({
       return
     }
 
-    resolveEnumOptions(getAvailableOptions, getAvailableValues, filter.name)
-      .then(res => {
-        if (res) {
-          setAllOptions(res)
-          setFilteredOptions(res)
-        }
-      })
-  }, [])
+    loadOptions()
+
+    return invalidate
+  }, [isServerMode, loadOptions, invalidate, getAvailableOptions, getAvailableValues])
+
+  const server = useEnumOptionsSearch({
+    resolver: isServerMode && getAvailableOptions
+      ? (value: string) => resolveServerEnumOptions(getAvailableOptions, value, ENUM_OPTIONS_FIRST_PAGE, filter.name)
+      : undefined,
+    enabled: isServerMode
+  })
 
   const handleSearch = (value: string) => {
-    if (search?.customSearchFunction) {
-      setFilteredOptions(search.customSearchFunction(value, allOptions))
+    if (isServerMode) {
+      server.search(value)
+      return
     }
+
+    if (!isCustomSearch || !getAvailableOptions) return
+
+    loadOptions(value)
   }
 
   const handleValueChange = (value: EnumOption['value'] | EnumOption['value'][]) => {
@@ -72,6 +114,9 @@ export const EnumItem: FC<EnumItemProps> = ({
       value: value
     })
   }
+
+  const clientFilterOption = (value: string, option: RcBaseOptionType | RcDefaultOptionType) =>
+    option.label.toUpperCase().includes(value.trim().toUpperCase())
 
   if (filter.condition === FilterOperation.regexp) {
     return (
@@ -91,12 +136,16 @@ export const EnumItem: FC<EnumItemProps> = ({
       mode={isMultiple ? 'multiple' : undefined}
       onChange={handleValueChange}
       value={filter.value ?? undefined}
-      showSearch={search?.enabled}
-      filterOption={!search?.customSearchFunction}
+      showSearch={isServerMode || hasClientSearch}
+      searchValue={isServerMode ? server.searchString : undefined}
+      filterOption={isServerMode || isCustomSearch ? false : clientFilterOption}
       optionFilterProp="data-label"
       onSearch={handleSearch}
-      options={mapOptions(filteredOptions, props.index)}
+      onDropdownVisibleChange={isServerMode ? open => { if (open) server.reset() } : undefined}
+      options={mapOptions(isServerMode ? server.options : options, props.index)}
       validationStatus={validationStatus}
+      loading={isServerMode ? server.loading : isLoading}
+      loadingError={isServerMode && server.error ? String(t('table.columnDropdown.loadingError')) : undefined}
     />
   )
 }

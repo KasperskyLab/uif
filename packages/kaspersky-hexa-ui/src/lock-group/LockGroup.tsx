@@ -149,7 +149,6 @@ export const LockGroup = (rawProps: LockGroupProps & React.ComponentProps<typeof
           {isGroupDisabled
             ? React.Children.map(children, (child) => {
                 return React.isValidElement(child)
-                  // @ts-expect-error некорректные типы у ReactElements
                   ? React.cloneElement(child, { disabled: true })
                   : child
               })

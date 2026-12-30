@@ -22,19 +22,19 @@ export default meta
 
 const defaultTableColumns = [
   {
-    title: 'table.column.name',
+    title: 'First column',
     key: 'name',
     dataIndex: 'name',
     width: 500
   },
   {
-    title: 'table.column2.name',
+    title: 'Second column',
     key: 'description',
     dataIndex: 'description',
     width: 500
   },
   {
-    title: 'table.column3.name',
+    title: 'Third column',
     key: 'age',
     dataIndex: 'age',
     width: 500

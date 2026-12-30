@@ -21,7 +21,7 @@ export type OptionAction = {
   onClick: () => void
 }
 
-type OptionProp = RcBaseOptionType | RcDefaultOptionType
+export type OptionProp = RcBaseOptionType | RcDefaultOptionType
 
 type RawValue = string | number
 
@@ -80,7 +80,7 @@ export type SelectProps<ValueType = any> = SelectThemeProps & PropsWithChildren<
   renderDropdown?: (menu: React.ReactElement) => React.ReactElement,
   id?: string,
   /** Set mode of Select */
-  mode?: 'multiple' | 'tags',
+  mode?: 'multiple' | 'tags' | 'combobox',
   /** Show clear button */
   allowClear?: boolean,
   /** Whether the current search will be cleared on selecting an item. Only applies when mode is set to multiple or tags */
@@ -198,7 +198,9 @@ export type SelectProps<ValueType = any> = SelectThemeProps & PropsWithChildren<
   /** The style of dropdown menu */
   dropdownStyle?: React.CSSProperties,
   /** Shorthand getPopupContainer={() => document.body} */
-  usePortal?: boolean
+  usePortal?: boolean,
+  /** used for combobox custom option */
+  renderCustomOption?: (t: (key: string) => string, value: string) => ReactNode
 }> & TestingProps
 
 export type SelectViewProps = ToViewProps<SelectProps, SelectCssConfig, SelectThemeProps>

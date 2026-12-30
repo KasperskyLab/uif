@@ -7,7 +7,7 @@ import React, { useRef } from 'react'
 
 import { FilterConfig, Table, TableRef } from '..'
 import MetaData from '../__meta__/meta.json'
-import { createMockDataSourceFunction, generatedData, tableColumns } from '../__mocks__/filtersMockData'
+import { createMockDataSourceFunction, generatedData, tableColumns } from '../__mocks__'
 import { FilterOperation, FilterType } from '../modules/Filters'
 import { ITableProps, TableColumn } from '../types'
 

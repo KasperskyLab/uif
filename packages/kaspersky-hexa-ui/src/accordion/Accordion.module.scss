@@ -27,8 +27,8 @@
   min-width: 432px;
 
   > :global(.rc-collapse-item) {
-    background: var(--accordion--bg--enabled);
-    border: 1px solid var(--accordion--border--enabled);
+    background: transparent;
+    border: 1px solid var(--border--neutral--bold);
     border-radius: var(--radius--ml);
     padding: var(--spacing--padding_l) var(--spacing--padding_xl);
 
@@ -53,7 +53,7 @@
           display: flex;
           justify-content: space-between;
           gap: var(--spacing--gap_related);
-          color: var(--accordion--text--enabled);
+          color: var(--fg--neutral--primary);
 
           .accordion-header-block {
             display: flex;
@@ -69,11 +69,11 @@
             }
 
             .accordion-header-title {
-              color: var(--accordion--text--enabled);
+              color: var(--fg--neutral--primary);
             }
 
             .accordion-header-additional-text {
-              color: var(--accordion--text--additional);
+              color: var(--fg--neutral--secondary);
             }
           }
         }
@@ -82,7 +82,7 @@
       :global(.rc-collapse-expand-icon) {
         height: 24px;
         transition: transform 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
-        color: var(--accordion--icon--enabled);
+        color: var(--fg--neutral--primary);
 
         [dir="rtl"] & {
           transform: rotate(180deg);
@@ -91,7 +91,7 @@
     }
 
     :global(.rc-collapse-content) {
-      color: var(--accordion--text--enabled);
+      color: var(--fg--neutral--primary);
 
       :global(.rc-collapse-body) {
         padding-top: var(--spacing--padding_l);
@@ -131,8 +131,8 @@
   }
 
   & > :global(.rc-collapse-item-disabled) {
-    background: var(--accordion--bg--disabled);
-    border-color: var(--accordion--border--disabled);
+    background: var(--bg--neutral--level_2);
+    border-color: var(--border--neutral--medium_overlay);
 
     :global(.rc-collapse-header) {
       cursor: not-allowed;
@@ -140,7 +140,7 @@
       :global(.rc-collapse-title) .accordion-header .accordion-header-block .accordion-header-title,
       :global(.rc-collapse-title) .accordion-header .accordion-header-block .accordion-header-additional-text,
       :global(.rc-collapse-expand-icon) {
-        color: var(--accordion--text--disabled);
+        color: var(--fg--neutral--tertiary);
       }
     }
 

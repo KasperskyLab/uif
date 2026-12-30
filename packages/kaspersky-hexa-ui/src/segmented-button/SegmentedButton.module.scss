@@ -1,0 +1,161 @@
+@use "sass:map";
+@use '../../design-system/tokens/typography.module.scss';
+
+$segmented-button-tokens: (
+  checked: (
+    color: var(--common--accent--enabled),
+    border: var(--border--color--accent),
+    bgEnabled: var(--bg--accent_subtle--enabled),
+    bgHover: var(--bg--accent_subtle--hover),
+    bgActive: var(--bg--accent_subtle--active)
+  ),
+  unchecked: (
+    color: var(--fg--neutral--primary),
+    border: var(--border--neutral--bold),
+    bgEnabled: var(--bg--neutral--level_0),
+    bgHover: var(--bg--neutral--level_1_hover),
+    bgActive: var(--bg--neutral--level_1_active)
+  )
+);
+
+@mixin apply-colors($state) {
+  $tokens: map.get($segmented-button-tokens, $state);
+
+  color: map.get($tokens, color);
+  border: 1px solid map.get($tokens, border);
+  background: map.get($tokens, bgEnabled);
+  &:hover {
+    background: map.get($tokens, bgHover);
+  }
+  &:active {
+    background: map.get($tokens, bgActive);
+  }
+}
+
+:global {
+  .kl6-segmented-button {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+
+    &.type-checkbox {
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    &.type-radio {
+      div:not(:first-child):not(:last-child) {
+        &, & label {
+          border-radius: 0;
+        }
+      }
+      div:first-child {
+        &, & label {
+          border-start-end-radius: 0;
+          border-end-end-radius: 0;
+        }
+      }
+      div:last-child {
+        &, & label {
+          border-start-start-radius: 0;
+          border-end-start-radius: 0;
+        }
+      }
+      div:not(:last-child):not(.kl6-segmentedButton-item-checked) {
+        &, &:hover, &:active, &:focus-visible {
+          border-inline-end-color: transparent;
+        }
+      }
+      div:not(:last-child) {
+        margin-inline-end: -1px;
+      }
+    }
+
+    &:local(.isStretch) > div {
+      flex-grow: 1;
+      label {
+        justify-content: center;
+      }
+    }
+  }
+
+  .SegmentedButtonItem {
+    display: flex;
+    transition: all 0.3s ease;
+    max-width: 300px;
+    border-radius: 8px;
+
+    @include apply-colors(unchecked);
+
+    &.kl6-segmentedButton-item-checked:not(.kl6-segmentedButton-item-disabled) {
+      z-index: 1;
+      @include apply-colors(checked);
+    }
+
+    &.kl6-segmentedButton-item-disabled {
+      &, &:hover, &:active, &:focus-visible {
+        background: var(--bg--neutral--level_0);
+        color: var(--fg--neutral--tertiary);
+        border: 1px solid var(--border--neutral--medium_overlay);
+
+        &.kl6-segmentedButton-item-checked {
+          background: var(--bg--neutral_transparent--level_2);
+        }
+        label {
+          cursor: not-allowed;
+        }
+      }
+    }
+
+    &:not(.kl6-segmentedButton-item-disabled) + .kl6-segmentedButton-item-disabled {
+      &, &:hover, &:active, &:focus-visible {
+        border-inline-start-color: var(--border--neutral--bold);
+      }
+    }
+
+    .kl6-segmentedButton-item-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kl6-segmentedButton-item-additional {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .kl6-segmentedButton-item-input {
+      position: absolute;
+      opacity: 0;
+      appearance: none;
+    }
+
+    .kl6-segmentedButton-item-input:focus-visible + label {
+      box-shadow: 0px 0px 0px 2px var(--border--color--focus);
+    }
+
+    label {
+      position: relative;
+      display: flex;
+      flex-direction: row;
+      gap: 4px;
+      border-radius: 8px;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    &:local {
+      @extend .btm3;
+
+      &.medium label {
+        padding: 1px 8px;
+      }
+      &.large label {
+        padding: 5px 8px;
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ import {
   within
 } from '@testing-library/react'
 
-import { generatedData, tableColumns, TableMockProps } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns, TableMockProps } from '../__mocks__'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
 
 configure({ testIdAttribute: 'data-testid' })
@@ -44,7 +44,7 @@ describe('Table persistence via storageKey (localStorage)', () => {
     table.unmount()
 
     const restored = await render({ toolbar: { showColumns: true, showGrouping: false } })
-    expect(restored.columns.hasHeader('table.columns.salary')).toBe(false)
+    expect(restored.columns.hasHeader('Salary')).toBe(false)
   })
 
   it('should persist applied sidebar filters and restore them on remount', async () => {
@@ -82,7 +82,7 @@ describe('Table persistence via storageKey (localStorage)', () => {
 
     await table.columnSettings.open()
     const groupingSelector = document.querySelector('.grouping-item') as HTMLElement
-    fireEvent.click(within(groupingSelector).getByText('table.columns.group'))
+    fireEvent.click(within(groupingSelector).getByText('Group'))
     table.columnSettings.apply()
 
     await waitFor(() => expect(readStorage('groupBy')).toBe('group'))

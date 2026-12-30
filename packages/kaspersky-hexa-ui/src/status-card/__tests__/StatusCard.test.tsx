@@ -65,6 +65,11 @@ describe('StatusCard', () => {
     expect(getByTestId(container, `${defaultProps.testId}-warning-icon`)).toBeInTheDocument()
   })
 
+  test('should render with icon / unknown', () => {
+    const { container } = render(<DefaultStatusCard mode="unknown" />)
+    expect(getByTestId(container, `${defaultProps.testId}-unknown-icon`)).toBeInTheDocument()
+  })
+
   test('should render with shield icon / success', () => {
     const { container } = render(<DefaultStatusCard mode="success" iconVariant="shield" />)
     expect(getByTestId(container, `${defaultProps.testId}-shield-success-icon`)).toBeInTheDocument()
@@ -83,6 +88,11 @@ describe('StatusCard', () => {
   test('should render with shield icon / warning', () => {
     const { container } = render(<DefaultStatusCard mode="warning" iconVariant="shield" />)
     expect(getByTestId(container, `${defaultProps.testId}-shield-warning-icon`)).toBeInTheDocument()
+  })
+
+  test('should render with shield icon / unknown', () => {
+    const { container } = render(<DefaultStatusCard mode="unknown" iconVariant="shield" />)
+    expect(getByTestId(container, `${defaultProps.testId}-shield-unknown-icon`)).toBeInTheDocument()
   })
 
   test('should render with actions', () => {

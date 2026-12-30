@@ -1,13 +1,13 @@
 import { getChildTestProps, useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import { TestingAttributes } from '@helpers/typesHelpers'
+import cn from 'classnames'
 import React from 'react'
 
 import { imageVariantConfig } from './imageVariants'
-import { PlaceholderImage as StyledPlaceholderImage } from './placeholderCss'
-import { PlaceholderCssConfig, PlaceholderImageVariant, PlaceholderSize } from './types'
+import styles from './Placeholder.module.scss'
+import { PlaceholderImageVariant, PlaceholderSize } from './types'
 
 type PlaceholderImageProps = {
-  cssConfig: PlaceholderCssConfig,
   size: PlaceholderSize,
   imageVariant?: PlaceholderImageVariant,
   testAttributes?: TestingAttributes
@@ -20,9 +20,9 @@ export const PlaceholderImage: React.FC<PlaceholderImageProps> = ({ imageVariant
   return (
     imageVariant
       ? (
-          <StyledPlaceholderImage {...imageTestAttributes} {...rest}>
+          <span className={cn(styles.image, styles[size])} {...imageTestAttributes} {...rest}>
             <Image />
-          </StyledPlaceholderImage>
+          </span>
         )
       : <></>
   )

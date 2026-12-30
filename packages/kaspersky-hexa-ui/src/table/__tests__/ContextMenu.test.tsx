@@ -1,4 +1,4 @@
-import { generatedData, tableColumns } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns } from '../__mocks__'
 import { getContextParams } from '../modules/ContextMenu'
 import { GetLeftItemsProps } from '../modules/ToolbarIntegration/types'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
