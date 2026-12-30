@@ -1,6 +1,6 @@
 import { Pagination, PaginationProps } from '@src/pagination'
 
-import { generatedData, tableColumns } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns } from '../__mocks__'
 import { getTotalRowCount } from '../helpers/getTotalRowCount'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
 

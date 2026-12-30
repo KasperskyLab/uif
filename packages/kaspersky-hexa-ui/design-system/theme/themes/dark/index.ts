@@ -4,23 +4,14 @@ import { ThemeConfig, ThemeKey } from '../../../types'
 import { COMMON_THEME } from '../common-theme'
 
 import { anchor } from './anchor'
-import { badge, badgeSize } from './badge'
 import { breadcrumbs, breadcrumbsSize } from './breadcrumbs'
 import { chip, chipSize } from './chip'
 import { colors } from './colors'
 import { icon } from './icon'
 import { informationCard, informationCardSize } from './informationCard'
 import { keyValue } from './keyValue'
-import { menu } from './menu'
-import { notification } from './notification'
-import { pagination } from './pagination'
-import { popover } from './popover'
-import { scrollbar } from './scrollbar'
-import { sectionMessage } from './sectionMessage'
 import { segmentedControl, segmentedControlSize } from './segmentedControl'
 import { severity } from './severity'
-import { sidebar, sidebarSize } from './sidebar'
-import { status } from './status'
 import { upload } from './upload'
 import { weeklySchedule } from './weeklySchedule'
 
@@ -38,20 +29,9 @@ export const DARK_THEME: ThemeConfig = {
       colors: segmentedControl({ colors, effects }),
       sizes: segmentedControlSize
     },
-    badge: {
-      colors: badge({ colors, effects }),
-      sizes: badgeSize
-    },
-    sidebar: {
-      colors: sidebar({ colors, effects }),
-      sizes: sidebarSize
-    },
     chip: {
       colors: chip({ colors, effects }),
       sizes: chipSize
-    },
-    scrollbar: {
-      colors: scrollbar({ colors, effects })
     },
     informationCard: {
       colors: informationCard({ colors, effects }),
@@ -60,29 +40,12 @@ export const DARK_THEME: ThemeConfig = {
     severity: {
       colors: severity({ colors, effects })
     },
-    notification: {
-      colors: notification({ colors, effects }),
-      sizes: undefined
-    },
-    sectionMessage: {
-      colors: sectionMessage({ colors, effects })
-    },
-    status: {
-      colors: status({ colors, effects })
-    },
-    pagination: { colors: pagination({ colors, effects }) },
     keyValue: { colors: keyValue({ colors, effects }) },
     anchors: { colors: anchor({ colors, effects }) },
     icon: icon({ colors, effects }),
-    popover: {
-      colors: popover({ colors, effects })
-    },
     upload: { colors: upload({ colors, effects }) },
     weeklySchedule: {
       colors: weeklySchedule({ colors, effects })
-    },
-    menu: {
-      colors: menu({ colors, effects })
     }
   }
 }

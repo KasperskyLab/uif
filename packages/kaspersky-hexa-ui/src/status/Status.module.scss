@@ -1,0 +1,45 @@
+@use 'sass:map';
+@use '../../design-system/tokens/typography.module.scss';
+
+$status-icon-colors: (
+  'default': var(--fg--neutral--primary),
+  'not-active': var(--fg--neutral--secondary),
+  'new': var(--fg--marengo--muted),
+  'update': var(--common--violet--enabled),
+  'inProgress': var(--common--accent--enabled),
+  'resolved': var(--fg--info--muted),
+  'inIncident': var(--common--purple--enabled),
+  'high': var(--fg--danger--muted),
+  'critical': var(--common--danger--enabled),
+  'medium': var(--fg--warning--muted),
+  'info': var(--common--purple--enabled),
+  'positive': var(--common--success--enabled),
+  'low': var(--bg--neutral--level_5)
+);
+
+:global(.kl6-status) {
+  display: flex;
+  gap: var(--spacing--gap_dependent);
+  color: var(--fg--neutral--primary);
+  @extend .btr3;
+
+  &.not-active {
+    color: var(--fg--neutral--secondary);
+  }
+}
+
+@each $mode, $color in $status-icon-colors {
+  :global(.kl6-status).#{$mode} svg {
+    color: $color;
+  }
+}
+
+.element {
+  display: flex;
+  align-items: center;
+  height: var(--text--btr3--line-height);
+
+  > span {
+    translate: none;
+  }
+}

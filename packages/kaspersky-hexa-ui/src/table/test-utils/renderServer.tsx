@@ -4,7 +4,7 @@ import {
   MockRow,
   tableColumns,
   TableMockProps
-} from '../__mocks__/filtersMockData'
+} from '../__mocks__'
 
 import { TableTestingClass } from './TableTestingClass'
 

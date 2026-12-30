@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 
-import { generatedData, mockCustomFilterFunction, MockRow, tableColumns as baseColumns } from '../../__mocks__/filtersMockData'
+import { generatedData, mockCustomFilterFunction, MockRow, tableColumns as baseColumns } from '../../__mocks__'
 import {
   BooleanFilter,
   BooleanOperations,
@@ -1112,6 +1112,58 @@ describe('FilterApi Integration Tests', () => {
           items: [textFilter]
         }
       )
+    })
+  })
+
+  describe('setPresetFilters', () => {
+    const fullnameFilterName = 'Should contain Evgenija'
+    const containsEvgenija = (row: TableRow): boolean => !!row.fullname?.includes('Evgenija')
+    const columns: TableColumn<TableRow>[] = [
+      {
+        key: 'fullname',
+        title: 'Fullname',
+        filters: [{ name: fullnameFilterName, filter: containsEvgenija }]
+      },
+      { key: 'group', title: 'Group' }
+    ]
+    const developersNamedEvgenija = testData.filter(row => row.group === 'Developers' && row.fullname.includes('Evgenija')).length
+
+    it('should apply sidebar and column filters of the preset format', () => {
+      const api = new FilterApi({ columns })
+
+      api.setPresetFilters([{ name: 'fullname', filterName: fullnameFilterName }, enumFilter], columns)
+
+      expect(api.getSidebarFilters()).toEqual([enumFilter])
+      expect(api.getGroupItems('column.fullname')).toEqual([
+        { name: 'fullname', filterName: fullnameFilterName, predicate: containsEvgenija }
+      ])
+      expect(api.filterRows(testData).length).toBe(developersNamedEvgenija)
+    })
+
+    it('should apply the root group structure the same way', () => {
+      const api = new FilterApi({ columns })
+      const storedFilters: FilterGroup[] = [
+        { id: 'column.fullname', logicOperation: 'AND', items: [{ name: 'fullname', filterName: fullnameFilterName }] },
+        { id: 'column.group', logicOperation: 'AND', items: [] }
+      ]
+
+      api.setPresetFilters([...storedFilters, enumFilter], columns)
+
+      expect(api.getSidebarFilters()).toEqual([enumFilter])
+      expect(api.getGroupItems('column.fullname')).toEqual([
+        { name: 'fullname', filterName: fullnameFilterName, predicate: containsEvgenija }
+      ])
+      expect(api.getGroupItems('column.group')).toEqual([])
+      expect(api.filterRows(testData).length).toBe(developersNamedEvgenija)
+    })
+
+    it('should drop the column filters the column does not declare', () => {
+      const api = new FilterApi({ columns })
+
+      api.setPresetFilters([{ name: 'fullname', filterName: 'Unknown filter' }], columns)
+
+      expect(api.getGroupItems('column.fullname')).toEqual([])
+      expect(api.filterRows(testData).length).toBe(testData.length)
     })
   })
 })

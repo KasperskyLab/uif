@@ -1,22 +1,22 @@
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
+import cn from 'classnames'
 import React, { FC } from 'react'
-import styled from 'styled-components'
 
-import { NotificationCss } from './notificationCss'
+import styles from './Notification.module.scss'
 import { defaultContainerId } from './NotificationService'
-import { NotificationContainerProps, NotificationContainerViewProps } from './types'
-import { useThemedNotification } from './useThemedNotification'
+import { NotificationContainerProps } from './types'
 
-const StyledNotification = styled.div.withConfig<NotificationContainerViewProps>({
-  shouldForwardProp: prop => !['cssConfig', 'noIcon'].includes(prop)
-})`
- ${NotificationCss}
-`
+export const Notification: FC<NotificationContainerProps> = ({ id = defaultContainerId, noIcon, ...rawProps }) => {
+  const { testAttributes, ...props } = useTestAttribute(rawProps)
 
-export const Notification: FC<NotificationContainerProps> = ({ id = defaultContainerId, ...rawProps }) => {
-  const { testAttributes, ...props } = useTestAttribute(useThemedNotification(rawProps))
-
-  return <StyledNotification id={id} {...testAttributes} {...props} />
+  return (
+    <div
+      id={id}
+      className={cn('hexa-ui-notification', noIcon && styles.noIcon)}
+      {...testAttributes}
+      {...props}
+    />
+  )
 }
 
 Notification.displayName = 'Notification'

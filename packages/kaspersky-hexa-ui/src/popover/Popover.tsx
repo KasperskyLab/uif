@@ -1,24 +1,43 @@
-import { useGlobalComponentStyles } from '@helpers/useGlobalComponentStyles'
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { getRenderPropValue } from 'antd/es/_util/getRenderPropValue'
 import cn from 'classnames'
 import React, { FC } from 'react'
 
 import { Tooltip as AntdTooltip } from '../tooltip/AntdTooltip'
 
-import { ALIGNS } from './popoverCss'
-import { getPopoverGlobalStyles } from './popoverGlobalStyles'
+import styles from './Popover.module.scss'
 import { PopoverProps } from './types'
-import { useThemedPopover } from './useThemedPopover'
+
+const ALIGNS: Record<
+  Required<PopoverProps>['placement'],
+  Required<PopoverProps>['align']
+> = {
+  bottom: { offset: [0, -1] },
+  left: { offset: [1, 0] },
+  right: { offset: [-1, 0] },
+  top: { offset: [0, 1] },
+  topLeft: { offset: [-18, 1] },
+  topRight: { offset: [18, 1] },
+  bottomLeft: { offset: [-18, -1] },
+  bottomRight: { offset: [18, -1] },
+  leftTop: { offset: [1, -18] },
+  leftBottom: { offset: [1, 18] },
+  rightTop: { offset: [-1, -18] },
+  rightBottom: { offset: [-1, 18] }
+}
 
 export const Popover: FC<PopoverProps> = ({
   content,
   defaultVisible = false,
   placement = 'top',
   overlayClassName,
+  overlayStyle,
+  overlayInnerStyle,
   shouldLimitSize = true,
+  width,
+  height,
   ...rawProps
 }: PopoverProps) => {
-  const props = useThemedPopover(rawProps)
   const [visible, setVisible] = React.useState(defaultVisible)
   const tooltipRef = React.useRef<HTMLElement>(null)
 
@@ -38,16 +57,9 @@ export const Popover: FC<PopoverProps> = ({
     }
   }, [])
 
-  const globalClassName = useGlobalComponentStyles(
-    props.cssConfig,
-    getPopoverGlobalStyles,
-    Popover,
-    { shouldLimitSize }
-  )
-
   const overlay = (
     <div className="ant-popover-inner-content">
-      {getRenderPropValue(content)}
+      {getRenderPropValue(content as any)}
     </div>
   )
 
@@ -63,16 +75,29 @@ export const Popover: FC<PopoverProps> = ({
             })
           )
       }}
-      overlayClassName={cn(overlayClassName, globalClassName)}
+      overlayClassName={cn(
+        getClassNameWithTheme(overlayClassName, rawProps.theme),
+        styles.popover,
+        {
+          [styles.limitSize]: shouldLimitSize
+        }
+      )}
+      overlayStyle={{
+        ...overlayStyle,
+        width: width ?? overlayStyle?.width,
+        height: height == null ? overlayStyle?.height : undefined
+      }}
+      overlayInnerStyle={height == null ? overlayInnerStyle : { ...overlayInnerStyle, height }}
       visible={visible}
       defaultVisible={defaultVisible}
-      align={ALIGNS[placement]}
+      align={{ ...ALIGNS[placement], autoArrow: false }}
       overlay={overlay}
       placement={placement}
+      arrowPointAtCenter
       prefixCls="ant-popover"
       transitionName="ant-zoom-big"
       trigger="click"
-      {...props}
+      {...rawProps}
     />
   )
 }

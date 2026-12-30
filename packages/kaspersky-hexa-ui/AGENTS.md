@@ -15,6 +15,8 @@
   `Notification`, `Wizard`, …; каждый в `src/<component>/` с `types.ts`), плюс
   `PopupConfigProvider` ([helpers/components/PopupConfigProvider.tsx](helpers/components/PopupConfigProvider.tsx) —
   контекст `getPopupContainer`/`usePortal` для попапов) и `version` (строка, подставляется при сборке).
+  Для ручного участия внешних панелей в стеке Sidebar доступны `takeSidebarLayer`/`releaseSidebarLayer`
+  ([src/sidebar/Sidebar.tsx](src/sidebar/Sidebar.tsx)); каждый захват слоя требует парного освобождения.
 - `./helpers` → [helpers/index.ts](helpers/index.ts) — `generateId`, `useResizeObserver`,
   `useUpdateEffect`, `useImmutableRef`, `useIntersectionChildren`, `shouldForwardProp`,
   `useGlobalComponentStyles`, `imaskDateOptionsGenerator`, `useTestAttribute`, `TextReducer`, `useLocale`.

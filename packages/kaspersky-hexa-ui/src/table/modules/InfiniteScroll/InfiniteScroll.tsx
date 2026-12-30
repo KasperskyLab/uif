@@ -47,9 +47,12 @@ export const InfiniteScroll = <T extends TableRecord = TableRecord> (
     pageSize,
     rowHeight,
     tableBodyHeight,
-    infiniteScrollPageGetter: pageGetter
+    infiniteScrollPageGetter,
+    serverInfiniteScrollConfig
   } = pagination as TablePaginationConfig<T>
-
+  const isServerInfiniteScroll = serverInfiniteScrollConfig !== undefined
+  const { pageLoadStatus, setCurrent, retryPage } = serverInfiniteScrollConfig || {}
+  const pageGetter = isServerInfiniteScroll ? undefined : infiniteScrollPageGetter
   const virtualInfiniteScrollProps = useVirtualInfiniteScroll({
     total,
     virtualInfiniteScroll,
@@ -102,6 +105,7 @@ export const InfiniteScroll = <T extends TableRecord = TableRecord> (
   }, [])
 
   useEffect(() => {
+    if (isServerInfiniteScroll) return
     setLoading(false)
     setFinished(false)
     setError(false)
@@ -111,23 +115,25 @@ export const InfiniteScroll = <T extends TableRecord = TableRecord> (
         ? 1
         : 0
     )
-  }, [dataSource])
+  }, [dataSource, isServerInfiniteScroll])
 
   useEffect(() => {
-    if (!pageGetter) return
+    if (!pageGetter && pageLoadStatus !== 'loaded') return
+
     const { current: element } = ref
     if (!element) return
     const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        if (!error) setLoading(true)
-      }
+      if (!entry.isIntersecting) return
+
+      if (isServerInfiniteScroll) setCurrent?.(prev => prev + 1)
+      else if (!error) setLoading(true)
     })
     io.observe(element)
     return () => {
       io.unobserve(element)
       io.disconnect()
     }
-  }, [pageGetter, rows])
+  }, [pageGetter, rows, pageLoadStatus, isServerInfiniteScroll, error, setCurrent])
 
   useEffect(() => {
     if (!pageGetter) return
@@ -153,24 +159,28 @@ export const InfiniteScroll = <T extends TableRecord = TableRecord> (
     }
   }, [pageGetter, error, loading, page])
 
-  if (!pageGetter) {
+  if (!isServerInfiniteScroll && !pageGetter) {
     return <Component {...props} />
   }
 
   const retry = () => {
+    if (isServerInfiniteScroll) {
+      retryPage?.()
+      return
+    }
     setError(false)
     setLoading(true)
   }
 
-  const isLoading = loading && !error
-  const isError = error && !loading
-  const isFinished = finished && !loading && !error
+  const isLoading = isServerInfiniteScroll ? pageLoadStatus === 'loading' : loading && !error
+  const isError = isServerInfiniteScroll ? pageLoadStatus === 'error' : error && !loading
+  const isFinished = isServerInfiniteScroll ? pageLoadStatus === 'finished' : finished && !loading && !error
 
   return (
     <InfiniteScrollWrapper>
       <Component
         {...props}
-        dataSource={rows}
+        dataSource={isServerInfiniteScroll ? dataSource : rows}
         pagination={showOnlyTotalSummary ? { showOnlyTotalSummary: true, total } : false}
       />
       <StyledLoaderContainer ref={ref}>

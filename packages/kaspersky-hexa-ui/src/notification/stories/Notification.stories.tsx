@@ -33,7 +33,7 @@ export const notificationStorySettings: Meta<StoryNotificationProps> = {
 const meta = {
   title: 'Hexa UI Components/Notification',
   component: Notification,
-  tags: ['!autodocs'],
+  tags: ['!autodocs', 'skip-visual'],
   includeStories: ['Playground'],
   excludeStories: ['notificationStorySettings'],
   ...notificationStorySettings

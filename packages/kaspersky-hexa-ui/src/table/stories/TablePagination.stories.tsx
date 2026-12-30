@@ -89,7 +89,8 @@ export const CursorPagination: Story = {
     pagination: {
       ...defaultPagination,
       cursor: true
-    }
+    },
+    dataSource: generateDataSource(360)
   }
 }
 
@@ -128,6 +129,16 @@ export const WithSmallDatasource: Story = {
       showOnlyTotalSummary: true
     },
     dataSource: basicDataSource.slice(0, 10)
+  }
+}
+
+export const WithCustomTotalText: Story = {
+  render: BasicTableStory.bind({}),
+  args: {
+    pagination: {
+      ...defaultPagination,
+      totalDisplayText: 'Custom Total Text'
+    }
   }
 }
 

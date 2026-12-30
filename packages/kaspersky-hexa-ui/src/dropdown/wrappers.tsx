@@ -9,8 +9,9 @@ import React, { FC, useEffect, useState } from 'react'
 
 import { ArrowRight } from '@kaspersky/hexa-ui-icons/16'
 
+import { DropdownItem } from './DropdownItem'
 import styles from './styles/Dropdown.module.scss'
-import { DropdownItemActionsProps } from './types'
+import { DropdownItemActionsProps, DropdownItemProps } from './types'
 
 type EventWarnKey = Pick<MenuItemProps, 'eventKey' | 'warnKey'>
 
@@ -21,12 +22,16 @@ export const DropdownSubmenu: FC<SubMenuProps> = ({ popupClassName, ref, ...prop
     ref={ref as React.Ref<HTMLLIElement> | undefined}
     expandIcon={<ArrowRight />}
     popupClassName={cn(popupClassName, styles.dropdownOverlay)}
-    popupOffset={[16, -10]}
+    popupOffset={[4, -4]}
     {...props}
   />
 )
 
-export const DropdownGroup: FC<EventWarnKey> = ({ eventKey, warnKey, ...props }) => <li {...props} className={styles.dropdownGroupTitle} />
+export const DropdownGroup: FC<{ children?: React.ReactNode } & EventWarnKey> = ({
+  eventKey,
+  warnKey,
+  ...props
+}) => <li {...props} className={styles.dropdownGroupTitle} />
 
 export const DropdownDivider: FC<DividerProps & EventWarnKey> = ({
   className,
@@ -41,6 +46,14 @@ export const DropdownInnerActions: FC<DropdownItemActionsProps & EventWarnKey> =
   warnKey,
   ...props
 }) => <div className={cn(className, styles.dropdownInnerActions)} {...props} />
+
+export const DropdownStickyGroup: FC<{ className?: string, children?: React.ReactNode } & EventWarnKey> = ({ className, children }) => (
+  <li className={className}>
+    <ul className={styles.dropdownStickyList}>
+      {children}
+    </ul>
+  </li>
+)
 
 export const DropdownToggle: FC<ToggleProps> = ({
   children,
@@ -94,5 +107,18 @@ export const DropdownToggle: FC<ToggleProps> = ({
         </Space>
       </Tooltip>
     </li>
+  )
+}
+
+export const DropdownMenuFooter: FC<DropdownItemProps & { sticky?: boolean }> = ({
+  className,
+  sticky = true,
+  ...props
+}) => {
+  return (
+    <DropdownItem
+      {...props}
+      className={cn(className, sticky && styles.dropdownItemStickyFooter)}
+    />
   )
 }

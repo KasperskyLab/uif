@@ -16,9 +16,8 @@ import styled from 'styled-components'
 import { DragDrop } from '@kaspersky/hexa-ui-icons/16'
 
 import { findColumnByKey, isColumnReadonly } from '../../helpers/common'
-import { getStringWithCondition } from '../SortingAndFilters/helpers'
 
-import { SIDEBAR_SETTINGS_CLASS, sortColumns } from './helpers'
+import { sortColumns } from './helpers'
 import { SelectorWrapper } from './SelectorWrapper'
 
 const DragHandle = sortableHandle(() => <DragDrop name="DragDrop" />)
@@ -262,10 +261,12 @@ export const ColumnsSelector = <T extends TableRecord> ({
   )
 
   const ColumnItem = useMemo(() => getItem<T>(draggingAvailable), [draggingAvailable])
-  const getScrollContainer = () => document.querySelector(`.${getStringWithCondition(SIDEBAR_SETTINGS_CLASS, testId ?? klId)} .ant-drawer-body`) as HTMLElement || document.body
+  const selectorId = useMemo(() => `table-column-selector-${testId ?? klId ?? Math.random().toString(36).slice(2)}`, [])
+
+  const getScrollContainer = () => (document.querySelector(`[data-selector-id="${selectorId}"]`)?.closest('.ant-drawer-body') as HTMLElement) || document.body
 
   return (
-    <SelectorWrapper>
+    <SelectorWrapper data-selector-id={selectorId}>
       <Item className="selector-item select-all-item">
         <Checkbox checked={selectAll} indeterminate={indeterminate} disabled={!isAnyColsSelectable} onChange={onSelectAll}>
           {t('table.columnsSettings.selectAll')}

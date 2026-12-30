@@ -31,7 +31,7 @@ export const TabsDropdown = ({
           onClick: () => onChange?.(String(tab.key) || ''),
           key: tab.key,
           disabled: tab.props.disabled,
-          className: tab.key === activeKey ? 'kl6-dropdown-active-tab' : ''
+          selected: tab.key === activeKey
         }
       })}
     >

@@ -1,12 +1,10 @@
 import cn from 'classnames'
 import React from 'react'
-import styled from 'styled-components'
 
-import { navCaptionCss } from './navCss'
 import { ItemDivider, NavItemProps } from './types'
 import { NavDivider } from './wrappers'
 
-const NavCaptionItemComponent = ({
+export const NavCaptionItem = ({
   data: { key, itemDivider, isRoot },
   className
 }: NavItemProps) => (
@@ -16,7 +14,3 @@ const NavCaptionItemComponent = ({
     {itemDivider === ItemDivider.After && <NavDivider />}
   </>
 )
-
-export const NavCaptionItem = styled(NavCaptionItemComponent)`
-  ${navCaptionCss};
-`

@@ -49,6 +49,7 @@ export const Dropdown: FC<DropdownProps> & DropdownVariants = (rawProps: Dropdow
     usePortal,
     closeOnScroll,
     closeOnWindowBlur,
+    closeOnSelect = true,
     ...rest
   } = rawProps
 
@@ -63,7 +64,7 @@ export const Dropdown: FC<DropdownProps> & DropdownVariants = (rawProps: Dropdow
   const placement = mirrorPlacement(rawPlacement, direction) as RcDropdownProps['placement']
 
   const handleOverlaySelect: RcMenuProps['onSelect'] = (info) => {
-    handleVisibleChange(false)
+    if (closeOnSelect) handleVisibleChange(false)
     rawOnOverlaySelect?.(info)
   }
 

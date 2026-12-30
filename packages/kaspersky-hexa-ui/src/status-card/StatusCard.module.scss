@@ -1,0 +1,117 @@
+@use 'sass:map';
+
+$status-card-tokens: (
+  error: (
+    background: var(--bg--danger_subtle--enabled),
+    border: var(--border--color--danger),
+    image: var(--common--danger--enabled)
+  ),
+  critical: (
+    background: var(--bg--danger_subtle--enabled),
+    border: var(--border--color--danger),
+    image: var(--common--danger--enabled)
+  ),
+  success: (
+    background: var(--bg--success_subtle--enabled),
+    border: var(--border--color--success),
+    image: var(--common--success--enabled)
+  ),
+  warning: (
+    background: var(--bg--warning_subtle--enabled),
+    border: var(--border--color--warning),
+    image: var(--common--warning--enabled)
+  ),
+  unknown: (
+    background: var(--bg--neutral--level_1),
+    border: var(--border--neutral--bold),
+    image: var(--bg--neutral--level_5)
+  )
+);
+
+$status-card-sizes: (
+  small: (
+    image-width: 50px,
+    image-height: 48px,
+    icon-size: 16
+  ),
+  medium: (
+    image-width: 104px,
+    image-height: 100px,
+    icon-size: 32
+  ),
+  large: (
+    image-width: 150px,
+    image-height: 140px,
+    icon-size: 54
+  )
+);
+
+.statusCard {
+  --status-card-initial-icon-size: 24;
+
+  display: flex;
+  align-items: start;
+  gap: var(--spacing--gap_related);
+  width: var(--status-card-width);
+  padding-block: var(--spacing--padding_l);
+  padding-inline:
+    var(--spacing--padding_m)
+    var(--spacing--padding_l);
+  color: var(--fg--neutral--primary);
+  border-radius: var(--radius--m);
+
+  > :only-child {
+    padding-inline-start: var(--spacing--padding_m);
+  }
+
+  &.shield {
+    --status-card-initial-icon-size: 32;
+  }
+
+  .image {
+    position: relative;
+    margin: -8px 0;
+
+    .icon {
+      display: flex;
+      align-items: center;
+      position: absolute;
+      inset-inline-start: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+
+      [dir="rtl"] & {
+        transform: translate(50%, -50%);
+      }
+
+      > svg {
+        color: var(--bg--neutral--level_0);
+        transform: scale(calc(var(--status-card-icon-size) / var(--status-card-initial-icon-size)));
+      }
+    }
+  }
+}
+
+@each $mode, $tokens in $status-card-tokens {
+  .statusCard.#{$mode} {
+    background: map.get($tokens, background);
+    border: 1px solid map.get($tokens, border);
+
+    .image > svg {
+      color: map.get($tokens, image);
+    }
+  }
+}
+
+@each $size, $tokens in $status-card-sizes {
+  .statusCard.#{$size} {
+    --status-card-icon-size: #{map.get($tokens, icon-size)};
+
+    .image,
+    .imageIllustration,
+    .imageClip {
+      width: map.get($tokens, image-width);
+      height: map.get($tokens, image-height);
+    }
+  }
+}

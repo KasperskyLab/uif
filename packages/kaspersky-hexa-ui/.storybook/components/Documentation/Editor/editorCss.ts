@@ -1,10 +1,28 @@
 import { getTextSizes } from '@design-system/tokens'
-import styled from 'styled-components'
+import { CSSProperties } from 'react'
 import { LiveError } from 'react-live'
+import styled from 'styled-components'
 
 import { MonoTextTypes } from '@kaspersky/hexa-ui-core/typography/js'
 
 const codeTypography = getTextSizes(MonoTextTypes.MTR3)
+
+type PreviewAlign = CSSProperties['alignItems']
+
+type PreviewContentProps = {
+  $direction?: 'horizontal' | 'vertical'
+  $gap?: number
+  $align?: PreviewAlign
+  $minHeight?: number
+  $maxHeight?: number
+}
+
+const getAlignItems = (direction: PreviewContentProps['$direction'], align?: PreviewAlign): PreviewAlign => {
+  if (align) {
+    return align
+  }
+  return direction === 'vertical' ? 'flex-start' : 'center'
+}
 
 /** sb-unstyled — исключает блок из типографики Storybook Docs (~16px на div/pre). */
 export const EditorRoot = styled.div.attrs({
@@ -143,12 +161,7 @@ export const CodeToggleBar = styled.div`
   }
 `
 
-export const PreviewContent = styled.div<{
-  $direction?: 'horizontal' | 'vertical'
-  $gap?: number
-  $minHeight?: number
-  $maxHeight?: number
-}>`
+export const PreviewContent = styled.div<PreviewContentProps>`
   padding: 16px;
   width: 100%;
   box-sizing: border-box;
@@ -166,7 +179,8 @@ export const PreviewContent = styled.div<{
       $direction === 'vertical' ? 'column' : 'row'};
     flex-wrap: ${({ $direction = 'horizontal' }) =>
       $direction === 'vertical' ? 'nowrap' : 'wrap'};
-    align-items: flex-start;
+    align-items: ${({ $direction = 'horizontal', $align }) =>
+      getAlignItems($direction, $align)};
     min-height: 100%;
     gap: ${({ $gap = 16 }) => $gap}px;
   }

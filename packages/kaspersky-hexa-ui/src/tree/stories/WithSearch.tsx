@@ -11,25 +11,10 @@ import {
 } from '@src/tree'
 import { P, Text } from '@src/typography'
 import React, { useMemo, useState } from 'react'
-import styled from 'styled-components'
 
 import { getParents, isRootNode } from '../utils'
 
-const StyledTreeList = styled(TreeList)<{
-  $showFoundCount?: boolean
-}>`
-  ${({ $showFoundCount }) => $showFoundCount && `
-    .ant-tree-indent,
-    .ant-tree-switcher {
-      display: none;
-    }
-    .ant-tree-list .ant-tree-list-holder .ant-tree-treenode {
-      gap: 0;
-      padding-inline-start: 0;
-      border-inline-start: none;
-    }
-  `}
-`
+import styles from './TreeStories.module.scss'
 
 const getNodeTitle = (node: DataNode): string =>
   typeof node.title === 'string' ? node.title : ''
@@ -195,9 +180,9 @@ export const TreeWithSearch = ({
       </Space>
       {visibleTreeData.length
         ? (
-            <StyledTreeList
+            <TreeList
               {...rest}
-              $showFoundCount={showFoundCount}
+              className={showFoundCount ? styles.flatList : undefined}
               mode="multipleChoice"
               treeData={visibleTreeData}
               checkedKeys={treeCheckedKeys}

@@ -50,9 +50,14 @@ const inBuilderBadge = badgesConfig[badges.inBuilder]
 
 export function withMeta (
   list: MetaList,
-  content?: MetaContent
+  content?: MetaContent,
+  renderMeta = true
 ): React.FC {
   const setMeta = (props: any) => {
+
+    if (!renderMeta) {
+      return renderMetaContent(content, props)
+    }
 
     return (
       <Space gap={32} direction="vertical" align="start">

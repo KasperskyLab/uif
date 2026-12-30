@@ -2,12 +2,13 @@ import { ThemedPalette, ThemedPaletteProps } from '@design-system/palette'
 import { validationStatuses } from '@helpers/typesHelpers'
 import { FieldSet } from '@src/field-set'
 import { Link } from '@src/link'
+import { SectionMessage } from '@src/section-message'
 import { Space } from '@src/space'
 import { Status } from '@src/status'
-import { Text, P } from '@src/typography'
 import { Toggle } from '@src/toggle'
+import { P, Text } from '@src/typography'
 import { Meta, StoryObj } from '@storybook/react'
-import React, { useState } from 'react'
+import React from 'react'
 import styled from 'styled-components'
 
 import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
@@ -18,7 +19,7 @@ import {
 } from '@kaspersky/hexa-ui-icons/16'
 
 import { Select } from '../Select'
-import { OptionType, SelectProps } from '../types'
+import { SelectProps } from '../types'
 
 import { selectOptions, selectStorySettings } from './Select.stories'
 
@@ -256,6 +257,33 @@ export const WithHeader: Story = {
   }
 }
 
+export const Combobox: Story = {
+  tags: ['skip-visual'],
+  render: ({ options, filterOption, ...rest }: SelectProps) => {
+    const [value, setValue] = React.useState()
+    const stringValueOptions = React.useMemo(() => options?.map(item => ({
+      ...item,
+      value: item.label
+    })), [options])
+
+    return (
+      <Space direction="vertical" gap="related">
+        <SectionMessage mode="info" closable={false}>
+          Экспериментальная фича, реализованная под релиз KSC 17.1. Не рекомендуем к использованию, API и дизайн могут поменяться
+        </SectionMessage>
+        <Select
+          {...rest}
+          mode="combobox"
+          optionFilterProp="label"
+          value={value}
+          onChange={(val) => setValue(val)}
+          options={stringValueOptions}
+        />
+      </Space>
+    )
+  }
+}
+
 export const CustomDropdown: Story = {
   render: (args: SelectProps) => {
     const [checked, setChecked] = React.useState(false)
@@ -313,6 +341,14 @@ export const WithActions: Story = {
   }
 }
 
+// вынесено чтобы не вис rc-select на попытках сравнивать label у которого реф меняется каждый рендер
+const customOpts = selectOptions.map((option) =>
+  ({
+    ...option,
+    label: <Status mode="resolved" label={option.label} icon={<Placeholder />} />,
+    dataLabel: option.label
+  }))
+
 export const WithCustomElements: Story = {
   render: (args: SelectProps) => {
     const Allowed: React.FC<{ selected?: boolean }> = ({ selected }) => (
@@ -341,12 +377,7 @@ export const WithCustomElements: Story = {
         </Select>
         <Select
           {...args}
-          options={selectOptions.map((option) =>
-            ({
-              ...option,
-              label: <Status mode="resolved" label={option.label} icon={<Placeholder />} />,
-              dataLabel: option.label
-            }))}
+          options={customOpts}
         />
       </Space>
     )

@@ -6,7 +6,7 @@ import {
   waitFor
 } from '@testing-library/react'
 
-import { generatedData, MockRow, tableColumns, TableMockProps } from '../__mocks__/filtersMockData'
+import { generatedData, MockRow, tableColumns, TableMockProps } from '../__mocks__'
 import { MODES, renderByMode } from '../test-utils/renderByMode'
 import { TableRowSelection } from '../types'
 
@@ -225,12 +225,46 @@ describe.each(testConfigs)('Row Selection - $description', (config) => {
           expect(lastCall.isSelectedAll).toBe(false)
         })
 
-        table.pagination.next()
+        await table.pagination.next()
 
         await waitFor(() => {
           testRows.slice(pageSize, pageSize * 2).forEach(row => {
             const checkbox = table.selection.getRowCheckbox(row.key)
             expect(checkbox).not.toBeChecked()
+          })
+        })
+      })
+
+      it('should select rows at second page', async () => {
+        const { processSelection, table } = await renderTable(config)
+        await table.rows.waitForData()
+
+        await table.pagination.next()
+        await table.rows.findByKey(testRows[pageSize].key)
+
+        await table.selection.selectCurrentPage()
+
+        await waitFor(() => {
+          const lastCall = processSelection.mock.lastCall[0]
+
+          if (config.mode === 'client') {
+            const length = testRows.slice(pageSize).length
+            expect(lastCall.selectedRowKeys).toHaveLength(length)
+            expect(lastCall.selectedRows).toHaveLength(length)
+          } else {
+            expect(lastCall.selectedRowKeys.length).toBeGreaterThan(0)
+            expect(lastCall.selectedRows.length).toBeGreaterThan(0)
+          }
+
+          expect(lastCall.isSelectedAll).toBe(false)
+        })
+
+        await table.pagination.prev()
+        await table.rows.findByKey(testRows[0].key)
+
+        await waitFor(() => {
+          testRows.slice(0, pageSize).forEach(row => {
+            expect(table.selection.isRowChecked(row.key)).toBe(false)
           })
         })
       })
@@ -404,8 +438,41 @@ describe('Client pagination specific tests', () => {
   })
 })
 
+describe('Select current page with client sorting', () => {
+  const pageSize = 20
+  const rawRows: MockRow[] = Array.from({ length: 40 }, (_, i) => ({
+    ...generatedData[i % generatedData.length],
+    key: i + 1,
+    fullname: `Name ${String(40 - i).padStart(2, '0')}`
+  }))
+  const sortedPageKeys = [...rawRows]
+    .sort((a, b) => a.fullname.localeCompare(b.fullname))
+    .slice(0, pageSize)
+    .map(row => row.key)
+
+  it('selects the sorted (visible) current page rows, not the raw dataSource slice', async () => {
+    const processSelection = jest.fn()
+    const { table } = await renderByMode('client', rawRows, {
+      columns: tableColumns,
+      pagination: { pageSize },
+      testId: 'sorted-table',
+      initialSorting: { field: 'fullname', direction: 'asc' },
+      rowSelection: { processSelection, builtInRowSelection: true }
+    })
+    await table.rows.waitForData()
+
+    await table.selection.selectCurrentPage()
+
+    await waitFor(() => {
+      const { selectedRowKeys } = processSelection.mock.lastCall[0]
+      expect(selectedRowKeys).toEqual(sortedPageKeys)
+      expect(selectedRowKeys).not.toEqual(rawRows.slice(0, pageSize).map(row => row.key))
+    })
+  })
+})
+
 describe('Server pagination specific tests', () => {
-  const serverConfig = testConfigs[1]
+  const serverConfig = testConfigs.find(config => config.mode === 'server')!
 
   it('should re-apply getPreselectedRows after a server page change', async () => {
     const getPreselectedRows = jest.fn(async () => [] as string[])
@@ -443,11 +510,10 @@ describe('Server pagination specific tests', () => {
     table.selection.toggleRow(row.key)
     await waitFor(() => expect(processSelection.mock.lastCall[0].selectedRowKeys).toContain(row.key))
 
-    table.pagination.next()
-    await waitFor(() => expect(table.rows.getByKey(row.key)).toBeNull())
+    await table.pagination.next()
 
-    table.pagination.prev()
-    await table.rows.findByKey(row.key)
+    await table.pagination.prev()
+
     expect(table.selection.isRowChecked(row.key)).toBe(true)
   })
 })
@@ -480,6 +546,176 @@ describe('Tree selection integration', () => {
     table.selection.toggleRow('c1')
     expect(table.selection.isRowChecked('c1')).toBe(true)
     expect(table.selection.isRowChecked('p1')).toBe(true)
+  })
+})
+
+describe('Tree cascade selection', () => {
+  const cascadeTreeData = [
+    {
+      ...testRows[0],
+      key: 'g1',
+      children: [
+        {
+          ...testRows[1],
+          key: 'p1',
+          children: [
+            { ...testRows[2], key: 'c1' },
+            { ...testRows[3], key: 'c2' }
+          ]
+        }
+      ]
+    },
+    { ...testRows[4], key: 'leaf' }
+  ] as MockRow[]
+
+  describe.each(MODES)('$description', ({ mode }) => {
+    const renderCascadeTree = async (getCheckboxProps?: TableRowSelection['getCheckboxProps']) => {
+      const { table } = await renderByMode(mode, cascadeTreeData, {
+        columns: tableColumns,
+        testId: TABLE_TEST_ID,
+        rowSelection: {
+          processSelection: jest.fn(),
+          builtInRowSelection: true,
+          checkStrictly: false,
+          getCheckboxProps
+        }
+      })
+      await table.rows.waitForData()
+
+      table.rows.clickExpandIcon('g1')
+      await table.rows.findByKey('p1')
+
+      table.rows.clickExpandIcon('p1')
+      await table.rows.findByKey('c1')
+
+      return table
+    }
+
+    it('selects the whole subtree when a parent is checked', async () => {
+      const table = await renderCascadeTree()
+
+      table.selection.toggleRow('p1')
+
+      expect(table.selection.isRowChecked('p1')).toBe(true)
+      expect(table.selection.isRowChecked('c1')).toBe(true)
+      expect(table.selection.isRowChecked('c2')).toBe(true)
+    })
+
+    it('deselects the subtree and ancestors when a parent is unchecked', async () => {
+      const table = await renderCascadeTree()
+
+      table.selection.toggleRow('p1')
+      expect(table.selection.isRowChecked('g1')).toBe(true)
+
+      table.selection.toggleRow('p1')
+
+      expect(table.selection.isRowChecked('p1')).toBe(false)
+      expect(table.selection.isRowChecked('c1')).toBe(false)
+      expect(table.selection.isRowChecked('c2')).toBe(false)
+      expect(table.selection.isRowChecked('g1')).toBe(false)
+    })
+
+    it('auto-selects a parent when all its children are covered', async () => {
+      const table = await renderCascadeTree()
+
+      table.selection.toggleRow('c1')
+      expect(table.selection.isRowChecked('p1')).toBe(false)
+
+      table.selection.toggleRow('c2')
+
+      expect(table.selection.isRowChecked('c1')).toBe(true)
+      expect(table.selection.isRowChecked('c2')).toBe(true)
+      expect(table.selection.isRowChecked('p1')).toBe(true)
+    })
+
+    it('checks only enabled children when a parent is checked', async () => {
+      const table = await renderCascadeTree(row => ({ disabled: row.key === 'c2' }))
+
+      expect(table.selection.getRowCheckbox('c2')).toBeDisabled()
+
+      table.selection.toggleRow('p1')
+
+      expect(table.selection.isRowChecked('p1')).toBe(true)
+      expect(table.selection.isRowChecked('c1')).toBe(true)
+      expect(table.selection.isRowChecked('c2')).toBe(false)
+    })
+  })
+})
+
+describe('Tree cascade selection through disabled parent', () => {
+  const cascadeWithDisabledData = [
+    {
+      ...testRows[0],
+      key: 'r0',
+      children: [
+        {
+          ...testRows[1],
+          key: 'r1',
+          children: [
+            { ...testRows[2], key: 'r11' }
+          ]
+        },
+        {
+          ...testRows[3],
+          key: 'r2',
+          children: [
+            { ...testRows[4], key: 'r21' }
+          ]
+        }
+      ]
+    }
+  ] as MockRow[]
+
+  describe.each(MODES)('$description', ({ mode }) => {
+    const renderCascadeWithDisabled = async () => {
+      const { table } = await renderByMode(mode, cascadeWithDisabledData, {
+        columns: tableColumns,
+        testId: TABLE_TEST_ID,
+        rowSelection: {
+          processSelection: jest.fn(),
+          builtInRowSelection: true,
+          checkStrictly: false,
+          getCheckboxProps: row => ({ disabled: row.key === 'r1' })
+        }
+      })
+      await table.rows.waitForData()
+
+      table.rows.clickExpandIcon('r0')
+      await table.rows.findByKey('r1')
+      await table.rows.findByKey('r2')
+
+      table.rows.clickExpandIcon('r1')
+      await table.rows.findByKey('r11')
+
+      table.rows.clickExpandIcon('r2')
+      await table.rows.findByKey('r21')
+
+      return table
+    }
+
+    it('does not cascade through a disabled parent when the root is checked', async () => {
+      const table = await renderCascadeWithDisabled()
+
+      expect(table.selection.getRowCheckbox('r1')).toBeDisabled()
+
+      table.selection.toggleRow('r0')
+
+      expect(table.selection.isRowChecked('r0')).toBe(true)
+      expect(table.selection.isRowChecked('r2')).toBe(true)
+      expect(table.selection.isRowChecked('r21')).toBe(true)
+
+      expect(table.selection.isRowChecked('r1')).toBe(false)
+      expect(table.selection.isRowChecked('r11')).toBe(false)
+    })
+
+    it('keeps descendants of a disabled parent selectable on their own', async () => {
+      const table = await renderCascadeWithDisabled()
+
+      table.selection.toggleRow('r11')
+
+      expect(table.selection.isRowChecked('r11')).toBe(true)
+      expect(table.selection.isRowChecked('r1')).toBe(false)
+    })
   })
 })
 

@@ -1,32 +1,21 @@
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import { Select } from '@src/select'
 import { DEFAULT_TABLE_PAGE_SIZE, DEFAULT_TABLE_PAGE_SIZE_OPTIONS } from '@src/table/types'
 import { Text } from '@src/typography'
-import PaginationAntd from 'antd/es/pagination'
 import type { PaginationProps as PaginationAntdProps } from 'antd'
+import PaginationAntd from 'antd/es/pagination'
 import { SelectValue } from 'antd/es/select'
+import cn from 'classnames'
 import { TFunction } from 'i18next'
 import React, { FC, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import styled from 'styled-components'
 
 import { ArrowLeft, ArrowRight } from '@kaspersky/hexa-ui-icons/16'
 
-import { containerCss, pageContainerCss, paginationCss, selectCss } from './paginationCss'
+import styles from './Pagination.module.scss'
 import { TotalSummary } from './TotalSummary'
-import { PaginationProps, PaginationViewProps } from './types'
-import { useThemedPagination } from './useThemedPagination'
-
-const PaginationContainer = styled.div`${containerCss}`
-const PageContainer = styled.span`${pageContainerCss}`
-
-const StyledPagination = styled(PaginationAntd).withConfig({
-  shouldForwardProp: prop => !['cssConfig'].includes(prop)
-})`
-  ${paginationCss}
-`
-
-const StyledSelect = styled(Select)`${selectCss}`
+import { PaginationProps } from './types'
 
 const icons = {
   nextIcon: <ArrowRight />,
@@ -41,33 +30,35 @@ export const getPageSizeOptions = (t: TFunction<'translation', undefined>, pageS
 }))
 
 const DisabledPage = ({ pageNumber }: { pageNumber: number }) => (
-  <PageContainer onClick={(e) => { e.stopPropagation() }} aria-disabled={true}>
+  <span className={styles.pageContainer} onClick={(e) => { e.stopPropagation() }} aria-disabled={true}>
     {pageNumber}
-  </PageContainer>
+  </span>
 )
 
 const CURSOR_PAGINATION_MIN_PAGE_COUNT = 8
 
-const PaginationView: FC<PaginationViewProps> = ({
+export const Pagination: FC<PaginationProps> = ({
   current = 1,
   pageSize = DEFAULT_TABLE_PAGE_SIZE,
   pageSizeOptions = DEFAULT_TABLE_PAGE_SIZE_OPTIONS,
   total = 0,
   totalRoot,
+  totalDisplayText,
   selected = 0,
+  selectedRoot,
   showSelected = true,
   onChange,
   onShowSizeChange: customOnShowSizeChange,
   showSizeChanger = false,
   jumper = false,
   disabled = false,
-  cssConfig,
   hideOnSinglePage = false,
   cursor = false,
   simple = false,
-  testAttributes,
+  theme,
   ...props
-}: PaginationViewProps) => {
+}: PaginationProps) => {
+  const { testAttributes, ...rest } = useTestAttribute(props)
   const _totalRoot = totalRoot || total
 
   if (hideOnSinglePage && _totalRoot <= pageSize) {
@@ -113,14 +104,26 @@ const PaginationView: FC<PaginationViewProps> = ({
   }
 
   return (
-    <PaginationContainer
+    <div
+      className={cn(getClassNameWithTheme(theme), styles.pagination)}
       aria-disabled={disabled}
       {...testAttributes}
     >
-      {!simple && <TotalSummary total={total} showSelected={showSelected} selected={selected} testId="total" klId="total" />}
+      {!simple && (
+        <TotalSummary
+          total={total}
+          totalRoot={totalRoot}
+          totalDisplayText={totalDisplayText}
+          showSelected={showSelected}
+          selected={selected}
+          selectedRoot={selectedRoot}
+          testId="total"
+          klId="total"
+        />
+      )}
       <div className="kl6-pagination-right">
         {!(hideOnSinglePage && total <= pageSize) && (
-          <StyledPagination
+          <PaginationAntd
             showQuickJumper={jumper}
             showSizeChanger={false}
             itemRender={itemRender}
@@ -130,14 +133,13 @@ const PaginationView: FC<PaginationViewProps> = ({
             showLessItems={true}
             disabled={disabled || (pageSize >= total)}
             onChange={onChange}
-            cssConfig={cssConfig}
             locale={{ jump_to: t('pagination.goto') || 'Go to page', page: '' }}
             {...icons}
-            {...props}
+            {...rest}
           />
         )}
         {showSizeChanger && (
-          <StyledSelect
+          <Select
             testId="select"
             value={pageSize}
             options={parsedPageSizeOptions}
@@ -148,12 +150,6 @@ const PaginationView: FC<PaginationViewProps> = ({
           />
         )}
       </div>
-    </PaginationContainer>
+    </div>
   )
-}
-
-export const Pagination: FC<PaginationProps> = (rawProps: PaginationProps) => {
-  const themedProps = useThemedPagination(rawProps)
-  const props = useTestAttribute(themedProps)
-  return <PaginationView {...props} />
 }

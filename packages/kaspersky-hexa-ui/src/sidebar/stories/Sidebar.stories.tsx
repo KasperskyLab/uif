@@ -4,6 +4,7 @@ import { generateId } from '@helpers/generateId'
 import { badges } from '@sb/badges'
 import { withMeta } from '@sb/components/Meta'
 import { sbHideControls } from '@sb/helpers'
+import { renderVariants } from '@sb/StoryComponents'
 import { ActionButton } from '@src/action-button'
 import { Badge } from '@src/badge'
 import { ButtonMode } from '@src/button'
@@ -13,7 +14,6 @@ import { Toolbar } from '@src/toolbar'
 import { getItemsLeft, getItemsRight } from '@src/toolbar/stories/Toolbar.stories'
 import { Meta, StoryObj } from '@storybook/react'
 import React, { useState } from 'react'
-import styled from 'styled-components'
 
 import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
 import { Help, SizeMaximize, SizeMinimize, Youtube } from '@kaspersky/hexa-ui-icons/16'
@@ -26,6 +26,8 @@ import { StyledBorder, SubHeaderWrapper } from '../components/SidebarHeader'
 import { Sidebar } from '../Sidebar'
 import { SidebarProps, SidebarSize } from '../types'
 
+import styles from './SidebarStories.module.scss'
+
 const meta: Meta<SidebarProps> = {
   title: 'Hexa UI Components/Sidebar',
   component: Sidebar,
@@ -36,6 +38,7 @@ const meta: Meta<SidebarProps> = {
     testId: 'sidebar-test-id',
     klId: 'sidebar-kl-id'
   },
+  tags: ['skip-visual'],
   parameters: {
     badges: [badges.stable, badges.reviewedByDesign],
     docs: {
@@ -122,7 +125,7 @@ export const WithHeaderActions: StoryWithButton = {
   render: (args) => <SidebarWithButton {...args} />,
   args: {
     headerActions: (
-      <Space gap={16}>
+      <Space gap="grouped">
         <ActionButton size="large" icon={<Youtube />} />
         <ActionButton size="large" icon={<Help />} />
       </Space>
@@ -224,33 +227,34 @@ export const WithoutOverlay: StoryWithButton = {
   }
 }
 
-const SidebarsContainer = styled.div`
-  display: flex;
-  gap: 12px;
-`
-
 export const Sizes: StoryWithButton = {
   render: (args: SidebarProps) => {
-    const sizes: SidebarSize[] = [
+    const sizes = [
       Size.ExtraSmall,
       Size.Small,
       Size.Medium,
-      Size.Large
+      Size.Large,
+      'flex'
     ]
 
     return (
-      <SidebarsContainer>
-        {sizes.map((size) => (
-          <SidebarWithButton
-            key={size}
-            size={size}
-            buttonText={size}
-            {...args}
-          />
-        ))}
-        <SidebarWithButton key="flex" buttonText="flex" flex {...args} />
-      </SidebarsContainer>
-    )
+      renderVariants(
+        sizes.map(size => ({
+          label: size,
+          content:
+            size !== 'flex'
+              ? (
+                  <SidebarWithButton
+                    key={size}
+                    size={size as SidebarSize}
+                    buttonText="Open"
+                    {...args}
+                  />
+                )
+              : <SidebarWithButton key="flex" buttonText="Open" flex {...args} />
+        })),
+        true
+      ))
   }
 }
 
@@ -351,17 +355,6 @@ export const WithFooter: StoryObj<WithFooterProps> = {
   }
 }
 
-const ButtonGroup = styled.div`
-  display: grid;
-  grid-gap: 10px;
-  position: fixed;
-  background: white;
-  z-index: 9999;
-  padding: 8px;
-  inset-inline-start: 20px;
-  bottom: 20px;
-`
-
 export const Overlap: StoryObj = {
   render: () => {
     const [sizes, setSizes] = React.useState<{
@@ -381,7 +374,7 @@ export const Overlap: StoryObj = {
 
     return (
       <div>
-        <ButtonGroup>
+        <div className={styles.buttonGroup}>
           {buttons.map((size) => (
             <Button
               key={size}
@@ -396,7 +389,7 @@ export const Overlap: StoryObj = {
               Add {size}
             </Button>
           ))}
-        </ButtonGroup>
+        </div>
         {Object.entries(sizes).map(([key, { size, visible }], index) => (
           <Sidebar
             key={key}

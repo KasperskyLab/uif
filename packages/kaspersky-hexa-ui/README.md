@@ -44,3 +44,8 @@ deployPath={YOUR_PROJECT_PATH}/node_modules/@kaspersky/hexa-ui
 npm run release
 ```
 
+## Troubleshooting
+1. Токены (цвета, отступы и размеры) в виде css-переменных хранятся в библиотеке @kaspersky/hexa-ui-core.
+Если у вас возникают проблемы вроде `var(--some--token) is not defined`, нужно выполнить 2 шага
+- обновить `hexa-ui-core` до последней версии
+- убедиться, что в корне вашего проекта импортирован `<GlobalStyle />`.

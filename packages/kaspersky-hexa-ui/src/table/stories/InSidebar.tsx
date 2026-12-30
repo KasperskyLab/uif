@@ -4,7 +4,7 @@ import { Table } from '@src/table'
 import React from 'react'
 import { useState } from 'react'
 
-import { generatedData, tableColumns, TableMockProps, TableMockStory } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns, TableMockProps, TableMockStory } from '../__mocks__'
 
 export const InSidebar: TableMockStory = {
   render: (args: TableMockProps) => {

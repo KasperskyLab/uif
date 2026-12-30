@@ -7,21 +7,13 @@ import { FormLabel } from '@src/form-label'
 import AntdCheckbox from 'antd/es/checkbox'
 import cn from 'classnames'
 import React, { FC } from 'react'
-import styled from 'styled-components'
 
-import { checkboxCss, StyledCheckboxGroup } from './checkboxCss'
+import styles from './Checkbox.module.scss'
 import {
   CheckboxGroupProps,
   CheckboxOption,
   CheckboxProps
 } from './types'
-
-const StyledCheckbox = styled(AntdCheckbox)`${checkboxCss}`
-
-export const StyledCheckboxWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-`
 
 export const Checkbox = ({
   className,
@@ -45,10 +37,10 @@ export const Checkbox = ({
 
   return (
     <div {...testAttributes} className="kl6-checkbox-wrapper">
-      <StyledCheckbox
+      <AntdCheckbox
         id={uid}
         disabled={disabled || readonly}
-        className={cn(getClassNameWithTheme(className, theme), {
+        className={cn(getClassNameWithTheme(className, theme), styles.checkbox, {
           'kl6-checkbox-invalid': invalid,
           'kl6-checkbox-readonly': readonly
         })}
@@ -74,7 +66,7 @@ export const Checkbox = ({
             )
           : children
         }
-      </StyledCheckbox>
+      </AntdCheckbox>
       <AdditionalContent description={description} dependentElement={dependentElement} />
     </div>
   )
@@ -90,13 +82,14 @@ export const CheckboxGroup: FC<CheckboxGroupProps> = ({
   ...rawProps
 }: CheckboxGroupProps) => {
   const { testAttributes, ...rest } = useTestAttribute(rawProps)
+  const groupProps = { ...rest, role }
+
   return (
-    <StyledCheckboxGroup
+    <AntdCheckbox.Group
       {...testAttributes}
-      {...rest}
+      {...groupProps}
       onChange={onChange}
-      role={role}
-      className={cn(getClassNameWithTheme(className, theme), {
+      className={cn(getClassNameWithTheme(className, theme), styles.checkboxGroup, styles[direction], {
         'kl6-checkbox-group-vertical': direction === 'vertical',
         'kl6-checkbox-group-horizontal': direction === 'horizontal'
       })}
@@ -119,7 +112,7 @@ export const CheckboxGroup: FC<CheckboxGroupProps> = ({
           </Checkbox>
         )
       })}
-    </StyledCheckboxGroup>
+    </AntdCheckbox.Group>
   )
 }
 

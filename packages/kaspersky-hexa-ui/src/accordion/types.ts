@@ -1,7 +1,7 @@
 import { ThemeKey } from '@design-system/types'
 import { TestingProps } from '@helpers/typesHelpers'
 import { DropdownItemInnerProps, DropdownItemProps } from '@src/dropdown/types'
-import { ExpandIconPosition } from 'antd/lib/collapse/Collapse'
+import { CollapseProps, ExpandIconPosition } from 'antd/lib/collapse/Collapse'
 import React from 'react'
 
 export const accordionTitleSizes = ['extraSmall', 'small', 'medium', 'large'] as const
@@ -21,6 +21,8 @@ export type AccordionPanelThemeProps = {
 
 export type AccordionPanelProps = {
   children?: React.ReactNode,
+  /** Element id */
+  id?: string,
   /** Title */
   title?: React.ReactNode,
   /** @deprecated use elementBefore instead */
@@ -49,9 +51,9 @@ export type AccordionPanelProps = {
 
 export type AccordionProps = {
   /** Key of the active panel */
-  activeKey?: string[] | string | number[] | number,
+  activeKey?: React.Key | React.Key[],
   /** Key of the initial active panel */
-  defaultActiveKey?: string[] | string | number[] | number,
+  defaultActiveKey?: React.Key | React.Key[],
   /** Disabled state */
   disabled?: boolean,
   /** Custom theme */
@@ -67,5 +69,7 @@ export type AccordionProps = {
   /** React children */
   children?: React.ReactNode | undefined,
   /** Handler function calling when accordion tab clicked */
-  onChange?: (key: (string | number) | (string | number)[]) => void
+  onChange?: (key: React.Key | React.Key[]) => void
+  /** Destroy inactive panel content */
+  destroyInactivePanel?: CollapseProps['destroyInactivePanel']
 } & TestingProps

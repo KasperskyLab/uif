@@ -7,13 +7,21 @@ import { Link } from '@src/link'
 import { SectionMessage } from '@src/section-message'
 import { Select } from '@src/select'
 import { Sidebar } from '@src/sidebar'
-import { Table } from '@src/table'
+import {
+  Table
+} from '@src/table'
 import { Text } from '@src/typography'
 import { Meta } from '@storybook/react'
 import React, { Key, useMemo, useState } from 'react'
 import styled from 'styled-components'
 
 import MetaData from '../__meta__/meta.json'
+import {
+  createMockDataSourceFunction,
+  generatedData,
+  tableColumns,
+  TableMockStory
+} from '../__mocks__'
 import { ITableProps, TablePaginationProps } from '../types'
 
 import {
@@ -22,6 +30,7 @@ import {
   BasicRowType,
   BasicTableStory,
   basicTwoColumns,
+  getBasicThirdColumn,
   Story
 } from './_commonConstants'
 
@@ -109,9 +118,7 @@ const columns = [
     width: 200
   },
   {
-    title: 'table.column3.name',
-    key: 'index',
-    dataIndex: 'index',
+    ...getBasicThirdColumn(),
     filters: [
       {
         name: 'Even',
@@ -228,6 +235,28 @@ export const LazyScrollLoading: Story = {
   }
 }
 
+export const LazyScrollWithDataSourceFunction: TableMockStory = {
+  tags: ['skip-visual'],
+  args: {
+    columns: tableColumns,
+    dataSourceFunction: createMockDataSourceFunction(generatedData, tableColumns, 300),
+    pagination: { infiniteScroll: true, pageSize: 10 },
+    toolbar: {
+      showSearch: true,
+      showFilterSidebar: true
+    },
+    rowSelection: {
+      builtInRowSelection: true,
+      processSelection: console.debug
+    },
+    useFiltersSidebar: true,
+    isServerFiltering: true,
+    infiniteScrollEndTableText: 'End of table',
+    infiniteScrollErrorText: 'Load failed',
+    infiniteScrollRetryText: 'Retry'
+  }
+}
+
 export const LazyScrollLoadingWithTotalSummary: Story = {
   render: (args) => {
     const [selected, setSelected] = useState<Key[]>([])
@@ -318,7 +347,7 @@ export const LazyScrollLoadingWithEdit: Story = {
 
     const columnsWithEditLink = [
       {
-        title: 'table.column.name',
+        title: 'First column',
         key: 'name',
         dataIndex: 'name',
         isSortable: true,
@@ -326,7 +355,7 @@ export const LazyScrollLoadingWithEdit: Story = {
         render: (text: string, row: Row) => <Link onClick={handleEdit(row)}>{text}</Link>
       },
       {
-        title: 'table.column2.name',
+        title: 'Second column',
         key: 'description',
         dataIndex: 'description',
         isSortable: true,
@@ -439,7 +468,7 @@ const COLUMNS = [
     width: 300
   },
   {
-    title: 'table.column3.name',
+    title: 'Third column',
     key: 'index',
     dataIndex: 'index',
     width: 300

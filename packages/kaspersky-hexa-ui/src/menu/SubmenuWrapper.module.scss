@@ -1,0 +1,17 @@
+.submenuWrapper {
+  width: var(--submenu-width);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  // -1px — зазор под рамку меню; при переопределении --submenu-width панель сдвигается вместе с ней
+  inset-inline-end: calc(-1px - var(--submenu-width));
+  display: none;
+
+  &:global(.submenu-active) {
+    display: block;
+  }
+
+  .submenuNav {
+    width: 100%;
+  }
+}

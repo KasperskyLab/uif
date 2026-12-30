@@ -54,7 +54,7 @@ export const licenseBasePropsCode = `const licenseBaseProps = {
 
       <DocExampleBlock
         title="Статусы лицензии"
-        description="Выбирайте **mode** исходя из реального состояния лицензии на бэкенде: `valid` — активна и не требует внимания; `warning` — требует внимания (например, близкое истечение по другим критериям); `expiresSoon` — истекает в ближайшее время; `expired` — истекла; `finished` — деактивирована или срок действия завершён. Не используйте **mode** как визуальное оформление — он несёт семантическую нагрузку."
+        description="Выбирайте **mode** исходя из реального состояния лицензии на бэкенде: `valid` — активна и не требует внимания; `warning` — требует внимания (например, близкое истечение по другим критериям); `expiresSoon` — истекает в ближайшее время; `expired` — истекла; `finished` — деактивирована или срок действия завершён; `notActivated` — ещё не активирована. Не используйте **mode** как визуальное оформление — он несёт семантическую нагрузку."
         previewDirection="vertical"
         codeBlock="hidden"
         setupCode={licenseBasePropsCode}
@@ -62,6 +62,7 @@ export const licenseBasePropsCode = `const licenseBaseProps = {
           <LicenseCard {...licenseBaseProps} mode="valid" />
           <LicenseCard {...licenseBaseProps} mode="expiresSoon" />
           <LicenseCard {...licenseBaseProps} mode="expired" />
+          <LicenseCard {...licenseBaseProps} mode="notActivated" />
         `}
       />
 
@@ -109,7 +110,7 @@ export const licenseBasePropsCode = `const licenseBaseProps = {
 
       <DocExampleBlock
         title="mode"
-        description="Статус лицензии. Доступные значения: `valid`, `warning`, `expiresSoon`, `expired`, `finished`. По умолчанию — `valid`. Влияет на цветовую полосу слева, цвет заголовка и иконки, а также на отображение секции с оставшимися днями (скрывается при `expired` и `finished`)."
+        description="Статус лицензии. Доступные значения: `valid`, `warning`, `expiresSoon`, `expired`, `finished`, `notActivated`. По умолчанию — `valid`. Влияет на цветовую полосу слева, цвет заголовка и иконки, а также на отображение секции с оставшимися днями (скрывается при `expired`, `finished` и `notActivated`), датой активации (скрывается при `notActivated`), датой окончания срока действия лицензии (скрывается при `notActivated`) и дату до которой можно активировать ключ (отображается при `notActivated`)."
         previewDirection="vertical"
         codeBlock="collapsed"
         setupCode={licenseBasePropsCode}
@@ -119,6 +120,7 @@ export const licenseBasePropsCode = `const licenseBaseProps = {
           <LicenseCard {...licenseBaseProps} mode="expiresSoon" />
           <LicenseCard {...licenseBaseProps} mode="expired" />
           <LicenseCard {...licenseBaseProps} mode="finished" />
+          <LicenseCard {...licenseBaseProps} mode="notActivated" />
         `}
       />
 
@@ -152,7 +154,7 @@ export const licenseBasePropsCode = `const licenseBaseProps = {
 
       <DocExampleBlock
         title="iconBefore"
-        description="Иконка перед заголовком в шапке карточки. Цвет иконки меняется в зависимости от **mode**: при `expired` — критический, при `finished` — отключённый, иначе — активный."
+        description="Иконка перед заголовком в шапке карточки. Цвет иконки меняется в зависимости от **mode**: при `expired` — критический, при `finished` и `notActivated` — отключённый, иначе — активный."
         setupCode={licenseBasePropsCode}
         code={`
           <LicenseCard {...licenseBaseProps} iconBefore={<ArrowForward />} />

@@ -5,9 +5,10 @@ import React, { forwardRef } from 'react'
 
 import { textLevels, typography } from '@kaspersky/hexa-ui-core/typography/js'
 
+import styles from './Text.module.scss'
 import { TextProps } from './types'
 
-export const TextTag = forwardRef<HTMLParagraphElement, TextProps>(({
+export const Text = forwardRef<HTMLElement, TextProps>(({
   type = 'BTR3',
   themedColor,
   color,
@@ -15,18 +16,26 @@ export const TextTag = forwardRef<HTMLParagraphElement, TextProps>(({
   className,
   theme,
   ...props
-}, ref): JSX.Element => {
+}: TextProps, ref): JSX.Element => {
   const { testAttributes, ...rest } = useTestAttribute<TextProps>(props)
 
   return React.createElement(
     htmlTag || typography[textLevels[type]].htmlTag,
     {
       ref,
-      className: cn(getClassNameWithTheme(className, theme), 'kl6-text'),
+      className: cn(
+        getClassNameWithTheme(className, theme),
+        styles[type.toLowerCase()],
+        {
+          [styles[color ?? '']]: color,
+          [styles[`themed-${themedColor ?? ''}`]]: !color && themedColor
+        },
+        'kl6-text'
+      ),
       ...testAttributes,
       ...rest
     }
   )
 })
 
-TextTag.displayName = 'TextTag'
+Text.displayName = 'Text'

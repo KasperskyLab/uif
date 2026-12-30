@@ -24,7 +24,7 @@ export type TopNavigationProps = {
   contentRight?: ReactNode,
   /** Props for notification button on right part */
   notificationButtonProps?: NotificationButtonConfigProps,
-  /** Whether to show red indicator on notification button */
+  /** @deprecated Use `notificationButtonProps` instead */
   notificationIndicator?: boolean,
   titleLinkURL?: string,
 } & ThemeProps & TestingProps

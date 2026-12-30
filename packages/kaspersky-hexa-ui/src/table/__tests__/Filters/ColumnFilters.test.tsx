@@ -9,7 +9,7 @@ import {
   waitFor
 } from '@testing-library/react'
 
-import { generatedData, tableColumns, TableMockProps } from '../../__mocks__/filtersMockData'
+import { generatedData, tableColumns, TableMockProps } from '../../__mocks__'
 
 configure({ testIdAttribute: 'data-testid' })
 
@@ -30,6 +30,18 @@ const defaultProps = {
 const modifiedColumns = modifyColumns(tableColumns, 'group', { showEnumFiltersInColumn: true })
 
 const renderTable = (props: TableMockProps) => TableTestingClass.render({ ...defaultProps, ...props })
+
+/** Enum-опции колоночного фильтра подгружаются асинхронно — дождаться появления опции. */
+const waitForEnumOption = async (
+  table: TableTestingClass,
+  dataIndex: string,
+  value: string,
+  multiple = false
+) => {
+  await waitFor(() => {
+    expect(table.columnFilters.getOption(dataIndex, value, multiple, true)).not.toBeNull()
+  })
+}
 
 describe('Table column dropdown filters', () => {
   describe('Basic rendering', () => {
@@ -55,6 +67,9 @@ describe('Table column dropdown filters', () => {
 
       expect(table.header.getDropdownArrow(dataIndex)).toBeInTheDocument()
 
+      await waitForEnumOption(table, dataIndex, 'Unmanaged')
+      await waitForEnumOption(table, dataIndex, 'Sales')
+      await waitForEnumOption(table, dataIndex, 'Developers')
       expect(table.columnFilters.getOption(dataIndex, 'Unmanaged', false, true)).toBeInTheDocument()
       expect(table.columnFilters.getOption(dataIndex, 'Sales', false, true)).toBeInTheDocument()
       expect(table.columnFilters.getOption(dataIndex, 'Developers', false, true)).toBeInTheDocument()
@@ -64,7 +79,7 @@ describe('Table column dropdown filters', () => {
       const dataIndex = 'dateHired'
       const table = await renderTable({ columns: modifiedColumns })
 
-      const title = screen.getByText('table.columns.dateHired')
+      const title = screen.getByText('Date hired')
       fireEvent.click(title)
 
       expect(table.header.getDropdownArrow(dataIndex)).not.toBeInTheDocument()
@@ -110,64 +125,81 @@ describe('Table column dropdown filters', () => {
 
       const isEnum = dataIndex === 'group'
 
-      const selectFilter = (value: string) => table.columnFilters.selectFilter(dataIndex, value, allowMultiple, isEnum)
-      const isFilterSelected = (value: string) => table.columnFilters.isOptionSelected(dataIndex, value, allowMultiple, isEnum)
+      const selectFilter = async (value: string) => {
+        if (isEnum) await waitForEnumOption(table, dataIndex, value, allowMultiple)
+        table.columnFilters.selectFilter(dataIndex, value, allowMultiple, isEnum)
+      }
+      const isFilterSelected = async (value: string) => {
+        return table.columnFilters.isOptionSelected(dataIndex, value, allowMultiple, isEnum)
+      }
       const isDropdownClosed = () => table.header.isDropdownClosed(dataIndex)
 
       await table.header.openColumnDropdown(dataIndex)
 
-      selectFilter(filterNames[0])
+      await selectFilter(filterNames[0])
       expect(isDropdownClosed()).toBe(true)
 
       await table.header.openColumnDropdown(dataIndex)
 
-      expect(isFilterSelected(filterNames[0])).toBe(true)
-      expect(isFilterSelected(filterNames[1])).toBe(false)
-      expect(isFilterSelected(filterNames[2])).toBe(false)
+      if (isEnum) {
+        await waitForEnumOption(table, dataIndex, filterNames[0], allowMultiple)
+      }
+      expect(await isFilterSelected(filterNames[0])).toBe(true)
+      expect(await isFilterSelected(filterNames[1])).toBe(false)
+      expect(await isFilterSelected(filterNames[2])).toBe(false)
 
-      selectFilter(filterNames[1])
+      await selectFilter(filterNames[1])
       expect(isDropdownClosed()).toBe(true)
 
       await table.header.openColumnDropdown(dataIndex)
 
+      if (isEnum) {
+        await waitForEnumOption(table, dataIndex, filterNames[0], allowMultiple)
+      }
       if (allowMultiple) {
-        expect(isFilterSelected(filterNames[0])).toBe(true)
-        expect(isFilterSelected(filterNames[1])).toBe(true)
-        expect(isFilterSelected(filterNames[2])).toBe(false)
+        expect(await isFilterSelected(filterNames[0])).toBe(true)
+        expect(await isFilterSelected(filterNames[1])).toBe(true)
+        expect(await isFilterSelected(filterNames[2])).toBe(false)
       } else {
-        expect(isFilterSelected(filterNames[0])).toBe(false)
-        expect(isFilterSelected(filterNames[1])).toBe(true)
-        expect(isFilterSelected(filterNames[2])).toBe(false)
+        expect(await isFilterSelected(filterNames[0])).toBe(false)
+        expect(await isFilterSelected(filterNames[1])).toBe(true)
+        expect(await isFilterSelected(filterNames[2])).toBe(false)
       }
 
-      selectFilter(filterNames[1])
+      await selectFilter(filterNames[1])
       expect(isDropdownClosed()).toBe(true)
 
       await table.header.openColumnDropdown(dataIndex)
 
+      if (isEnum) {
+        await waitForEnumOption(table, dataIndex, filterNames[0], allowMultiple)
+      }
       if (allowMultiple) {
-        expect(isFilterSelected(filterNames[0])).toBe(true)
-        expect(isFilterSelected(filterNames[1])).toBe(false)
-        expect(isFilterSelected(filterNames[2])).toBe(false)
+        expect(await isFilterSelected(filterNames[0])).toBe(true)
+        expect(await isFilterSelected(filterNames[1])).toBe(false)
+        expect(await isFilterSelected(filterNames[2])).toBe(false)
       } else {
-        expect(isFilterSelected(filterNames[0])).toBe(false)
-        expect(isFilterSelected(filterNames[1])).toBe(false)
-        expect(isFilterSelected(filterNames[2])).toBe(false)
+        expect(await isFilterSelected(filterNames[0])).toBe(false)
+        expect(await isFilterSelected(filterNames[1])).toBe(false)
+        expect(await isFilterSelected(filterNames[2])).toBe(false)
       }
 
-      selectFilter(filterNames[2])
+      await selectFilter(filterNames[2])
       expect(isDropdownClosed()).toBe(true)
 
       await table.header.openColumnDropdown(dataIndex)
 
+      if (isEnum) {
+        await waitForEnumOption(table, dataIndex, filterNames[2], allowMultiple)
+      }
       if (allowMultiple) {
-        expect(isFilterSelected(filterNames[0])).toBe(true)
-        expect(isFilterSelected(filterNames[1])).toBe(false)
-        expect(isFilterSelected(filterNames[2])).toBe(true)
+        expect(await isFilterSelected(filterNames[0])).toBe(true)
+        expect(await isFilterSelected(filterNames[1])).toBe(false)
+        expect(await isFilterSelected(filterNames[2])).toBe(true)
       } else {
-        expect(isFilterSelected(filterNames[0])).toBe(false)
-        expect(isFilterSelected(filterNames[1])).toBe(false)
-        expect(isFilterSelected(filterNames[2])).toBe(true)
+        expect(await isFilterSelected(filterNames[0])).toBe(false)
+        expect(await isFilterSelected(filterNames[1])).toBe(false)
+        expect(await isFilterSelected(filterNames[2])).toBe(true)
       }
     })
   })
@@ -186,6 +218,7 @@ describe('Table column dropdown filters', () => {
       const table = await renderTable({ columns: modifiedColumns, ...additionalProps })
 
       await table.header.openColumnDropdown(dataIndex)
+      await waitForEnumOption(table, dataIndex, filterLabel)
       table.columnFilters.selectFilter(dataIndex, filterLabel, false, true)
 
       expect(table.filters.getChip({ dataIndex, condition: '=', value: filterLabel })).toBeInTheDocument()
@@ -194,7 +227,7 @@ describe('Table column dropdown filters', () => {
 
       expect(table.filters.getItem(0)).toBeInTheDocument()
 
-      expect(table.filters.getSelectedText(0, 'filter-item-property-select-0')).toBe('table.columns.group')
+      expect(table.filters.getSelectedText(0, 'filter-item-property-select-0')).toBe('Group')
       expect(table.filters.getSelectedText(0, 'filter-item-condition-select-0')).toBe('=')
       expect(table.filters.getSelectedText(0, 'filter-item-value-select-0')).toBe(filterLabel)
 
@@ -223,6 +256,7 @@ describe('Table column dropdown filters', () => {
       expect(table.filters.getChip({ dataIndex, condition: '=', value: filterLabel })).toBeInTheDocument()
 
       await table.header.openColumnDropdown(dataIndex)
+      await waitForEnumOption(table, dataIndex, filterLabel)
       expect(table.columnFilters.isOptionSelected(dataIndex, filterLabel, false, true)).toBeTruthy()
 
       table.columnFilters.selectFilter(dataIndex, filterLabel, false, true)
@@ -247,6 +281,7 @@ describe.each(MODES)('Table column filters - $description', ({ mode }) => {
     await table.rows.waitForData()
 
     await table.header.openColumnDropdown('group')
+    await waitForEnumOption(table, 'group', 'CEO')
     table.columnFilters.selectFilter('group', 'CEO', false, true)
 
     await waitFor(() => expect(table.pagination.getTotal()).toBeLessThan(data.length))

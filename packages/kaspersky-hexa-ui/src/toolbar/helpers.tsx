@@ -34,7 +34,7 @@ export function mapToolbarItemsIntoDropdownItems (items: ToolbarItems[]): Dropdo
             title: label,
             ...(iconBefore && { componentsBefore: [iconBefore] }),
             disabled: !!disabled,
-            children: overlay,
+            children: overlay as unknown as React.ReactNode,
             testId,
             klId,
             tooltip

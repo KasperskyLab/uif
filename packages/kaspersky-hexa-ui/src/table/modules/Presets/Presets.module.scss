@@ -1,0 +1,36 @@
+.presetsMenuOverlay :global(.ant-dropdown-menu) {
+  max-height: min(600px, 60vh);
+  overflow-y: auto;
+}
+
+.presetsListItem > :first-child > :first-child {
+  max-width: calc(100% - 20px);
+}
+
+.presetsListItem:hover .presetMenuButton {
+  visibility: visible;
+}
+
+.presetMenuButton {
+  visibility: hidden;
+}
+
+.viewSelectorItem {
+  margin-top: 4px;
+}
+
+.loaderItem {
+  height: 75px;
+}
+
+.footerButtons {
+  cursor: auto !important;
+
+  div {
+    overflow: hidden;
+  }
+}
+
+.createFirstPresetTip {
+  color: var(--fg--neutral--secondary);
+}

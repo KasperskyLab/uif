@@ -3,7 +3,7 @@ import { configure, waitFor } from '@testing-library/react'
 import React, { useMemo, useState } from 'react'
 
 import { Table, TablePaginationProps } from '..'
-import { generatedData, tableColumns, TableMockProps } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns, TableMockProps } from '../__mocks__'
 import { renderServer, spyDataSource } from '../test-utils/renderServer'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
 import { DEFAULT_TABLE_PAGE_SIZE } from '../types'
@@ -116,6 +116,48 @@ describe('Table pagination module', () => {
 
       expect(table.pagination.getTotal()).toBe(30)
       expect(table.query('.ant-pagination-item')).not.toBeInTheDocument()
+    })
+
+    it('should go to the first page after pageSize change ', async () => {
+      const table = await TableTestingClass.render({
+        columns: tableColumns,
+        dataSource: generatedData.slice(0, 25),
+        pagination: { pageSize: 20, showSizeChanger: true }
+      })
+
+      await table.pagination.next()
+      // wait until loaded
+      await table.rows.findByKey(generatedData[20].key)
+
+      await table.pagination.selectPageSize(50)
+
+      await table.rows.findByKey(generatedData[0].key)
+
+      expect(table.pagination.getActivePage()).toBe(1)
+      expect(table.rows.getCount()).toBe(25)
+    })
+
+    it('should reset to the first page with data when searching while on a further page', async () => {
+      const table = await TableTestingClass.render({
+        columns: tableColumns,
+        dataSource: generatedData.slice(0, 25),
+        toolbar: { showSearch: true },
+        pagination: { pageSize: 10 }
+      })
+      await table.rows.waitForData()
+
+      table.pagination.goToPage(3)
+      await waitFor(() => expect(table.pagination.getActivePage()).toBe(3))
+
+      table.search.type('Efimova')
+      table.search.submit()
+
+      await waitFor(() => {
+        expect(table.pagination.getActivePage()).toBe(1)
+      })
+      expect(table.pagination.getRoot()).toBeInTheDocument()
+      expect(table.rows.getCount()).toBe(1)
+      expect(table.rows.getByKey(generatedData[1].key)).not.toBeNull()
     })
   })
 })

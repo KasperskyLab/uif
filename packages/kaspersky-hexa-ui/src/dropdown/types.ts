@@ -27,23 +27,29 @@ export type DropdownConfigProviderProps = Pick<DropdownProps, 'children' | 'getP
 
 type StickyProps = { sticky?: boolean }
 
+export type DropdownStickyProp = DropdownItemProps & StickyProps | { items: DropdownItemProps[] } & StickyProps
+
 export type DropdownProps = {
   /** The dropdown menu */
   overlay: DropdownOverlayProp,
   /** Header element of dropdown menu */
-  header?: DropdownItemProps & StickyProps,
+  header?: DropdownStickyProp,
   /** Footer element of dropdown menu */
-  footer?: DropdownItemProps & StickyProps,
+  footer?: DropdownStickyProp,
   /** The dropdown menu selected keys */
   selectedItemsKeys?: string[],
+  /** The dropdown menu initially opened submenu keys */
+  defaultOpenKeys?: MenuProps['defaultOpenKeys'],
   /** The trigger mode which executes the dropdown action. Note that hover can't be used on touchscreens */
   trigger?: Trigger[],
   /** Called when the visible state is changed. Not trigger when hidden by click item */
   onVisibleChange?: (visible: boolean) => void,
   /** Called when overlay is clicked */
-  onOverlayClick?: () => void,
+  onOverlayClick?: (event: Event) => void,
   /** Called when menu item is selected */
   onOverlaySelect?: MenuProps['onSelect'],
+  /** Close the dropdown when a menu item is selected. Set to `false` for multi-select menus. Default `true` */
+  closeOnSelect?: boolean,
   /** Whether the dropdown menu is currently visible */
   visible?: boolean,
   /** Whether the dropdown menu is disabled */

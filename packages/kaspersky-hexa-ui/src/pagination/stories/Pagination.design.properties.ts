@@ -15,6 +15,11 @@ export const paginationDesignPropPresentation: PropPresentationMap = {
     type: 'Boolean',
     defaultValue: 'true'
   },
+  selected: {
+    description: 'Отображение количества выбранных элементов',
+    type: 'Boolean',
+    defaultValue: 'true'
+  },
   quantitySelection: {
     description: 'Отображение выбора количества элементов на странице',
     type: 'Boolean',
@@ -26,7 +31,7 @@ export const paginationDesignPropPresentation: PropPresentationMap = {
     type: 'Text',
     defaultValue: '238'
   },
-  selected: {
+  selectedvalue: {
     label: '✏️ selected',
     description: 'Значение количества выбранных элементов',
     type: 'Text',

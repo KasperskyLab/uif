@@ -12,7 +12,9 @@ export function WithGlobalComponentStyles<T extends React.ComponentType<any>> (
       WithStyles
     )
 
-    return <Component ref={ref} rootHashClass={rootHashClass} {...props} />
+    const ComponentWithRef = Component as React.ComponentType<any>
+
+    return <ComponentWithRef ref={ref} rootHashClass={rootHashClass} {...props} />
   })
 
   WithStyles.displayName = `WithGlobalComponentStyles(${getDisplayName(Component)})`

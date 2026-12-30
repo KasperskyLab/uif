@@ -12,7 +12,7 @@ import { StoryObj } from '@storybook/react'
 import React, { useState } from 'react'
 import styled from 'styled-components'
 
-import { MockRow } from '../__mocks__/filtersMockData'
+import { MockRow } from '../__mocks__'
 import { GetLeftItems } from '../modules/ToolbarIntegration'
 
 // Components
@@ -28,14 +28,16 @@ export const BasicTableStory = <T extends TableRecord = TableRecord> (args: ITab
     console.log(`selectedRowKeys changed: ${newSelectedRowKeys}`)
     setSelectedRowKeys(newSelectedRowKeys)
   }
+  const rowSelection = {
+    selectedRowKeys,
+    onChange,
+    ...args.rowSelection
+  }
 
   return (
     <Wrapper>
       <Table
-        rowSelection={{
-          selectedRowKeys,
-          onChange
-        }}
+        rowSelection={rowSelection}
         {...args}
       />
     </Wrapper>
@@ -112,7 +114,8 @@ export const basicArgTypes = {
       'Go to Hexa UI Components/Toolbar. External fields:<br/>' +
       'toolbar.showSearch - is search enabled<br/>' +
       'toolbar.showColumns - is columns selector shown<br/>' +
-      'toolbar.showGrouping - is grouping selector shown'
+      'toolbar.showGrouping - is grouping selector shown<br/>' +
+      'toolbar.sticky - sticky toolbar'
     )
   },
   enableSearchHighlighting: genArgType('Should the found text be highlighted', 'boolean', 'false'),
@@ -138,18 +141,24 @@ export const basicArgTypes = {
 // Data
 export const basicTwoColumns = [
   {
-    title: 'table.column.name',
+    title: 'First column',
     key: 'name',
     dataIndex: 'name',
     width: 300,
     hasEmptyCellDash: true
   },
   {
-    title: 'table.column2.name',
+    title: 'Second column',
     key: 'description',
     dataIndex: 'description'
   }
 ]
+
+export const getBasicThirdColumn = (key: string = 'index') => ({
+  title: 'Third column',
+  key,
+  dataIndex: key
+})
 
 export const generateDataSource = (length: number) => (
   Array.from({ length }, (_, index): BasicRowType & { key: number | string, details?: { city: string, email: string } } => ({
@@ -248,6 +257,135 @@ export const basicTreeDataSource: BasicTreeRowType[] = [
   }
 ]
 
+const paginatedTreeRawData: BasicTreeRowType[] = [
+  {
+    key: '1',
+    name: '1. Department Alpha (Parent)',
+    description: 'Main department Alpha',
+    age: 50,
+    children: [
+      {
+        key: '1.1',
+        name: '1.1 Team Alpha-1 (Child)',
+        description: 'Frontend team',
+        age: 30,
+        children: [
+          {
+            key: '1.1.1',
+            name: '1.1.1 Dev Alice (Grandchild)',
+            description: 'React dev',
+            age: 24,
+            _selectionDisabled: true
+          },
+          {
+            key: '1.1.2',
+            name: '1.1.2 Dev Bob (Grandchild)',
+            description: 'CSS guru',
+            age: 26,
+            _selectionDisabled: true
+          }
+        ],
+        _selectionDisabled: true
+      },
+      {
+        key: '1.2',
+        name: '1.2 Team Alpha-2 (Child)',
+        description: 'Backend team',
+        age: 35,
+        children: [
+          { key: '1.2.1', name: '1.2.1 Dev Charlie (Grandchild)', description: 'Go dev', age: 28 },
+          {
+            key: '1.2.2',
+            name: '1.2.2 Dev Charlie (Grandchild)',
+            description: 'Go dev',
+            age: 28,
+            _selectionDisabled: true
+          }
+        ]
+      },
+      {
+        key: '1.3',
+        name: '1.3 Team Alpha-3 (Child)',
+        description: 'Another backend team',
+        age: 35,
+        children: [
+          { key: '1.3.1', name: '1.3.1 Dev Tomas (Grandchild)', description: 'Java dev', age: 28 },
+          {
+            key: '1.3.2',
+            name: '1.3.2 Dev Stacy (Grandchild)',
+            description: 'Java dev',
+            age: 28
+          }
+        ]
+      }
+    ]
+  },
+  {
+    key: '2',
+    name: '2. Department Beta (Parent)',
+    description: 'QA department Beta',
+    age: 42,
+    children: [
+      { key: '2.1', name: '2.1 QA Manual (Child)', description: 'Manual testing team', age: 29 },
+      { key: '2.2', name: '2.2 QA Auto (Child)', description: 'Automation team', age: 31 }
+    ]
+  },
+  {
+    key: '3',
+    name: '3. Department Gamma (Parent)',
+    description: 'DevOps department Gamma',
+    age: 48,
+    children: [
+      {
+        key: '3.1',
+        name: '3.1 SRE Team (Child)',
+        description: 'Reliability engineers',
+        age: 33,
+        _selectionDisabled: true
+      },
+      {
+        key: '3.2',
+        name: '3.2 Cloud Infra (Child)',
+        description: 'K8s maintainers',
+        age: 36,
+        _selectionDisabled: true
+      }
+    ]
+  },
+  {
+    key: '4',
+    name: '4. Department Delta (Parent)',
+    description: 'Security department Delta',
+    age: 45,
+    children: [
+      { key: '4.1', name: '4.1 AppSec (Child)', description: 'Application security', age: 32 },
+      { key: '4.2', name: '4.2 SOC (Child)', description: 'Security operations', age: 34 }
+    ]
+  },
+  {
+    key: '5',
+    name: '5. Department Epsilon (Parent)',
+    description: 'Design department Epsilon',
+    age: 39,
+    children: [
+      { key: '5.1', name: '5.1 UX Research (Child)', description: 'User research', age: 27 },
+      { key: '5.2', name: '5.2 UI Kit Team (Child)', description: 'Hexa UI component maintainers', age: 29 }
+    ]
+  },
+  {
+    key: '6',
+    name: '6. Department Zeta (Parent)',
+    description: 'Product department Zeta',
+    age: 44,
+    children: [
+      { key: '6.1', name: '6.1 Product Managers (Child)', description: 'Roadmap and requirements', age: 35 },
+      { key: '6.2', name: '6.2 Analytics Team (Child)', description: 'Data analysis and telemetry', age: 30 }
+    ]
+  }
+]
+
+export const paginatedTreeData = patchKeys(paginatedTreeRawData)
+
 // Types
 export type Story = StoryObj<ITableProps>
 
@@ -257,13 +395,25 @@ export type BasicTreeRowType = Omit<BasicRowType, 'name'> & {
   key?: number | string,
   name: React.ReactNode,
   age: number,
-  children?: BasicTreeRowType[]
+  children?: BasicTreeRowType[],
+  _selectionDisabled?: boolean
 }
 
-const mockCreateColumn = (name: string, width?: number, show = true, hideColumnAvailable = true) => ({
+const columnTitleMap = {
+  name: 'Name',
+  country: 'Country',
+  age: 'Age',
+  city: 'City',
+  date: 'Date',
+  isSortable: 'Is sortable',
+  sorter: 'Sorter',
+  sorterIsSortable: 'Sorting is available'
+} as const
+
+const mockCreateColumn = (name: keyof typeof columnTitleMap, width?: number, show = true, hideColumnAvailable = true) => ({
   key: name,
   // Plain key: the LocalizeColumnTitles module runs string titles through t()
-  title: `table.columnsSettings.columnTitles.${name}`,
+  title: columnTitleMap[name],
   dataIndex: name,
   width: `${width}%`,
   show,

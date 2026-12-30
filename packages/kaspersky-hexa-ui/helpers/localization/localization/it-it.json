@@ -118,16 +118,6 @@
         "noGrouping": "Nessun raggruppamento",
         "apply": "Applica",
         "cancel": "Annulla",
-        "columnTitles": {
-        "name": "Nome",
-        "country": "Paese",
-        "age": "Età",
-        "city": "Città",
-        "date": "Data",
-        "isSortable": "È ordinabile",
-        "sorter": "Ordinatore",
-        "sorterIsSortable": "L'ordinamento è disponibile"
-        },
         "filtering": {
           "add": "Aggiungi",
           "addCondition": "Aggiungi condizione",

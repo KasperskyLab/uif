@@ -1,0 +1,129 @@
+.title {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: flex-start;
+  gap: var(--spacing--gap_related);
+  flex: 1;
+
+  &.titleWithPrefix {
+    grid-template-columns: max-content auto 1fr;
+
+    .subtitle {
+      grid-column: 2 / 4;
+    }
+  }
+
+  .subtitle {
+    word-break: break-word;
+    grid-column: 1 / 3;
+  }
+
+  :global(.hexa-ui-truncated-title),
+  :global(.hexa-ui-sidebar-custom-title) {
+    overflow: hidden;
+  }
+}
+
+.wrapper {
+  display: flex;
+  align-items: center;
+  margin-top: var(--spacing--padding_s);
+
+  &:global(.sidebar-postfix) {
+    margin-inline-end: var(--spacing--padding_m);
+  }
+}
+
+div.headerFirstLine {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--spacing--padding_xl);
+}
+
+div.border {
+  margin: 0;
+  height: 1px;
+  background: var(--border--neutral--medium);
+}
+
+.subHeaderWrapper {
+  padding: 0 var(--spacing--padding_xl);
+  padding-bottom: 0;
+
+  &.hasBottomPadding {
+    padding-bottom: var(--spacing--padding_xl);
+  }
+}
+
+:global .hexa-ui-sidebar {
+  [data-testid="sidebar-title"] {
+    width: 100%;
+  }
+
+  .ant-drawer-header {
+    padding: 0;
+    border-bottom: 0;
+    background: transparent;
+    border-radius: unset;
+    align-items: flex-start;
+
+    .ant-drawer-extra {
+      display: flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: var(--spacing--gap_grouped);
+      padding-top: var(--spacing--padding_sm);
+    }
+
+    & > .ant-drawer-header-title {
+      width: 100%;
+      flex-direction: row-reverse;
+      gap: var(--spacing--gap_related);
+    }
+
+    .ant-drawer-title {
+      overflow: hidden;
+
+      h3 {
+        margin-bottom: 0;
+        word-break: break-word;
+      }
+    }
+  }
+
+  .no-padding .ant-drawer-body {
+    padding: 0;
+    .antd-sidebar-content {
+      height: 100%;
+    }
+  }
+
+  .antd-sidebar-content {
+    position: relative;
+  }
+
+  &.ant-drawer-right.ant-drawer-open .ant-drawer-content-wrapper {
+    box-shadow: -2px 0px 12px 0px var(--elevation--shadow_drop);
+  }
+
+  .ant-drawer-footer {
+    border-top: 1px solid var(--border--neutral--medium);
+    padding: var(--spacing--padding_xl);
+
+    > * {
+      display: flex;
+    }
+
+    .antd-sidebar-footer-left {
+      display: inline-flex;
+      gap: var(--spacing--gap_related);
+    }
+
+    .antd-sidebar-footer-right {
+      display: inline-flex;
+      gap: var(--spacing--gap_related);
+      margin-left: unset;
+      margin-inline-start: auto;
+    }
+  }
+}

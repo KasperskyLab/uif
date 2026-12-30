@@ -1,4 +1,3 @@
-import { Focus } from '@design-system/tokens/focus'
 import { ThemeKey } from '@design-system/types'
 import { TestingProps } from '@helpers/typesHelpers'
 import type { TreeNodeProps } from 'antd'
@@ -22,28 +21,6 @@ export interface DraggableConfig {
   nodeDraggable?: DraggableFn
 }
 
-export type StateProps = {
-  backgroundSelected?: string,
-  colorSelected?: string,
-  background?: string,
-  color?: string,
-  lineColor?: string,
-  arrowColor?: string
-}
-
-export type TreeColorConfig = Focus & {
-  enabled?: StateProps,
-  hover?: StateProps,
-  active?: StateProps,
-  disabled?: StateProps,
-  error: { border: string }
-}
-
-export type TreeThemeProps = {
-  /** Custom theme */
-  theme?: ThemeKey
-}
-
 export type TreeCheckEvent = {
   event: string,
   node: EventDataNode,
@@ -58,7 +35,9 @@ export type DataNode = AntdDataNode & {
   children?: DataNode[]
 }
 
-export type TreeCommonProps = TreeThemeProps & TestingProps & {
+export type TreeCommonProps = TestingProps & {
+  /** Custom theme */
+  theme?: ThemeKey
   /** Load data asynchronously */
   loadData?: (treeNode: EventDataNode) => Promise<void>,
   /** Custom treeNode icon */
@@ -139,7 +118,9 @@ export type TreeCommonProps = TreeThemeProps & TestingProps & {
   /** Disable virtual scroll when set to false */
   virtual?: boolean,
   /** Is invalid */
-  invalid?: boolean
+  invalid?: boolean,
+  /** Custom class name */
+  className?: string
 }
 
 export type TreeNavProps = TreeCommonProps & {

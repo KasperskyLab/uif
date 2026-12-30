@@ -3,13 +3,19 @@ import { ITableProps, TableRecord, useTableContext } from '@src/table'
 import { useRefMethod } from '@src/table/context/TableContext'
 import { TableDataSourceFunctionArgs } from '@src/table/types'
 import debounce from 'lodash/debounce'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 // eslint-disable-next-line camelcase
 import { unstable_batchedUpdates } from 'react-dom'
 
 import { SidebarFilter } from '../Filters'
 
-import { TablePaginationConfigExtended, UsePaginationConfigReturn } from './usePaginationConfig'
+import { PageLoadStatus, TablePaginationConfigExtended, UsePaginationConfigReturn } from './usePaginationConfig'
 
 type UseDataSourceProps<T extends TableRecord = TableRecord> =
   Pick<ITableProps<T>, 'dataSourceFunction' | 'patchDataSource' | 'onDataSourceChange' | 'loading'> & {
@@ -19,9 +25,17 @@ type UseDataSourceProps<T extends TableRecord = TableRecord> =
     setIsInited: SetState<ITableProps<T>['isInited']>,
     setIsClientGroupSortingDisabled: SetState<boolean | undefined>,
     setIsDefaultSortDisabled: SetState<boolean | undefined>,
+    isServerInfiniteScroll: boolean
   }
 
 const EMPTY_ARR: TableRecord[] = []
+
+type UseDataSourceResult<T extends TableRecord> = {
+  dataSource: T[],
+  isInitialLoading: boolean,
+  pageLoadStatus?: PageLoadStatus,
+  retryPage?: () => void
+}
 
 export const useDataSource = <T extends TableRecord = TableRecord> ({
   additional,
@@ -33,9 +47,12 @@ export const useDataSource = <T extends TableRecord = TableRecord> ({
   setIsInited,
   loading,
   setIsDefaultSortDisabled,
-  setIsClientGroupSortingDisabled
-}: UseDataSourceProps<T>): T[] => {
+  setIsClientGroupSortingDisabled,
+  isServerInfiniteScroll
+}: UseDataSourceProps<T>): UseDataSourceResult<T> => {
   const [dataSource, setDataSource] = useState<T[]>(EMPTY_ARR as T[])
+  const [isInitialLoading, setIsInitialLoading] = useState(true)
+  const isDataSourceFunctionDisabled = pagination.paginationDisabled || !dataSourceFunction
 
   const patchedData = useMemo(() => {
     if (!dataSourceClient) return EMPTY_ARR as T[]
@@ -55,8 +72,6 @@ export const useDataSource = <T extends TableRecord = TableRecord> ({
     }
   }, [dataSourceFunction, patchedData, dataSourceClient, loading])
 
-  if (pagination.paginationDisabled || !dataSourceFunction) return patchedData
-
   const { groupBy, filterApi, searchValue, sorting } = useTableContext(state => ({
     groupBy: state.groupBy,
     filterApi: state.filterApi,
@@ -67,6 +82,8 @@ export const useDataSource = <T extends TableRecord = TableRecord> ({
   const [filters, setFilters] = useState<SidebarFilter<T>[]>(filterApi?.getSidebarFilters() || [])
 
   useEffect(() => {
+    if (isDataSourceFunctionDisabled) return
+
     if (filterApi) {
       const getFiltersCallback = () => {
         setFilters(filterApi.getSidebarFilters() || [])
@@ -74,21 +91,26 @@ export const useDataSource = <T extends TableRecord = TableRecord> ({
       getFiltersCallback()
       return filterApi.subscribe(getFiltersCallback)
     }
-  }, [filterApi])
+  }, [filterApi, isDataSourceFunctionDisabled])
+
+  const [pageLoadStatus, setPageLoadStatus] = useState<PageLoadStatus>('loading')
 
   const debouncedFetchDataSource = useCallback(
     debounce(async (args: TableDataSourceFunctionArgs<T>) => {
       if (!dataSourceFunction) return
 
-      setIsInited(false)
+      if (!isServerInfiniteScroll || args.page === 0) setIsInited(false)
       try {
         const {
           rows,
           isClientGroupsSortingDisabled,
           isDefaultSortDisabled,
           paginationDisabled: hideOnSinglePage,
-          totalCount
+          totalCount,
+          totalRoot,
+          totalDisplayText
         } = await dataSourceFunction(args)
+        const isLastPage = rows.length === 0 || (args.page + 1) * args.pageSize >= (totalRoot ?? totalCount)
         const patchedRows = patchDataSource ? patchDataSource(rows) : rows
         /**
          * Batch all result state updates into a single commit. Inside an async callback (after await) React 17 / legacy root does NOT batch,
@@ -96,27 +118,46 @@ export const useDataSource = <T extends TableRecord = TableRecord> ({
          * one render and turns the spinner off (setIsInited) in the same commit the rows appear.
          */
         unstable_batchedUpdates(() => {
-          setDataSource(patchedRows)
+          const shouldAppendPage = isServerInfiniteScroll && args.page > 0
+          setDataSource(previousRows =>
+            shouldAppendPage ? [...previousRows, ...patchedRows] : patchedRows)
+          if (isServerInfiniteScroll) setPageLoadStatus(isLastPage ? 'finished' : 'loaded')
           !pagination.paginationDisabled && additional?.setTotal(totalCount)
+          totalRoot !== undefined && !pagination.paginationDisabled && additional?.setTotalRoot(totalRoot)
           isClientGroupsSortingDisabled !== undefined && setIsClientGroupSortingDisabled(isClientGroupsSortingDisabled)
           isDefaultSortDisabled !== undefined && setIsDefaultSortDisabled(isDefaultSortDisabled)
           hideOnSinglePage !== undefined && additional?.setHideOnSinglePage(hideOnSinglePage)
+          totalDisplayText !== undefined && additional?.setTotalDisplayText(totalDisplayText)
+          setIsInitialLoading(false)
           setIsInited(true)
         })
         onDataSourceChange?.(patchedRows)
       } catch (e) {
         console.error('[hexa-ui][table] Unable to fetch data from dataSourceFunction', e)
-      } finally {
-        setIsInited(true)
+
+        unstable_batchedUpdates(() => {
+          if (isServerInfiniteScroll) setPageLoadStatus('error')
+          setIsInitialLoading(false)
+          setIsInited(true)
+        })
       }
     }, 300),
-    [dataSourceFunction, patchDataSource, onDataSourceChange, additional?.setTotal, additional?.setHideOnSinglePage, pagination.paginationDisabled]
+    [
+      dataSourceFunction,
+      patchDataSource,
+      onDataSourceChange,
+      additional?.setTotal,
+      additional?.setTotalRoot,
+      additional?.setHideOnSinglePage,
+      pagination.paginationDisabled,
+      isServerInfiniteScroll
+    ]
   )
 
   const [dataSourceFunctionTrigger, setDataSourceFunctionTrigger] = useState(false)
+  const retryPage = useCallback(() => setDataSourceFunctionTrigger(prev => !prev), [])
 
-  const params: TableDataSourceFunctionArgs<T> = useMemo(() => ({
-    page: pagination.current - 1,
+  const params: Omit<TableDataSourceFunctionArgs<T>, 'page'> = useMemo(() => ({
     pageSize: pagination.pageSize,
     params: {
       filters,
@@ -129,7 +170,7 @@ export const useDataSource = <T extends TableRecord = TableRecord> ({
       isDefaultSortDisabled: sorting.isDefaultSortDisabled,
       isAsc: sorting.direction === 'asc'
     }
-  }), [pagination.current, pagination.pageSize, filters, groupBy, searchValue, sorting])
+  }), [pagination.pageSize, filters, groupBy, searchValue, sorting])
 
   /**
    * Key the effect by the CONTENT of the request params. During table init the `filters`/`sorting` references can change while their values
@@ -145,15 +186,34 @@ export const useDataSource = <T extends TableRecord = TableRecord> ({
     }
   }, [params])
 
-  useEffect(() => {
-    debouncedFetchDataSource(params)
+  const previousParamsKey = useRef<typeof paramsKey>()
+  const setCurrent = additional?.setCurrent
 
+  useEffect(() => {
+    if (isDataSourceFunctionDisabled) return
+    const page = pagination.current - 1
+    if (isServerInfiniteScroll) {
+      setPageLoadStatus('loading')
+      if (previousParamsKey.current !== paramsKey && page !== 0) {
+        setCurrent?.(1)
+        return
+      }
+      previousParamsKey.current = paramsKey
+    }
+    debouncedFetchDataSource({ ...params, page })
     return () => {
       debouncedFetchDataSource.cancel()
     }
-  }, [paramsKey, dataSourceFunctionTrigger, debouncedFetchDataSource])
+  }, [paramsKey, dataSourceFunctionTrigger, pagination.current, isServerInfiniteScroll, setCurrent, debouncedFetchDataSource])
 
-  useRefMethod('triggerDataSourceFunction', () => setDataSourceFunctionTrigger(prev => !prev))
+  useRefMethod('triggerDataSourceFunction', () => {
+    setDataSourceFunctionTrigger(prev => !prev)
+    previousParamsKey.current = undefined
+  })
 
-  return dataSource
+  if (isDataSourceFunctionDisabled) {
+    return { dataSource: patchedData, isInitialLoading: false }
+  }
+
+  return { dataSource, isInitialLoading, pageLoadStatus, retryPage }
 }

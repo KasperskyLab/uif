@@ -11,6 +11,7 @@ import React, {
 import styled from 'styled-components'
 
 import { useTableContext } from '../context/TableContext'
+import { flattenDataSource } from '../helpers/common'
 import {
   ITableProps,
   TablePaginationProps,
@@ -29,13 +30,13 @@ const StyledPaginationContainer = styled.div<StyledPaginationProps>`
     margin-top: 0;
     margin-bottom: 8px;
     position: sticky;
-    z-index: 1;
+    z-index: 3;
     bottom: 0;
     clip-path: inset(-100vw 0 0 0);
     > div {
       padding: 8px 0;
       background: var(--pagination_area--bg);
-      box-shadow: ${props.$enableShadow ? '0 3px 12px 0 var(--elevation--overlap)' : 'none'};
+      box-shadow: ${props.$enableShadow ? '0 3px 12px 0 var(--elevation--shadow_drop)' : 'none'};
     }
   `}
 `
@@ -78,6 +79,8 @@ function PaginationModule <T extends TableRecord = TableRecord> ({
     current,
     pageSize,
     total,
+    totalRoot,
+    totalDisplayText,
     selected: propsSelected,
     showSelected: propsShowSelected,
     showSizeChanger: propsShowSizeChanger,
@@ -89,17 +92,24 @@ function PaginationModule <T extends TableRecord = TableRecord> ({
   ...props
 }: ModuleWithPaginationProps<T>) {
   const paginationContext = useTableContext(state => state.pagination)
+  const selectedRootKeys = useTableContext(state => state.rowSelection?.selectedRootKeys)
   const contentRef = useRef<HTMLDivElement | null>(null)
   const paginationRef = useRef<null | HTMLDivElement>(null)
 
+  const isTreeData = useMemo(() => dataSource.some(row => row.children?.length), [dataSource])
+
   useEffect(() => {
-    if (paginationContext.shouldCountClientTotal && !isServerPagination && paginationContext.setTotal) {
-      paginationContext.setTotal(dataSource.length)
+    if (!paginationContext.shouldCountClientTotal || isServerPagination || !paginationContext.setTotal) return
+
+    paginationContext.setTotal(flattenDataSource(dataSource).length)
+    if (isTreeData) {
+      paginationContext.setTotalRoot?.(dataSource.length)
     }
-  }, [dataSource.length, paginationContext.shouldCountClientTotal, isServerPagination])
+  }, [dataSource, isTreeData, paginationContext.shouldCountClientTotal, isServerPagination])
 
   const selected = propsSelected ?? props.rowSelection?.selectedRowKeys?.length ?? 0
   const showSelected = propsShowSelected ?? props.rowSelection?.type === 'radio' ? false : Boolean(props.rowSelection)
+  const selectedRoot = isTreeData ? selectedRootKeys?.length : undefined
 
   const slicedData = useMemo(() => (
     !showOnlyTotalSummary && !isServerPagination
@@ -136,12 +146,26 @@ function PaginationModule <T extends TableRecord = TableRecord> ({
           <div data-testid="table-pagination" kl-id="table-pagination">
             {
               showOnlyTotalSummary
-                ? <TotalSummary total={total!} showSelected={showSelected} selected={selected || 0} testId="total" klId="total" />
+                ? (
+                    <TotalSummary
+                      total={total!}
+                      totalRoot={totalRoot}
+                      totalDisplayText={totalDisplayText}
+                      showSelected={showSelected}
+                      selected={selected || 0}
+                      selectedRoot={selectedRoot}
+                      testId="total"
+                      klId="total"
+                    />
+                  )
                 : (
                     <PaginationComponent
                       {...restPagination}
                       total={total}
+                      totalRoot={totalRoot}
+                      totalDisplayText={totalDisplayText}
                       selected={selected}
+                      selectedRoot={selectedRoot}
                       showSelected={showSelected}
                       pageSize={pageSize}
                       current={current}

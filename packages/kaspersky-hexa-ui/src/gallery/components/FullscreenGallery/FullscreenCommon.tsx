@@ -9,7 +9,7 @@ export const FullscreenContainer = styled.div`
   top: 0;
   left: 0;
   background-color: rgba(0, 0, 0, 0.7);
-  z-index: 1000;
+  z-index: 1010;
 `
 
 export const PreviewsColumn = styled.div`

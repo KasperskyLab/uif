@@ -3,7 +3,7 @@ import type { PropPresentationMap } from '@sb/components/Documentation'
 export const statusCardDesignPropPresentation: PropPresentationMap = {
   mode: {
     description: 'Цветовой режим карточки',
-    type: 'success | warning | critical | error'
+    type: 'success | warning | critical | error | unknown'
   },
   description: {
     description: 'Отображение описания',

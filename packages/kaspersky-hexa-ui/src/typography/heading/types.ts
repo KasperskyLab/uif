@@ -1,6 +1,6 @@
 import { themeColors } from '@design-system/tokens'
 import { TestingProps } from '@helpers/typesHelpers'
-import { DetailedHTMLProps, HTMLAttributes, RefObject } from 'react'
+import { DetailedHTMLProps, ElementType, HTMLAttributes, RefObject } from 'react'
 
 import { productColors } from '@kaspersky/hexa-ui-core/colors/js'
 import { HeadingTypes, TextTag } from '@kaspersky/hexa-ui-core/typography/js'
@@ -15,5 +15,7 @@ export type HeadingProps = DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>,
   color?: Exclude<keyof typeof productColors['text'], 'link'>,
   /** @deprecated Use 'color' prop instead */
   themedColor?: keyof typeof themeColors['text-icons-elements'],
-  ref?: ((instance: HTMLHeadingElement | null) => void) | RefObject<HTMLHeadingElement> | null | undefined
+  ref?: ((instance: HTMLHeadingElement | null) => void) | RefObject<HTMLHeadingElement> | null | undefined,
+  /** Custom tag or component */
+  as?: ElementType
 }

@@ -1,3 +1,4 @@
+import { basicTwoColumns } from '../stories/_commonConstants'
 import { TableTestingClass } from '../test-utils/TableTestingClass'
 
 const getEmptyCellDashes = (table: TableTestingClass): HTMLElement[] => table.queryAll('.hexa-ui-empty-dash-cell')
@@ -6,17 +7,10 @@ describe('Table EmptyCellDash module', () => {
   it('should find dash in empty cell', async () => {
     const table = await TableTestingClass.render({
       columns: [
+        basicTwoColumns[0],
         {
-          title: 'table.column.name',
-          key: 'name',
-          hasEmptyCellDash: true,
-          dataIndex: 'name'
-        },
-        {
-          title: 'table.column2.name',
-          key: 'description',
-          hasEmptyCellDash: false,
-          dataIndex: 'description'
+          ...basicTwoColumns[1],
+          hasEmptyCellDash: false
         }
       ],
       dataSource: [
@@ -38,17 +32,10 @@ describe('Table EmptyCellDash module', () => {
   it('should find all dashes in all empty cells', async () => {
     const table = await TableTestingClass.render({
       columns: [
+        basicTwoColumns[0],
         {
-          title: 'table.column.name',
-          key: 'name',
-          hasEmptyCellDash: true,
-          dataIndex: 'name'
-        },
-        {
-          title: 'table.column2.name',
-          key: 'description',
-          hasEmptyCellDash: true,
-          dataIndex: 'description'
+          ...basicTwoColumns[1],
+          hasEmptyCellDash: true
         }
       ],
       dataSource: [

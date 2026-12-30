@@ -3,7 +3,7 @@ import { MODES, renderByMode, renderByModeSync, TableMode } from '@src/table/tes
 import { act, configure, render, waitFor } from '@testing-library/react'
 import React from 'react'
 
-import { generatedData, tableColumns, TableMockProps } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns, TableMockProps } from '../__mocks__'
 import { Search } from '../modules/ToolbarIntegration/Search'
 
 const mockSearchRender = jest.fn()
@@ -138,7 +138,7 @@ describe('Table search - server only', () => {
     }
   })
 
-  it('should refetch from context but not call onSearch while typing', async () => {
+  it('should call onSearch while typing', async () => {
     const onSearch = jest.fn()
     const { table, dataSourceFunction } = await renderByMode('server', data, {
       columns: tableColumns,
@@ -147,11 +147,11 @@ describe('Table search - server only', () => {
     })
     await table.rows.waitForData()
 
-    table.search.type('x')
+    table.search.type('Efimova')
 
     const dsf = dataSourceFunction as jest.Mock
-    await waitFor(() => expect(dsf.mock.lastCall?.[0]?.params.searchString).toBe('x'))
-    expect(onSearch).not.toHaveBeenCalled()
+    await waitFor(() => expect(dsf.mock.lastCall?.[0]?.params.searchString).toBe('Efimova'))
+    expect(onSearch).toHaveBeenLastCalledWith('Efimova')
   })
 })
 

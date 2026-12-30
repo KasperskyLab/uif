@@ -1,0 +1,45 @@
+import { Description, Meta } from '@storybook/addon-docs/blocks'
+import {
+  AutodocArgsTable,
+  ComponentChangelog,
+  DocExampleBlock,
+  DocPageHeader,
+  DocPageLayout,
+  DocumentationTabs as Tabs,
+} from '@sb/components/Documentation'
+import { Markdown } from '@src/markdown'
+
+import * as TableStories from '../Table.stories'
+import { Table } from '../Table'
+import Features from './docs/Features.mdx'
+import TableDocs from './docs/TableDocs.md'
+
+<Meta of={TableStories} name="Table Docs" />
+
+<DocPageLayout>
+  <DocPageHeader inBuilder title="Table" />
+
+  <Tabs defaultActiveKey="description">
+    <Tabs.TabPane tab="Описание" key="description">
+      <Markdown value={TableDocs} />
+    </Tabs.TabPane>
+
+    <Tabs.TabPane tab="Технические фичи" key="features">
+      <Features />
+    </Tabs.TabPane>
+
+    {/* <Tabs.TabPane tab="Структура" key="composition" /> */}
+
+    <Tabs.TabPane tab="Properties" key="properties">
+      <Description of={TableStories} />
+      <AutodocArgsTable components={Table} />
+    </Tabs.TabPane>
+
+    {/* <Tabs.TabPane tab="Дизайн" key="design" /> */}
+
+    <Tabs.TabPane tab="Изменения" key="changelog">
+      <ComponentChangelog component="Table" />
+    </Tabs.TabPane>
+  </Tabs>
+
+</DocPageLayout>

@@ -1,7 +1,6 @@
 import { Theme } from '@design-system/types'
 import { TestingProps, ToViewProps, ValidationStatus } from '@helpers/typesHelpers'
 import { SelectColorConfig } from '@src/select/types'
-import { TreeColorConfig } from '@src/tree/types'
 import type { TreeSelectProps as TreeSelectPropsAntd } from 'antd'
 
 export type TreeSelectThemeProps = {
@@ -17,8 +16,7 @@ export type TreeSelectProps = TreeSelectPropsAntd & TestingProps & TreeSelectThe
 export type TreeSelectViewProps = ToViewProps<TreeSelectProps, TreeSelectCssConfig, TreeSelectThemeProps>
 
 export type TreeSelectColorConfig = {
-  select: SelectColorConfig,
-  tree: TreeColorConfig
+  select: SelectColorConfig
 }
 
 export type TreeSelectCssConfig = TreeSelectColorConfig

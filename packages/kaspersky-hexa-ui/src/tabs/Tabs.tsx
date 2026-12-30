@@ -1,15 +1,16 @@
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import i18n from '@helpers/localization/i18n'
-import { shouldForwardProp } from '@helpers/shouldForwardProp'
-import { useGlobalComponentStyles } from '@helpers/useGlobalComponentStyles'
 import { Badge } from '@src/badge'
 import { Indicator } from '@src/indicator'
 import { Space } from '@src/space'
 import { Tooltip } from '@src/tooltip'
+import { Text } from '@src/typography'
 import AntdTabs from 'antd/es/tabs'
 import cn from 'classnames'
 import React, {
   Children,
+  cloneElement,
   FC,
   isValidElement,
   ReactElement,
@@ -22,61 +23,28 @@ import React, {
   useState
 } from 'react'
 import ResizeObserver from 'resize-observer-polyfill'
-import styled from 'styled-components'
 
 import { StatusInfoOutline } from '@kaspersky/hexa-ui-icons/16'
 
 import { TabsContext } from './context'
-import { getDropdownStyles } from './dropdownGlobalStyles'
 import { useIntersection } from './hooks/useTabsIntersection'
-import {
-  StyledExtraContent,
-  StyledTabPaneIcon,
-  StyledTabPaneText,
-  tabPaneHeadCss,
-  tabsCss,
-  tabsWrapperCss
-} from './tabsCss'
+import styles from './Tabs.module.scss'
 import { TabsDropdown } from './TabsDropdown'
 import {
   ComplexTabBarExtraContent,
   GroupTabsProps,
   GroupTabsVariants,
-  StyledTabPanedHeadProps,
   TabPaneHeadProps,
-  TabsCssConfig,
   TabsProps,
-  TabsVariants,
-  TabsViewProps
+  TabsVariants
 } from './types'
-import { useThemedTabs } from './useThemedTabs'
-import { extractChildrenFromFragment, extractTabPanes, GroupTabHeader } from './utils'
+import {
+  extractChildrenFromFragment,
+  extractTabPanes,
+  GroupTabHeader
+} from './utils'
 
 export const TABS_GAP = 4
-
-const StyledTabs = styled(AntdTabs).withConfig<TabsViewProps & { hiddenTabsLength: number }>({
-  shouldForwardProp: (prop) => !['cssConfig', 'hiddenTabsLength'].includes(prop as string)
-})`
-  ${tabsCss}
-`
-
-export const Tabs: FC<TabsProps> & TabsVariants = (rawProps: TabsProps) => {
-  const themedProps = useThemedTabs(rawProps)
-  const props = useTestAttribute(themedProps)
-  return <TabView {...props} />
-}
-
-Tabs.TabPane = AntdTabs.TabPane
-
-const StyledTabPaneHead = styled(Space).withConfig<StyledTabPanedHeadProps>({
-  shouldForwardProp: (prop) => !['cssConfig'].includes(prop as string)
-})`
-  ${tabPaneHeadCss}
-`
-
-const StyledTabsWrapper = styled.div.withConfig<{ cssConfig: TabsCssConfig }>({ shouldForwardProp })`
-  ${tabsWrapperCss}
-`
 
 export const TabPaneHead: FC<TabPaneHeadProps> = ({
   text,
@@ -87,15 +55,16 @@ export const TabPaneHead: FC<TabPaneHeadProps> = ({
   number,
   indicator,
   indicatorMode,
+  overflowCount,
   ...rest
 }: TabPaneHeadProps) => {
-  const { cssConfig, testAttributes } = useContext(TabsContext)
+  const { testAttributes } = useContext(TabsContext)
 
   const tabPaneHead = (
-    <StyledTabPaneHead {...rest} gap="related" wrap="nowrap" cssConfig={cssConfig}>
-      {iconBefore && <StyledTabPaneIcon>{iconBefore}</StyledTabPaneIcon>}
-      <StyledTabPaneText>{text}</StyledTabPaneText>
-      {iconAfter && <StyledTabPaneIcon>{iconAfter}</StyledTabPaneIcon>}
+    <Space {...rest} className={styles.tabPaneHead} gap="dependent" wrap="nowrap">
+      {iconBefore && <div className={styles.tabPaneIcon}>{iconBefore}</div>}
+      <Text type="BTM3" className={styles.tabPaneText}>{text}</Text>
+      {iconAfter && <div className={styles.tabPaneIcon}>{iconAfter}</div>}
       {infoTooltip && (
         <Tooltip text={infoTooltip}>
           <StatusInfoOutline
@@ -104,11 +73,11 @@ export const TabPaneHead: FC<TabPaneHeadProps> = ({
           />
         </Tooltip>
       )}
-      {number !== undefined && (<Badge count={number} showZero mode="neutral" />)}
+      {number !== undefined && (<Badge count={number} showZero mode="neutral" overflowCount={overflowCount} />)}
       {indicator && (
         <Indicator mode={indicatorMode ?? 'critical'} testId={`${testAttributes?.['data-testid'] ?? 'tabs'}-tab-indicator`} />
       )}
-    </StyledTabPaneHead>
+    </Space>
   )
 
   return disabledTooltip
@@ -120,8 +89,6 @@ export const TabPaneHead: FC<TabPaneHeadProps> = ({
     : tabPaneHead
 }
 
-Tabs.TabPaneHead = TabPaneHead
-
 export const GroupTabs: FC<GroupTabsProps> & GroupTabsVariants = ({ className, ...props }) => (
   <Tabs
     {...props}
@@ -132,23 +99,21 @@ export const GroupTabs: FC<GroupTabsProps> & GroupTabsVariants = ({ className, .
 
 GroupTabs.TabPaneHeader = GroupTabHeader
 
-const TabView: FC<TabsViewProps> = ({
-  cssConfig,
+export const Tabs: FC<TabsProps> & TabsVariants = ({
   tabPosition = 'top',
   destroyInactiveTabPane = false,
   children,
   activeKey,
   defaultActiveKey,
   onChange,
-  testId,
-  testAttributes,
   className,
   tabBarExtraContent,
   padding = false,
   noMargin = false,
-  ...props
-}: TabsViewProps) => {
-  const rootHashClass = useGlobalComponentStyles(cssConfig, getDropdownStyles, TabView)
+  theme,
+  ...rest
+}: TabsProps) => {
+  const { testAttributes, ...props } = useTestAttribute(rest)
 
   const tabsRef = useRef<HTMLDivElement>(null)
   const extraContentRef = useRef<HTMLDivElement>(null)
@@ -259,30 +224,51 @@ const TabView: FC<TabsViewProps> = ({
           tabBarExtraContentRight = tabBarExtraContent.right
         }
       } else {
-        tabBarExtraContentRight = tabBarExtraContent
+        tabBarExtraContentRight = tabBarExtraContent as ReactNode
       }
     } else {
       tabBarExtraContentRight = tabBarExtraContent
     }
   }
 
+  const hiddenTabKeys = new Set(dropdownItems.map(tab => tab.key))
+
+  const renderTabBar: NonNullable<React.ComponentProps<typeof AntdTabs>['renderTabBar']> = (barProps, DefaultTabBar) => (
+    <DefaultTabBar {...barProps}>
+      {(tab: ReactElement<{ className?: string }>) => {
+        if (tab.key === null) {
+          return <></>
+        }
+
+        return hiddenTabKeys.has(tab.key)
+          ? cloneElement(tab, {
+              className: cn(tab.props.className, styles.overflowed)
+            })
+          : tab
+      }}
+    </DefaultTabBar>
+  )
+
   return (
-    <TabsContext.Provider value={{ cssConfig, testAttributes }}>
-      <StyledTabsWrapper
+    <TabsContext.Provider value={{ testAttributes }}>
+      <div
         ref={tabsRef}
         className={cn(
-          className,
-          rootHashClass,
-          { 'with-padding': padding },
-          { 'no-margin': noMargin }
+          getClassNameWithTheme(className, theme),
+          styles.tabsWrapper,
+          {
+            'with-padding': padding,
+            'no-margin': noMargin,
+            [styles.selectedMoreButton]: isMoreButtonActive,
+            [styles.hideMoreButton]: !shouldShowMoreButton
+          }
         )}
-        cssConfig={cssConfig}
-        selectedMoreButton={isMoreButtonActive}
-        extraContentWidth={extraContentWidthWithGap}
-        shouldShowMoreButton={shouldShowMoreButton}
+        style={{
+          '--tabs-extra-content-width': `${extraContentWidthWithGap}px`
+        }}
       >
-        <StyledTabs
-          cssConfig={cssConfig}
+        <AntdTabs
+          className={styles.tabs}
           type="line"
           tabPosition={tabPosition}
           destroyInactiveTabPane={destroyInactiveTabPane}
@@ -290,21 +276,27 @@ const TabView: FC<TabsViewProps> = ({
           tabBarExtraContent={tabBarExtraContentLeft}
           activeKey={activeTabKey as string}
           onChange={onTabChange}
-          hiddenTabsLength={existingTabs.length - (lastFittingItemIndex)}
+          renderTabBar={renderTabBar}
           {...testAttributes}
         >
           {extractTabPanes(existingTabs)}
-        </StyledTabs>
-        <StyledExtraContent ref={extraContentRef} className="extraContent" >
+        </AntdTabs>
+        <div
+          ref={extraContentRef}
+          className="extraContent"
+        >
           {tabBarExtraContentRight}
-        </StyledExtraContent>
+        </div>
         <TabsDropdown
           activeKey={activeTabKey}
-          className={rootHashClass}
+          className={getClassNameWithTheme(theme)}
           tabs={dropdownItems}
           onChange={onTabChange}
         />
-      </StyledTabsWrapper>
+      </div>
     </TabsContext.Provider>
   )
 }
+
+Tabs.TabPane = AntdTabs.TabPane
+Tabs.TabPaneHead = TabPaneHead

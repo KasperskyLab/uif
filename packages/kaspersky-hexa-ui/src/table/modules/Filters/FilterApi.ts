@@ -6,6 +6,7 @@ import { getEnumOptionLabel } from '../ToolbarIntegration/FilterItems'
 
 import { FiltersStateManager, FiltersStateManagerConstructor } from './FiltersStateManager'
 import {
+  getPresetFilters,
   isEmptyValue,
   isFilterConfig,
   isFilterFromColumn,
@@ -13,7 +14,8 @@ import {
   isSidebarFilter,
   parseDate,
   parseEnumValue,
-  prefix
+  prefix,
+  restoreColumnFilters
 } from './helpers'
 import { prepareFilters } from './prepareFilters'
 import {
@@ -24,7 +26,8 @@ import {
   FilterIsMatchProps,
   FilterOperation,
   FilterType,
-  TableCustomFilterFunction
+  TableCustomFilterFunction,
+  UnitedFilter
 } from './types'
 
 type FilterApiConstructor<T extends TableRecord = TableRecord> = FiltersStateManagerConstructor & {
@@ -76,6 +79,20 @@ export class FilterApi<T extends TableRecord = TableRecord> extends FiltersState
     }
 
     return rows.filter((row) => this.rowMatchesGroup(row, this.rootGroup))
+  }
+
+  public setPresetFilters (filters: UnitedFilter<T>[], columns: TableColumn<T>[]) {
+    const presetFilters = getPresetFilters(filters)
+
+    this.setExternalSidebarFilters(presetFilters.filter(isSidebarFilter))
+
+    const presetColumnFilters = presetFilters.filter(item => isFilterFromColumn(item, false))
+
+    columns.forEach(column => {
+      const columnFilters = presetColumnFilters.filter(filter => filter.name === column.key)
+
+      this.setExternalFilters(restoreColumnFilters(columnFilters, column), `column.${column.key}`)
+    })
   }
 
   private filterRowsWithCustomFunction (rows: T[]): T[] {

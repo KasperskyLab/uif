@@ -1,60 +1,25 @@
-import { Focus } from '@design-system/tokens/focus'
 import { Size, Theme } from '@design-system/types'
-import { TestingProps, ToViewProps } from '@helpers/typesHelpers'
+import { TestingProps } from '@helpers/typesHelpers'
 import { ReactNode } from 'react'
 
-export type SegmentedButtonToViewProps<T> = ToViewProps<T, SegmentedButtonCssConfig, SegmentedButtonThemeProps>
-
-// Styles
 export const segmentedButtonSize = [Size.Medium as string, Size.Large as string] as const
 export type SegmentedButtonSize = typeof segmentedButtonSize[number]
-
-export type SegmentedButtonSizeConfig = {
-  padding?: string,
-  height?: string,
-  borderRadius?: string,
-  minWidth?: string
-}
 
 export type SegmentedButtonMode =
   'grey' | 'red' | 'orange' | 'yellow' | 'grass' | 'emerald' | 'marengo' | 'marina' | 'purple' | 'violet'
 
-type StateProps = {
-  background?: string,
-  color?: string,
-  border?: string
-}
-
-type CheckedUncheckedProps = {
-  enabled?: StateProps,
-  hover?: StateProps,
-  active?: StateProps,
-  disabled?: StateProps
-}
-
-export type SegmentedButtonColorConfig = Focus & {
-  checked?: CheckedUncheckedProps,
-  unchecked?: CheckedUncheckedProps
-}
-
-export type SegmentedButtonCssConfig = SegmentedButtonSizeConfig & SegmentedButtonColorConfig
-
-// Helpers
-export type SegmentedButtonThemeProps = {
-  /** @deprecated Not used, always defaults to marina */
-  mode?: SegmentedButtonMode,
-  /** Size */
-  size?: SegmentedButtonSize,
-  /** Custom theme */
-  theme?: Theme
-}
 /** @deprecated checkbox is deprecated, use ToggleButtonGroup instead. Radio button is used by default */
 export type SegmentedButtonType = 'checkbox' | 'radio'
 
 export type SegmentedButtonItemClickFunc = (handledValue: string, selectedValues: string[]) => void
 
-// SegmentedButton Props
 export type SegmentedButtonProps = {
+  /** @deprecated Not used, always defaults to marina */
+  mode?: SegmentedButtonMode,
+  /** Size */
+  size?: SegmentedButtonSize,
+  /** Custom theme */
+  theme?: Theme,
   /** @deprecated Checkbox or radio behavior the default is radio if checkbox behavior is needed,
   * use ToggleButtonGroup
   */
@@ -72,10 +37,12 @@ export type SegmentedButtonProps = {
   /** Custom class name of the container */
   className?: string,
   style?: React.CSSProperties
-} & SegmentedButtonThemeProps & TestingProps
+} & TestingProps
 
-// SegmentedButtonItem Props
 export type SegmentedButtonOption = {
+  /** Unique input ID. Defaults to an ID derived from the group and option value. */
+  id?: string,
+  /** Unique within the group. */
   value: string,
   text?: ReactNode,
   className?: string,
@@ -94,7 +61,7 @@ export type SegmentedButtonItemProps = SegmentedButtonOptionMapped & {
   type: SegmentedButtonType,
   name?: string,
   selectedValues: string[],
+  size?: SegmentedButtonSize,
+  theme?: Theme,
   onChange: SegmentedButtonItemClickFunc
-} & Omit<SegmentedButtonThemeProps, 'mode'>
-
-export type SegmentedButtonItemViewProps = SegmentedButtonToViewProps<SegmentedButtonItemProps>
+}

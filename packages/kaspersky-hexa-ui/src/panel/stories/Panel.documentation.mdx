@@ -1,0 +1,781 @@
+import React from 'react'
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  AutodocArgsTable,
+  buildPresentationOnlyRows,
+  ComponentChangelog,
+  DocExampleBlock,
+  DocPageHeader,
+  DocPageLayout,
+  DocumentationArgsTable,
+  DocumentationTabs as Tabs
+} from '@sb/components/Documentation'
+import { ActionButton } from '@src/action-button'
+import { Text } from '@src/typography'
+import { Menu3 } from '@kaspersky/hexa-ui-icons/16'
+
+import MetaData from '../__meta__/meta.json'
+import { Panel } from '../index'
+import * as PanelStories from './Panel.stories'
+import {
+  OtherArea,
+  PanelsCol,
+  PanelsLayout,
+  storySettings
+} from './PanelStoryLayout'
+import {
+  panelDesignPropPresentation,
+  panelHeaderDesignPropPresentation
+} from './Panel.design.properties'
+
+export const PanelDemo = ({ children, vertical = false }) => (
+  <PanelsLayout
+    style={{
+      width: '100%',
+      height: vertical ? 360 : 280,
+      minHeight: 0
+    }}
+  >
+    {vertical ? (
+      <PanelsCol
+        style={{
+          width: '100%',
+          minWidth: 0,
+          minHeight: 0
+        }}
+      >
+        {children}
+      </PanelsCol>
+    ) : children}
+  </PanelsLayout>
+)
+
+{/* При замене старой страницы Docs в Panel.stories.tsx отключается autodocs.
+    Окружение примеров взято из PanelStoryLayout, как в существующих stories.
+    Новые состояния сворачивания и скрытия зон описаны как целевое поведение.
+    Живые примеры новых состояний подключаются после реализации их API.
+*/}
+
+<Meta of={PanelStories} name="Docs" />
+
+<DocPageLayout>
+
+<DocPageHeader title="Panel" checkUIF/>
+
+<Tabs>
+
+<Tabs.TabPane tab="Описание" key="description">
+
+<DocExampleBlock
+  description="**Panel** — дополнительная область интерфейса для навигации, настроек, фильтров или сведений об объекте. Панель размещается рядом с основным содержимым, чтобы с обеими областями можно было работать одновременно."
+/>
+
+<DocExampleBlock
+  title="Когда использовать"
+  titleSize="H4"
+  description="**Panel** используется, когда:
+
+- навигация или фильтры должны оставаться рядом с основным содержимым;
+- сведения о выбранном объекте должны просматриваться без перехода на другую страницу;
+- пользователю требуется изменение размера дополнительной области в зависимости от задачи;
+- вспомогательное содержимое требуется разделить на две самостоятельные зоны.
+
+Размер панелей в примере изменяется перетаскиванием границ рядом с центральной областью."
+  previewGap={24}
+  codeBlock="hidden"
+  scope={{
+    React,
+    Panel,
+    PanelsLayout,
+    PanelsCol,
+    OtherArea
+  }}
+  code={`
+<PanelsLayout style={{ height: 480 }}>
+  <Panel
+    title="Панель слева"
+    titleSize="small"
+    open
+    closable={false}
+    resizable
+    resizeHandle="right"
+    initialSize={220}
+    minimizable={true}
+  >
+    Содержимое левой панели
+  </Panel>
+
+  <PanelsCol>
+    <OtherArea>
+      Основная рабочая область
+    </OtherArea>
+
+    <Panel
+      title="Панель снизу"
+      titleSize="small"
+      padding="medium"
+      open
+      closable={false}
+      resizable
+      resizeHandle="top"
+      initialSize={200}
+    >
+      Содержимое нижней панели
+    </Panel>
+  </PanelsCol>
+
+  <Panel
+    title="Панель справа"
+    titleSize="small"
+    padding="medium"
+    open
+    closable={false}
+    resizable
+    resizeHandle="left"
+    initialSize={220}
+  >
+    Содержимое правой панели
+  </Panel>
+</PanelsLayout>
+`}
+/>
+
+<DocExampleBlock
+  title="Когда не использовать"
+  titleSize="H4"
+  description="**Panel** не используется для коротких уведомлений о результате действия. Для этого выбирается компонент уведомления.
+
+Для временного содержимого поверх страницы выбирается компонент с оверлейным отображением.
+
+Если содержимое относится к основному потоку страницы и не требует отдельного управления, используется обычная компоновка."
+/>
+
+<DocExampleBlock
+  title="Правила выбора вариантов"
+  titleSize="H4"
+  description="Панель размещается слева, справа или снизу относительно основной рабочей области.
+
+Изменение размера включается, когда пользователю требуется перераспределение пространства между областями. Сворачивание используется для временного освобождения рабочей области."
+/>
+
+<div>
+  <DocExampleBlock
+    title="Размещение слева"
+    titleSize="H5"
+  />
+</div>
+
+<DocExampleBlock
+  previewGap={24}
+  codeBlock="hidden"
+  scope={{ React, Panel, PanelDemo, OtherArea, Text, storySettings }}
+  code={`
+<PanelDemo>
+  <Panel
+    {...storySettings.args}
+    title="Панель слева"
+    titleSize="small"
+    padding="medium"
+    open
+    closable={false}
+    resizable
+    resizeHandle="right"
+    initialSize={280}
+  >
+    <Text>Содержимое панели</Text>
+  </Panel>
+
+  <OtherArea>
+    <Text>Основная рабочая область</Text>
+  </OtherArea>
+</PanelDemo>
+`}
+/>
+
+<div>
+  <DocExampleBlock
+    title="Размещение справа"
+    titleSize="H5"
+  />
+</div>
+
+<DocExampleBlock
+  previewGap={24}
+  codeBlock="hidden"
+  scope={{ React, Panel, PanelDemo, OtherArea, Text, storySettings }}
+  code={`
+<PanelDemo>
+  <OtherArea>
+    <Text>Основная рабочая область</Text>
+  </OtherArea>
+
+  <Panel
+    {...storySettings.args}
+    title="Панель справа"
+    titleSize="small"
+    padding="medium"
+    open
+    closable={false}
+    resizable
+    resizeHandle="left"
+    initialSize={280}
+  >
+    <Text>Содержимое панели</Text>
+  </Panel>
+</PanelDemo>
+`}
+/>
+
+<div>
+  <DocExampleBlock
+    title="Размещение снизу"
+    titleSize="H5"
+  />
+</div>
+
+<DocExampleBlock
+  previewGap={24}
+  codeBlock="hidden"
+  scope={{ React, Panel, PanelDemo, OtherArea, Text, storySettings }}
+  code={`
+<PanelDemo vertical>
+  <OtherArea>
+    <Text>Основная рабочая область</Text>
+  </OtherArea>
+
+  <Panel
+    {...storySettings.args}
+    title="Панель снизу"
+    titleSize="small"
+    padding="medium"
+    open
+    closable={false}
+    resizable
+    resizeHandle="top"
+    initialSize={200}
+  >
+    <Text>Содержимое панели</Text>
+  </Panel>
+</PanelDemo>
+`}
+/>
+
+<DocExampleBlock
+  title="Поведение и состояния"
+  titleSize="H4"
+  description="Размер панели изменяется перетаскиванием границы с соседней областью.
+
+При поддержке сворачивания кнопка управления постоянно отображается в заголовке и остаётся доступной в компактном состоянии. По повторному нажатию восстанавливается размер до сворачивания.
+
+При закрытии панель скрывается целиком. Для повторного открытия предусматривается отдельное управление в интерфейсе."
+/>
+
+<DocExampleBlock
+  title="Размещение и композиция"
+  titleSize="H4"
+  description="Панель размещается слева, справа или снизу относительно основной рабочей области.
+
+При разделении на две зоны пространство первоначально распределяется поровну. Размеры зон изменяются перетаскиванием разделителя, выбранное соотношение сохраняется.
+
+Прокрутка и взаимодействие с содержимым каждой зоны выполняются независимо. При скрытии одной зоны оставшейся зоной заполняется всё доступное пространство. При возвращении скрытой зоны снова отображаются обе области."
+/>
+
+<DocExampleBlock
+  title="Контент"
+  titleSize="H4"
+  description="В заголовке размещаются название области и действия, которые к ней относятся. Основное содержимое выбирается по задаче: навигация, фильтры, настройки или сведения об объекте.
+
+Дополнительные действия и информация могут размещаться в нижней части панели. При разделении на две зоны содержимое каждой задаётся отдельно.
+
+В свернутом состоянии отображаются только элементы, предусмотренные для компактного представления."
+/>
+
+<DocExampleBlock
+  title="Ограничения и пограничные сценарии"
+  titleSize="H4"
+  description="При поддержке сворачивания заголовок и кнопка сворачивания остаются доступными постоянно.
+
+При уменьшении панели ниже минимального развернутого размера выполняется переход в компактное состояние. При растягивании из компактного состояния сначала восстанавливается минимальный развернутый размер."
+/>
+
+</Tabs.TabPane>
+
+<Tabs.TabPane tab="Структура" key="composition">
+
+<DocExampleBlock
+  description="В разделе описываются содержимое, внешний вид и поведение панели. Для каждого свойства приводится отдельное описание. Типы, обработчики событий и служебные параметры доступны во вкладке Properties."
+/>
+
+<DocExampleBlock
+  title="title"
+  titleSize="H4"
+  description="Через `title` задаётся текст заголовка панели."
+  previewGap={24}
+  scope={{ React, Panel, PanelsLayout, OtherArea, Text }}
+  code={`
+<PanelsLayout>
+  <Panel
+    title="Заголовок панели"
+    titleSize="small"
+    padding="medium"
+    open
+    closable={false}
+    resizable={false}
+    resizeHandle="right"
+    initialSize={280}
+  >
+    <Text>Содержимое панели</Text>
+  </Panel>
+
+  <OtherArea>
+    Основная рабочая область
+  </OtherArea>
+</PanelsLayout>
+`}
+/>
+
+<DocExampleBlock
+  title="titleSize"
+  titleSize="H4"
+  description="Через `titleSize` выбирается размер заголовка: `small`, `medium` или `large`. По умолчанию используется `large`."
+  previewGap={24}
+  scope={{ React, Panel, PanelsLayout, OtherArea, Text }}
+  code={`
+<div
+  style={{
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 24,
+    width: '100%'
+  }}
+>
+  {['small', 'medium', 'large'].map((titleSize) => (
+    <PanelsLayout key={titleSize}>
+      <Panel
+        title="Заголовок панели"
+        titleSize={titleSize}
+        padding="medium"
+        open
+        closable={false}
+        resizable={false}
+        resizeHandle="right"
+        initialSize={280}
+      >
+        <Text>Содержимое панели</Text>
+      </Panel>
+
+      <OtherArea>
+        {titleSize}
+      </OtherArea>
+    </PanelsLayout>
+  ))}
+</div>
+`}
+/>
+
+<DocExampleBlock
+  title="padding"
+  titleSize="H4"
+  description="Через `padding` выбираются внутренние отступы: `medium` или `large`. По умолчанию используется `large`."
+  previewGap={24}
+  scope={{ React, Panel, PanelsLayout, OtherArea, Text }}
+  code={`
+<div
+  style={{
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 24,
+    width: '100%'
+  }}
+>
+  {['medium', 'large'].map((padding) => (
+    <PanelsLayout key={padding}>
+      <Panel
+        title="Заголовок панели"
+        titleSize="small"
+        padding={padding}
+        open
+        closable={false}
+        resizeHandle="right"
+        initialSize={280}
+      >
+        <Text>Содержимое панели</Text>
+      </Panel>
+
+      <OtherArea>
+        {padding}
+      </OtherArea>
+    </PanelsLayout>
+  ))}
+</div>
+`}
+/>
+
+<DocExampleBlock
+  title="elementAfter"
+  titleSize="H4"
+  description="Через `elementAfter` после заголовка размещается дополнительный элемент."
+  previewGap={24}
+  scope={{ React, Panel, PanelsLayout, OtherArea, Text }}
+  code={`
+<PanelsLayout>
+  <Panel
+    title="Заголовок панели"
+    titleSize="small"
+    padding="medium"
+    open
+    closable={false}
+    resizeHandle="right"
+    initialSize={280}
+    elementAfter={<Text>Элемент</Text>}
+  >
+    <Text>Содержимое панели</Text>
+  </Panel>
+
+  <OtherArea>
+    Основная рабочая область
+  </OtherArea>
+</PanelsLayout>
+`}
+/>
+
+<DocExampleBlock
+  title="sectionBottom"
+  titleSize="H4"
+  description="Через `sectionBottom` задаётся содержимое дополнительной нижней области панели."
+  previewGap={24}
+  scope={{ React, Panel, PanelsLayout, OtherArea, Text }}
+  code={`
+<PanelsLayout>
+  <Panel
+    title="Заголовок панели"
+    titleSize="small"
+    padding="medium"
+    open
+    closable={false}
+    resizeHandle="right"
+    initialSize={280}
+    sectionBottom={<Text>Нижняя область</Text>}
+  >
+    <Text>Содержимое панели</Text>
+  </Panel>
+
+  <OtherArea>
+    Основная рабочая область
+  </OtherArea>
+</PanelsLayout>
+`}
+/>
+
+<DocExampleBlock
+  title="closable"
+  titleSize="H4"
+  description="Через `closable` задаётся наличие кнопки закрытия панели. При `true` кнопка отображается, при `false` — скрывается. По умолчанию используется `true`."
+  scope={{ React, Panel, PanelsLayout, OtherArea, Text }}
+  code={`
+<PanelsLayout>
+  <Panel
+    title="Заголовок панели"
+    titleSize="small"
+    padding="medium"
+    open
+    closable={true}
+    resizable={false}
+    resizeHandle="right"
+    initialSize={280}
+  >
+    <Text>Содержимое панели</Text>
+  </Panel>
+
+  <OtherArea>
+    Основная рабочая область
+  </OtherArea>
+</PanelsLayout>
+`}
+/>
+
+<DocExampleBlock
+  title="open"
+  titleSize="H4"
+  description="Через `open` управляется отображение панели: при `true` панель отображается, при `false` — скрывается. По умолчанию используется `true`."
+/>
+
+<DocExampleBlock
+  title="resizable"
+  titleSize="H4"
+  description="Через `resizable` включается изменение размера панели перетаскиванием границы. При `false` изменение размера отключается. По умолчанию используется `false`."
+  previewGap={24}
+  scope={{ React, Panel, PanelsLayout, OtherArea, Text }}
+  code={`
+<div
+  style={{
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 24,
+    width: '100%'
+  }}
+>
+  {<PanelsLayout key="titleSize">
+      <Panel
+        title="Заголовок панели"
+        titleSize="medium"
+        padding="medium"
+        open
+        closable={false}
+        resizable={true}
+        resizeHandle="right"
+        initialSize={280}
+      >
+        <Text>Содержимое панели</Text>
+      </Panel>
+
+      <OtherArea>
+      </OtherArea>
+    </PanelsLayout>}
+</div>
+`}
+/>
+
+<DocExampleBlock
+  title="resizeHandle"
+  titleSize="H4"
+  description="Через `resizeHandle` выбирается сторона изменения размера: `left`, `right`, `top` или `bottom`. По умолчанию используется `left`.
+
+Граница располагается со стороны соседней области. Свойство используется при включённом изменении размера панели."
+  previewGap={24}
+  scope={{ React, Panel, PanelsLayout, PanelsCol, OtherArea, Text }}
+  code={`
+<div
+  style={{
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 24,
+    width: '100%'
+  }}
+>
+  {<PanelsLayout key="titleSize">
+      <Panel
+        title="Заголовок панели"
+        titleSize="medium"
+        padding="medium"
+        open
+        closable={false}
+        resizable={true}
+        resizeHandle="right"
+        initialSize={280}
+      >
+        <Text>Содержимое панели</Text>
+      </Panel>
+
+      <OtherArea>
+      </OtherArea>
+      <Panel
+        title="Заголовок панели"
+        titleSize="medium"
+        padding="medium"
+        open
+        closable={false}
+        resizable={true}
+        resizeHandle="left"
+        initialSize={280}
+      >
+        <Text>Содержимое панели</Text>
+      </Panel>
+    </PanelsLayout>}
+</div>
+`}
+/>
+
+<DocExampleBlock
+  title="initialSize"
+  titleSize="H4"
+  description="Через `initialSize` задаётся начальный размер панели. В примере сравнивается начальная ширина **240 px** и **320 px**."
+  previewGap={24}
+  scope={{ React, Panel, PanelsLayout, OtherArea, Text }}
+  code={`
+<div
+  style={{
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 24,
+    width: '100%'
+  }}
+>
+  {[240, 320].map((initialSize) => (
+    <PanelsLayout key={initialSize}>
+      <Panel
+        title="Заголовок панели"
+        titleSize="small"
+        padding="medium"
+        open
+        closable={false}
+        resizeHandle="right"
+        initialSize={initialSize}
+      >
+        <Text>Содержимое панели</Text>
+      </Panel>
+
+      <OtherArea>
+        Начальный размер: {initialSize} px
+      </OtherArea>
+    </PanelsLayout>
+  ))}
+</div>
+`}
+/>
+
+<DocExampleBlock
+  title="parentLayout"
+  titleSize="H4"
+  description="Через `parentLayout` задаётся режим компоновки для дочерних панелей."
+  scope={{ React, Panel, PanelsLayout, OtherArea, Text }}
+  code={`
+<div
+  style={{
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 24,
+    width: '100%',
+    height: '500px'
+  }}
+>
+  {<PanelsLayout style={{ height: '500px' }}>
+    <Panel
+      style={{ height: '500px' }}
+      parentLayout={true}
+      resizeHandle="right"
+      closable={false}
+      resizable={true}
+    >
+      <Panel resizeHandle="bottom" title="Top" closable={false} resizable={true} initialSize={250}><Text>Содержимое панели 1</Text></Panel>
+      <Panel closable={false} title="Bottom" resizable={false}><Text>Содержимое панели 2</Text></Panel>
+    </Panel>
+    <OtherArea>
+      
+    </OtherArea>
+
+  </PanelsLayout>
+  }
+</div>
+`}
+/>
+
+<DocExampleBlock
+  title="minimizable"
+  titleSize="H4"
+  description="Кнопка `minimizable` используется для сворачивания и разворачивания панели. Кнопка обязательно отображается в Header и остаётся доступной в обоих состояниях.
+
+При разворачивании кнопкой восстанавливается размер, установленный до сворачивания."
+scope={{ React, Panel, PanelsLayout, OtherArea, Text, ActionButton }}
+  code={`
+function App() {
+  const [minimizedLeft, setMinimizedLeft] = React.useState(false)
+  
+  return (
+    <PanelsLayout style={{ height: '300px' }}>
+  <Panel
+    title="Заголовок панели"
+    titleSize="small"
+    resizable={true}
+    minimizable={true}
+    minimized={minimizedLeft}
+    resizeHandle="right"
+    sectionBottom={minimizedLeft && <ActionButton icon={<Menu3/>} />}
+    onMinimize={(value) => setMinimizedLeft(value)}
+  >
+  {!minimizedLeft && <Text>Содержимое панели</Text>}
+  </Panel>
+
+  <OtherArea>
+    Основная рабочая область
+  </OtherArea>
+</PanelsLayout>
+  )
+}
+
+render(<App />)
+`}
+/>
+
+<DocExampleBlock
+  title="minimized"
+  titleSize="H4"
+  description="Через `minimized` задаётся исходное состояние панели: `false` — развернутое, `true` — свернутое. Размер свернутой панели составляет **64 px** по соответствующей оси.
+
+При уменьшении панели с изменяемым размером ниже **200 px** выполняется сворачивание до **64 px**. Промежуточные размеры от **65 до 199 px** не используются. При растягивании из свернутого состояния сначала устанавливается **200 px**, после чего размер увеличивается дальше."
+scope={{ React, Panel, PanelsLayout, OtherArea, Text, ActionButton }}
+  code={`
+function App() {
+  const [minimizedLeft, setMinimizedLeft] = React.useState(true)
+  
+  return (
+    <PanelsLayout style={{ height: '300px' }}>
+  <Panel
+    title="Заголовок панели"
+    titleSize="small"
+    resizable={true}
+    minimizable={true}
+    minimized={minimizedLeft}
+    resizeHandle="right"
+    sectionBottom={minimizedLeft && <ActionButton icon={<Menu3/>} />}
+    onMinimize={(value) => setMinimizedLeft(value)}
+  >
+  {!minimizedLeft && <Text>Содержимое панели</Text>}
+  </Panel>
+
+  <OtherArea>
+    Основная рабочая область
+  </OtherArea>
+</PanelsLayout>
+  )
+}
+
+render(<App />)
+`}
+/>
+
+
+</Tabs.TabPane>
+
+<Tabs.TabPane tab="Properties" key="properties">
+
+<AutodocArgsTable components={Panel} />
+
+{/* Таблица строится по текущему компоненту. После изменения PanelProps
+    необходимо проверить появление новых свойств и их описаний в таблице.
+    Не добавлять вручную неподтверждённые типы или значения по умолчанию.
+*/}
+
+</Tabs.TabPane>
+
+<Tabs.TabPane tab="Дизайн" key="design">
+
+<DocExampleBlock
+  title="Компонент в Pixso"
+  titleSize="H5"
+  description={`[Открыть компонент в Pixso](${MetaData.pixsoView})`}
+/>
+
+<DocumentationArgsTable
+  rows={buildPresentationOnlyRows(panelDesignPropPresentation)}
+/>
+
+<div style={{ paddingTop: 48 }}>
+  <DocExampleBlock
+    title="Header"
+    titleSize="H4"
+  />
+</div>
+
+<DocumentationArgsTable
+  rows={buildPresentationOnlyRows(panelHeaderDesignPropPresentation)}
+/>
+
+</Tabs.TabPane>
+
+  <Tabs.TabPane tab="Изменения" key="changelog">
+    <ComponentChangelog component="Panel" />
+  </Tabs.TabPane>
+</Tabs>
+
+</DocPageLayout>

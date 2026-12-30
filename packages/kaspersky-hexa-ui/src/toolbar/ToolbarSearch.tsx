@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 export const ToolbarSearch: FC<SearchProps> = (props: SearchProps) => {
   const {
     value,
-    placeholder = 'search.dotted',
+    placeholder,
     dropdownOverlay,
     children,
     onClearClick,
@@ -28,7 +28,7 @@ export const ToolbarSearch: FC<SearchProps> = (props: SearchProps) => {
   const useV3TestId = useTableContext(state => state.useV3TestId)
 
   const { t } = useTranslation()
-  const localizedPlaceholder = t(placeholder)
+  const localizedPlaceholder = placeholder ?? t('search.dotted') ?? undefined
   const backgroundIndicator = 'var(--toolbar--bg)'
 
   const toggleButton = (

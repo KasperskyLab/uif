@@ -18,35 +18,32 @@ export const useIntersectionChildren = (
   delay: number = 150
 ): number | undefined => {
   const { isRtl } = useBodyDirection()
-
-  const { left: containerStart, right: containerEnd, width: containerWidth } =
-    useResizeObserver(ref, delay) ?? { left: 0, right: 0, width: 0 }
-
-  const hasOverflow = (el: Element, padding: number, wrapperEdge: number) =>
-    isRtl
-      ? el.getBoundingClientRect().left - padding < wrapperEdge
-      : el.getBoundingClientRect().right + padding > wrapperEdge
-
-  const wrapperEdge = isRtl ? containerStart : containerEnd
+  const observedRect = useResizeObserver(ref, delay)
 
   return useMemo<number | undefined>(() => {
-    if (!ref.current) {
+    if (!ref.current || !observedRect) {
       return undefined
     }
 
     const wrapper = wrapperQuerySelector ? ref.current.querySelector(wrapperQuerySelector) : ref.current
     if (!wrapper) return undefined
 
+    const containerRect = ref.current.getBoundingClientRect()
     const children = Array.from(wrapper.children)
-    const overflowIdx = children.findIndex(child => hasOverflow(child, padding, wrapperEdge))
+
+    const overflowIdx = children.findIndex(child => {
+      const rect = child.getBoundingClientRect()
+
+      return isRtl
+        ? rect.left - padding < containerRect.left
+        : rect.right + padding > containerRect.right
+    })
 
     if (overflowIdx === -1) return undefined
 
     return Math.max(overflowIdx - 1, 0)
   }, [
-    containerStart,
-    containerEnd,
-    containerWidth,
+    observedRect,
     ref,
     padding,
     renderCounter,

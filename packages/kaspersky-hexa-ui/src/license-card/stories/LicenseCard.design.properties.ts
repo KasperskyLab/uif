@@ -1,14 +1,14 @@
 import type { PropPresentationMap } from '@sb/components/Documentation'
 
-// Источник: 
+// Источник:
 export const licenseCardDesignPropPresentation: PropPresentationMap = {
   mode: {
     description: 'Статус лицензии: влияет на цветовое оформление карточки',
-    type: 'valid | finished | expired | expiresSoon | warning'
+    type: 'valid | finished | expired | expiresSoon | warning | notActivated'
   }
 }
 
-// Источник: 
+// Источник:
 export const licenseCardContentDesignPropPresentation: PropPresentationMap = {
   compact: {
     description: 'Компактный режим отображения карточки',

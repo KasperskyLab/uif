@@ -12,6 +12,7 @@ export const defaultArgs = {
   number: 'EB29584F-A5C7-4510-9B8B-01A6FA952B95',
   expirationDate: new Date('2025-03-01'),
   activationDate: new Date('2023-03-01'),
+  activationEndDate: new Date('2023-03-01'),
   term: 730,
   daysRemaining: 340,
   statusSection: true,

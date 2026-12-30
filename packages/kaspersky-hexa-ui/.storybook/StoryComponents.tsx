@@ -4,6 +4,7 @@ import React, { FC } from 'react'
 import styled from 'styled-components'
 
 type StoryProps = {
+  children?: React.ReactNode,
   style?: React.CSSProperties,
   vertical?: boolean,
   horizontalWidth?: string

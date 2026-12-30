@@ -1,6 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import React from 'react'
-import { act } from 'react-dom/test-utils'
 
 import { Placeholder } from '@kaspersky/hexa-ui-icons/16'
 
@@ -65,6 +64,7 @@ describe('Chip', () => {
   test('should be disabled with disabled prop', () => {
     render(<DefaultChip disabled />)
     expect(getChip()).toHaveAttribute('disabled')
+    expect(getChip().querySelector('.ant-tag-close-icon')).toBeNull()
   })
 
   // Codium AI

@@ -1,3 +1,4 @@
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import { showDeprecationWarn } from '@helpers/showDeprecationWarn'
 import { ActionButton } from '@src/action-button'
@@ -6,55 +7,45 @@ import { Space } from '@src/space'
 import { Text } from '@src/typography'
 import cn from 'classnames'
 import React, { FC, useState } from 'react'
-import styled from 'styled-components'
 
-import {
-  ArrowDown1,
-  StatusDangerOutline1,
-  StatusInfoOutline,
-  StatusOkOutline,
-  StatusWarningOutline
-} from '@kaspersky/hexa-ui-icons/16'
+import { ArrowDown1 } from '@kaspersky/hexa-ui-icons/16'
 
-import { IconStyled, sectionMessageCss, SpaceBox } from './sectionMessageCss'
-import { SectionMessageMode, sectionMessageModes, SectionMessageProps, SectionMessageViewProps } from './types'
-import { useThemedSectionMessage } from './useThemedSectionMessage'
+import styles from './SectionMessage.module.scss'
+import { sectionMessageModes, SectionMessageProps } from './types'
 
-const IconInfoMap: { [key in SectionMessageMode]: FC } = {
-  error: () => <StatusDangerOutline1 data-component-id="icon-error" />,
-  warning: () => <StatusWarningOutline data-component-id="icon-warning" />,
-  success: () => <StatusOkOutline data-component-id="icon-success" />,
-  info: () => <StatusInfoOutline data-component-id="icon-info" />
-}
+export const SectionMessage: FC<SectionMessageProps> = ({
+  mode: rawMode = 'info',
+  closable = true,
+  defaultExpanded = true,
+  className,
+  theme,
+  title,
+  children,
+  actions,
+  expandable,
+  width,
+  style,
+  klId,
+  testId,
+  ...props
+}) => {
+  const { testAttributes } = useTestAttribute({ ...props, testId, klId })
+  const mode = React.useMemo(() => {
+    if (!sectionMessageModes.includes(rawMode)) {
+      showDeprecationWarn('mode', rawMode)
+      return 'info'
+    }
 
-const StyledSectionMessage = styled.div.withConfig({
-  shouldForwardProp: (prop) => !['cssConfig'].includes(prop)
-})`
-  ${sectionMessageCss}
-`
-
-export const SectionMessage: FC<SectionMessageProps> = (rawProps: SectionMessageProps) => {
-  const { mode = 'info', ...notDeprecatedProps } = rawProps
-
-  let notDeprecatedMode = mode
-  if (!sectionMessageModes.includes(mode)) {
-    notDeprecatedMode = 'info'
-    showDeprecationWarn('mode', mode)
-  }
-
-  const props = useThemedSectionMessage({ ...notDeprecatedProps, mode: notDeprecatedMode })
-  const { testAttributes } = useTestAttribute(props)
-  return <SectionMessageView testAttributes={testAttributes} {...props} />
-}
-
-const SectionMessageView: FC<SectionMessageViewProps> = (props: SectionMessageViewProps) => {
-  const { mode, title, children, cssConfig } = props
-  const { klId, testId, actions, expandable, closable = true, testAttributes, defaultExpanded = true, ...forwardedProps } = props
+    return rawMode
+  }, [rawMode])
 
   const [visibility, setVisibility] = useState(true)
   const [visibilityContent, setVisibilityContent] = useState(defaultExpanded)
 
-  const IconComponent = IconInfoMap[mode as SectionMessageMode]
+  const collapsed = !visibilityContent
+  const hasContent = Boolean(children || actions)
+  const showContent = hasContent && (!collapsed || !title)
+  const fadedContent = collapsed && !title
 
   const closeNotification = () => {
     if (props.onClose) props.onClose()
@@ -64,30 +55,41 @@ const SectionMessageView: FC<SectionMessageViewProps> = (props: SectionMessageVi
   return (
     <>
       {visibility && (
-        <StyledSectionMessage {...testAttributes} {...forwardedProps}>
-          <IconStyled cssConfig={cssConfig}>
-            <IconComponent />
-          </IconStyled>
-          <SpaceBox
-            gap={8}
+        <div
+          {...testAttributes}
+          {...props}
+          className={cn(
+            getClassNameWithTheme(className, theme),
+            styles.sectionMessage,
+            styles[mode],
+            collapsed && styles.collapsed
+          )}
+          style={width ? { ...style, '--section_message--width': `${width}px` } : style}
+        >
+          <Space
+            gap="dependent"
             direction="vertical"
             align="flex-start"
+            width="100%"
+            className={styles.spaceBox}
           >
             {title && (
-              <Text testId="alert-title" klId="alert-title" type="H6">
+              <Text testId="alert-title" klId="alert-title" type="H6" className={styles.title}>
                 {title}
               </Text>
             )}
-            {visibilityContent && (children || actions) && (
-              <SpaceBox
-                gap={16}
+            {showContent && (
+              <Space
+                gap="related"
                 direction="vertical"
                 align="flex-start"
                 testId="alert-content"
+                width="100%"
+                className={cn(styles.spaceBox, fadedContent && styles.fadedContent)}
               >
                 {children}
                 {actions && (
-                  <Space gap={16} direction="horizontal">
+                  <Space direction="horizontal" className={styles.actions}>
                     {actions.FIRST_ACTION && (
                       <Link
                         {...actions.FIRST_ACTION}
@@ -104,20 +106,27 @@ const SectionMessageView: FC<SectionMessageViewProps> = (props: SectionMessageVi
                     )}
                   </Space>
                 )}
-              </SpaceBox>
+              </Space>
             )
             }
-          </SpaceBox>
+          </Space>
           {expandable && (
             <ActionButton
-              icon={<ArrowDown1 className={cn(!visibilityContent && 'rotated-icon')} />}
-              onClick={() => setVisibilityContent(!visibilityContent)}
+              className={cn(title && styles.shouldTranslateIcon)}
+              icon={<ArrowDown1 className={cn(collapsed && styles.expandIconRotated)} />}
+              onClick={() => setVisibilityContent(collapsed)}
               klId={`${klId}-section-message-expansion-icon`}
               testId={`${testId}-section-message-expansion-icon`}
             />
           )}
           {closable && (
-            <div className="hexa-ui-section-message-close-container">
+            <div
+              className={cn(
+                'hexa-ui-section-message-close-container',
+                styles.closeIconWraper,
+                title && styles.shouldTranslateIcon
+              )}
+            >
               <ActionButton
                 onClick={() => closeNotification()}
                 klId={`${klId}-section-message-close-icon`}
@@ -126,7 +135,7 @@ const SectionMessageView: FC<SectionMessageViewProps> = (props: SectionMessageVi
               />
             </div>
           )}
-        </StyledSectionMessage>
+        </div>
       )
       }
     </>

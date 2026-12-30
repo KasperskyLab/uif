@@ -96,9 +96,10 @@ describe('TenantFilter', () => {
 
   const clickOnNodeCheckbox = async (container: HTMLElement, id: string) => {
     const checkbox = container.querySelector(`[data-testid="test-id-${id}"] > .ant-tree-checkbox`) as HTMLElement
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
 
-    await userEvent.click(checkbox)
-    act(() => {
+    await act(async () => {
+      await user.click(checkbox)
       jest.advanceTimersByTime(5000)
     })
   }
@@ -127,8 +128,8 @@ describe('TenantFilter', () => {
 
     await clickOnNodeCheckbox(container, '0-0-0-0')
 
-    expect(applyHandler).toBeCalledTimes(1)
-    expect(applyHandler).toBeCalledWith(['0-0-0-0'])
+    expect(applyHandler).toHaveBeenCalledTimes(1)
+    expect(applyHandler).toHaveBeenCalledWith(['0-0-0-0'])
   })
 
   it('should check multiple nodes', async () => {
@@ -137,8 +138,8 @@ describe('TenantFilter', () => {
 
     await clickOnNodeCheckbox(container, '0-0-0')
 
-    expect(applyHandler).toBeCalledTimes(1)
-    expect(applyHandler).toBeCalledWith(['0-0-0', '0-0-0-0', '0-0-0-1'])
+    expect(applyHandler).toHaveBeenCalledTimes(1)
+    expect(applyHandler).toHaveBeenCalledWith(['0-0-0', '0-0-0-0', '0-0-0-1'])
   })
 
   it('should uncheck multiple nodes', async () => {
@@ -148,7 +149,7 @@ describe('TenantFilter', () => {
     await clickOnNodeCheckbox(container, '0-0')
     await clickOnNodeCheckbox(container, '0-0-0')
 
-    expect(applyHandler).toBeCalledWith(['0-0', '0-0-1', '0-0-1-0', '0-0-1-1'])
+    expect(applyHandler).toHaveBeenCalledWith(['0-0', '0-0-1', '0-0-1-0', '0-0-1-1'])
   })
 
   it('should not uncheck parent node', async () => {
@@ -159,6 +160,6 @@ describe('TenantFilter', () => {
     await clickOnNodeCheckbox(container, '0-0-0-0')
     await clickOnNodeCheckbox(container, '0-0-0-1')
 
-    expect(applyHandler).toBeCalledWith(['0-0-0'])
+    expect(applyHandler).toHaveBeenCalledWith(['0-0-0'])
   })
 })

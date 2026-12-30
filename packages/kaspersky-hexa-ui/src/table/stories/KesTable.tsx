@@ -30,7 +30,7 @@ export const KesTable: Story = {
         dataIndex: 'name'
       },
       {
-        title: 'table.column2.name',
+        title: 'Second column',
         key: 'status',
         dataIndex: 'status',
         render: (value: boolean, record: { [key: string]: unknown }) => {
@@ -53,7 +53,7 @@ export const KesTable: Story = {
         }
       },
       {
-        title: 'table.column2.name',
+        title: 'Second column',
         key: 'status',
         dataIndex: 'status',
         render: (value: boolean, record: { [key: string]: unknown }) => {

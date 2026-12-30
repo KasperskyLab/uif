@@ -4,7 +4,12 @@ import merge from 'lodash/merge'
 import { v4 as uuid } from 'uuid'
 
 import { EnumFilterType, TableColumn, TableRecord } from '../../types'
-import { isFilterConfig, isFilterFromColumn, isGroup, resolveEnumOptions } from '../Filters/helpers'
+import {
+  isFilterConfig,
+  isFilterFromColumn,
+  isGroup,
+  resolveInitialEnumOptions
+} from '../Filters/helpers'
 import {
   ActiveFilter,
   DateRangeFilter,
@@ -79,11 +84,18 @@ export const getNewFilter = async <T extends TableRecord = TableRecord>(
     resultFilter.condition = operations[0].operation
   }
 
+  const units = column.filterType?.type === FilterType.Number ? column.filterType.units : undefined
+
   switch (resultFilter.type) {
     case FilterType.Enum: {
       const enumFilter = resultFilter as EnumFilter & { id: string }
-      const getter = resultAttribute?.filter?.getAvailableOptions || (column.filterType as EnumFilterType)?.getAvailableOptions
-      const availableOptions = await resolveEnumOptions(getter, undefined, column.key)
+      const enumFilterType = column.filterType as EnumFilterType | undefined
+
+      const getter = resultAttribute?.filter?.getAvailableOptions || enumFilterType?.getAvailableOptions
+      const availableOptions = await resolveInitialEnumOptions({
+        getAvailableOptions: getter,
+        search: enumFilterType?.search
+      }, column.key)
       const firstOption = availableOptions?.[0]
       const defaultEnumValue = firstOption?.options?.length ? firstOption.options[0] : firstOption
 
@@ -114,7 +126,8 @@ export const getNewFilter = async <T extends TableRecord = TableRecord>(
       return {
         ...resultFilter,
         type: FilterType.Number,
-        value: null
+        value: null,
+        unit: units?.options[0]?.value
       } as FilterConfigInternal
     case FilterType.Text:
     default:

@@ -22,7 +22,7 @@ const ActionCell = styled.a`
 const columns = [
   ...basicTwoColumns,
   {
-    title: 'table.column3.name',
+    title: 'Third column',
     dataIndex: 'actions',
     key: 'actions',
     width: 200,

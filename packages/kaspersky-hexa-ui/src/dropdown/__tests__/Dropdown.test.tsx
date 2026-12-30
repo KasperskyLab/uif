@@ -61,7 +61,7 @@ const getDropdownAfterAction = async (
   klId = defaultProps.klId
 ) => {
   await act(async () => {
-    TRIGGER_TO_USER_EVENT[trigger](getDropdownButton())
+    await TRIGGER_TO_USER_EVENT[trigger](getDropdownButton())
   })
   return getDropdown(klId)
 }
@@ -172,9 +172,9 @@ describe('Dropdown', () => {
   it('should handle rapid open/close actions', async () => {
     render(<DefaultDropdown />)
     await act(async () => {
-      userEvent.click(getDropdownButton())
-      userEvent.click(getDropdownButton())
-      userEvent.click(getDropdownButton())
+      await userEvent.click(getDropdownButton())
+      await userEvent.click(getDropdownButton())
+      await userEvent.click(getDropdownButton())
     })
     expect(await getDropdown()).toBeInTheDocument()
   })
@@ -185,5 +185,30 @@ describe('Dropdown', () => {
     await getDropdownAfterAction('click')
     const firstItem = document.querySelector('.ant-dropdown:not(.ant-dropdown-hidden) li')?.firstChild as HTMLElement
     expect(document.activeElement).not.toBe(firstItem)
+  })
+
+  describe('closeOnSelect', () => {
+    it('should close the dropdown on item select by default', async () => {
+      const onVisibleChange = jest.fn()
+      render(<DefaultDropdown onVisibleChange={onVisibleChange} />)
+      await getDropdownAfterAction('click')
+
+      await act(async () => { await userEvent.click(document.querySelector('[data-testid="second-item"]')!) })
+
+      expect(onVisibleChange).toHaveBeenLastCalledWith(false)
+    })
+
+    it('should keep the dropdown open on item select when closeOnSelect is false', async () => {
+      const onVisibleChange = jest.fn()
+      const onOverlaySelect = jest.fn()
+      render(<DefaultDropdown closeOnSelect={false} onVisibleChange={onVisibleChange} onOverlaySelect={onOverlaySelect} />)
+      await getDropdownAfterAction('click')
+
+      await act(async () => { await userEvent.click(document.querySelector('[data-testid="second-item"]')!) })
+
+      expect(onOverlaySelect).toHaveBeenCalledTimes(1)
+      expect(onVisibleChange).toHaveBeenCalledTimes(1)
+      expect(onVisibleChange).toHaveBeenLastCalledWith(true)
+    })
   })
 })

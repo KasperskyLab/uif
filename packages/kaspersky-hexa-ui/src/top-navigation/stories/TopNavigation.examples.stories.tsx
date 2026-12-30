@@ -156,7 +156,7 @@ export const WithCenteredElementHorizontalNav: Story = {
 export const WithContentRight: Story = {
   args: {
     contentRight: (
-      <Tag icon={<Advertisement />} mode="yellow" outlined style={{ marginRight: 0 }}>
+      <Tag icon={<Advertisement />} mode="yellow" outlined style={{ marginInlineEnd: 0 }}>
         Getting started: 3 of 12
       </Tag>
     )

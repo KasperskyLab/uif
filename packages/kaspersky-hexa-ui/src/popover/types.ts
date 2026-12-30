@@ -1,16 +1,10 @@
 import { Theme } from '@design-system/types'
-import { ToViewProps } from '@helpers/typesHelpers'
 import type { RenderFunction } from 'antd/es/_util/getRenderPropValue'
 
 import { AbstractTooltipProps } from '../tooltip/AntdTooltip'
 
-export type PopoverThemeProps = {
-  /** Custom theme */
-  theme?: Theme
-}
-
 export type PopoverProps = Omit<AbstractTooltipProps, 'placement'> & {
-  content?: React.ReactNode | RenderFunction,
+  content?: React.ReactNode | RenderFunction | React.ComponentType<any>,
   /** Popover position relative to the target */
   placement?:
     'top' |
@@ -30,17 +24,7 @@ export type PopoverProps = Omit<AbstractTooltipProps, 'placement'> & {
   /** Width */
   width?: number,
   /** Height */
-  height?: number
-} & PopoverThemeProps
-
-export type PopoverCssConfig = {
-  background: string,
-  color: string,
-  boxShadow: string,
-  boxShadowLine: string,
-  arrowBoxShadow: string,
-  width?: number,
-  height?: number
+  height?: number,
+  /** Custom theme */
+  theme?: Theme
 }
-
-export type PopoverViewProps = ToViewProps<PopoverProps, PopoverCssConfig, PopoverThemeProps>

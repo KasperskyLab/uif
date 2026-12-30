@@ -92,13 +92,20 @@ function SidebarFiltersModule<T extends TableRecord = TableRecord> ({
 }: SidebarFiltersModuleProps<T>) {
   const { t } = useTranslation()
 
-  const { sorting, setSorting, enableNestedFilters } = useTableContext(state => ({
-    sorting: state.sorting,
-    setSorting: state.setSorting,
-    enableNestedFilters: state.enableNestedFilters
-  }))
+  const [
+    sorting,
+    setSorting,
+    enableNestedFilters,
+    showFilterSidebar,
+    columnsState
+  ] = useTableContext(state => [
+    state.sorting,
+    state.setSorting,
+    state.enableNestedFilters,
+    state.showFilterSidebar,
+    state.columnsState
+  ])
 
-  const showFilterSidebar = useTableContext(state => state.showFilterSidebar)
   const updateTableContext = useTableUpdate<T>()
 
   const onCloseSidebar = useCallback(() => {
@@ -107,10 +114,15 @@ function SidebarFiltersModule<T extends TableRecord = TableRecord> ({
   }, [updateTableContext, onCloseFilterSidebar])
 
   const availableColumns = useMemo(() => {
-    return (columns || []).filter(column => (
-      column.show && column.filteringAvailable !== false || column.filteringAvailable || column.onlyForFiltering
-    ))
-  }, [columns])
+    return columns.filter(column => {
+      // Weird condition to support backward compatibility. If column.show is undefined, then it is set to true in columnsState,
+      // which would allow filtering by this column - wrong behaviour.
+      const show = column.show === undefined ? false : columnsState[column.key]?.show
+      return (
+        show && column.filteringAvailable === undefined || column.filteringAvailable || column.onlyForFiltering
+      )
+    })
+  }, [columns, columnsState])
 
   const [filters, setFilters] = useState(addId(filterApi.getSidebarFilters()))
   const [invalidFilters, setInvalidFilters] = useState<InvalidFilter[]>([])

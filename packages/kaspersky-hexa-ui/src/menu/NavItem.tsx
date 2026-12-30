@@ -6,24 +6,20 @@ import { Indicator } from '@src/indicator'
 import { Tooltip } from '@src/tooltip'
 import cn from 'classnames'
 import React, { Dispatch, ReactNode, SetStateAction, useContext } from 'react'
-import styled from 'styled-components'
 
 import { ArrowRightMini, Pin, Unpin } from '@kaspersky/hexa-ui-icons/16'
 
 import { MenuContext } from './Menu'
 import { NavCaptionItem } from './NavCaptionItem'
-import { navItemCss } from './navCss'
-import { ItemDivider, MenuViewProps, NavItemData, NavItemProps } from './types'
-import { useThemedMenu } from './useThemedMenu'
+import { ItemDivider, NavItemData, NavItemProps } from './types'
 import { NavDivider } from './wrappers'
 
 export const NavItem = (rawProps: NavItemProps): JSX.Element => {
-  const { applyAppTheme } = useContext(MenuContext)
-  const themedProps: MenuViewProps = useThemedMenu({ ...rawProps, applyAppTheme })
-  const { testAttributes, ...rest } = useTestAttribute(themedProps)
-  return <StyledNavItem {...testAttributes} {...rest} {...rawProps} />
+  const { testAttributes, ...props } = useTestAttribute(rawProps)
+  return <StyledNavItem {...testAttributes} {...props} />
 }
-const NavItemComponent = ({
+
+export const StyledNavItem = ({
   data,
   className,
   menuState,
@@ -159,7 +155,7 @@ const NavItemComponent = ({
       kl-id={data.klId}
       data-testid={data.klId}
       onClick={entryClick}
-      href={href}
+      href={disabled ? undefined : href}
       target={target}
     >
       {icon && (
@@ -171,9 +167,7 @@ const NavItemComponent = ({
         'uif-nav-item-entry-title',
         { 'title-wo-icon': !icon }
       )}>
-        <TextWithTruncation text={key} lineClamp={lineClamp}>
-          <span>{key}</span>
-        </TextWithTruncation>
+        <TextWithTruncation text={key} lineClamp={lineClamp} />
       </div>
       <div className="uif-nav-item-entry-props">
         {shouldBeMarkedAsNewIndicator && NewIndicator}
@@ -211,11 +205,10 @@ const NavItemComponent = ({
             <div className="uif-nav-item-child">
               <div className="uif-nav-item-child-wrapper">
                 {items?.map((item: NavItemData) => {
-                  const { isCaption, isRoot } = item
+                  const { isCaption } = item
                   if (isCaption) {
                     return (
                       <NavCaptionItem
-                        className={cn({ 'caption-root': isRoot })}
                         key={`${item.key}-child`}
                         data={item}
                         menuState={menuState} />
@@ -241,12 +234,6 @@ const NavItemComponent = ({
     </>
   )
 }
-
-export const StyledNavItem = styled(NavItemComponent).withConfig({
-  shouldForwardProp: (prop) => !['cssConfig'].includes(prop)
-})`
-  ${navItemCss};
-`
 
 const AddToFavs = ({
   data,

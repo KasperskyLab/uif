@@ -3,6 +3,8 @@ import React from 'react'
 import { createPortal } from 'react-dom'
 import styled from 'styled-components'
 
+import { DND_COLUMN_KEY } from '../../modules/Draggable'
+import { useVirtualColumns } from '../../modules/Virtualization/VirtualColumnsContext'
 import {
   scrollShadowCss,
   tableCss,
@@ -19,7 +21,7 @@ export const TableStickyHeaderWrapper = styled.div.withConfig({
   shouldForwardProp: prop => !tableCssProps.includes(prop as typeof tableCssProps[number])
 })<TableCssProps>`
   position: sticky;
-  z-index: 3;
+  z-index: 4;
   overflow: hidden;
   max-width: 100%;
   ${({ stickyHeader }) => `top: ${stickyHeader}px;`}
@@ -29,10 +31,6 @@ export const TableStickyHeader = styled.div.withConfig({
   shouldForwardProp: prop => !tableCssProps.includes(prop as typeof tableCssProps[number])
 })<TableCssProps>`
   ${tableCss}
-  
-  & .ant-table table col {
-    min-width: unset;
-  }
 
   &.table-sticky-selection {
     ${scrollShadowCss}
@@ -55,7 +53,24 @@ export function StickyHeaderWrapper ({ children, className }: {
     portalRef.current = document.createElement('table')
   }
   const theadRef = useRef<HTMLTableSectionElement>(null)
-  const { columns, hasRowSelection } = useResizableColumnsContext()
+  const { columns, hasRowSelection, hasDragDrop } = useResizableColumnsContext()
+
+  const virtualColumns = useVirtualColumns()
+  const sourceColumns = (virtualColumns ?? columns)
+
+  const isDndColumnsInArray = sourceColumns.some(column => column.key === DND_COLUMN_KEY)
+
+  /**
+   * The `<col>`/`<th>` width helpers below are reconciled by key. Column windows move in blocks, so
+   * the set changes wholesale rather than one column at a time — and `<col>` children of a
+   * `<colgroup>` are exactly where a keyed diff can leave stale elements behind (they are skipped
+   * by React's generic list reconciliation). Remounting the whole group on every window content
+   * makes the sticky table's declared widths always the body's, never yesterday's.
+   */
+  const widthKey = sourceColumns
+    .filter(isColumnVisible)
+    .map(item => `${item.key}:${item.width ?? ''}`)
+    .join('|')
 
   useEffect(() => {
     if (portalRef.current && theadRef.current) {
@@ -75,12 +90,23 @@ export function StickyHeaderWrapper ({ children, className }: {
     }
   }, [])
 
+  useEffect(() => {
+    if (portalRef.current) {
+      portalRef.current.style.tableLayout = virtualColumns ? 'fixed' : ''
+    }
+  }, [virtualColumns])
+
   function renderColumnsWidthHelper (Tag: React.ElementType, classname: string) {
     return (
       <>
         {hasRowSelection ? <Tag className={`ant-table-selection-${classname}`} /> : null}
-        {columns.filter(isColumnVisible).map(item => (
-          <Tag key={item.key} style={{ width: item.width, minWidth: item.minWidth }} />
+        {hasDragDrop && !isDndColumnsInArray ? <Tag className="hexa-ui-dnd-cell" /> : null}
+        {sourceColumns.filter(isColumnVisible).map(item => (
+          <Tag
+            key={item.key}
+            className={item.key === DND_COLUMN_KEY ? 'hexa-ui-dnd-cell' : undefined}
+            style={{ width: item.width, minWidth: item.minWidth }}
+          />
         ))}
       </>
     )
@@ -88,12 +114,12 @@ export function StickyHeaderWrapper ({ children, className }: {
 
   return (
     <thead ref={theadRef} style={{ visibility: 'collapse' }}>
-      <tr>
+      <tr key={`width-${widthKey}`}>
         {renderColumnsWidthHelper('th', 'column')}
       </tr>
       {portalRef.current ? createPortal(
         <>
-          <colgroup>
+          <colgroup key={`width-${widthKey}`}>
             {renderColumnsWidthHelper('col', 'col')}
           </colgroup>
           <thead className={className}>

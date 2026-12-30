@@ -5,7 +5,7 @@ import styled, { css } from 'styled-components'
 import { ArrowDownSolid, ArrowRightSolid } from '@kaspersky/hexa-ui-icons/8'
 
 import { ITableProps, TableRecord } from '../../table'
-import { checkExpandableRows } from '../helpers/common'
+import { checkExpandableGrouping, checkExpandableRows } from '../helpers/common'
 
 import { TableComponent } from './index'
 
@@ -70,6 +70,7 @@ const getIndentCss = ({
 
 export const StyledTableContainer = styled.div<{
   hasSelectionColumn: boolean,
+  withSelection: boolean,
   $previewTableWidth?: number,
   useDragDrop?: boolean
 }>`
@@ -81,25 +82,20 @@ export const StyledTableContainer = styled.div<{
     padding-left: 12px;
   }
 
-  &:has(.row-dragging-container:not(:empty)) .table-draggable {
-    user-select: none;
-
-    .drag-handle {
-      visibility: hidden;
-    }
-  }
-
-  .ant-table-placeholder > .ant-table-cell > .hexa-ui-placeholder {
+  .ant-table-placeholder > .ant-table-cell > :first-child {
     ${({ $previewTableWidth }) => $previewTableWidth && $previewTableWidth > 0 && `width: ${$previewTableWidth}px;`}
     position: sticky;
     top: 0;
     bottom: 0;
     left: 0;
     right: 0;
+  }
+
+  .ant-table-placeholder > .ant-table-cell > .hexa-ui-placeholder {
     min-height: 200px;
   }
 
-  ${({ hasSelectionColumn }) => (
+  ${({ hasSelectionColumn, withSelection }) => (
     hasSelectionColumn
       ? css`
       .ant-table-row-indent {
@@ -109,18 +105,20 @@ export const StyledTableContainer = styled.div<{
       .ant-table-selection-column {
         position: relative;
 
-        &.ant-table-cell-with-append:has(.table-row-has-expandable) {
-          direction: rtl;
-          
-          .ant-checkbox-wrapper, .ant-radio-wrapper {
-            direction: ltr;
+        ${withSelection && css`
+          &.ant-table-cell-with-append {
+            direction: rtl;
+
+            .ant-checkbox-wrapper, .ant-radio-wrapper {
+              direction: ltr;
+            }
+            .kl-components-expandable-icon {
+              direction: ltr;
+              margin-right: -14px;
+              margin-left: 6px;
+            }
           }
-          .kl-components-expandable-icon {
-            direction: ltr;
-            margin-right: -14px;
-            margin-left: 6px;
-          }
-        }
+        `}
       }
 
       ${Array
@@ -197,7 +195,10 @@ export const ExpandableRows = <T extends TableRecord = TableRecord> (
 
   if (hasChildren) {
     return (
-      <StyledTableContainer hasSelectionColumn={Boolean(rowSelection)} >
+      <StyledTableContainer
+        hasSelectionColumn={Boolean(rowSelection)}
+        withSelection={checkExpandableRows(rows) || checkExpandableGrouping(props.columns || [])}
+      >
         <Component
           expandable={{
             ...getDefaultExpandConfig<T>({}),

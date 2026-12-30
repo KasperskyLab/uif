@@ -1,27 +1,18 @@
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import { Button } from '@src/button'
 import { Space } from '@src/space'
 import { H5, Text } from '@src/typography'
+import cn from 'classnames'
 import React, { FC } from 'react'
-import styled from 'styled-components'
 
-import { statusCardCss } from './statusCardCss'
-import { iconMap, StatusCardImage } from './StatusCardImage'
-import { StatusCardProps, StatusCardViewProps } from './types'
-import { useThemedStatusCard } from './useThemedStatusCard'
+import styles from './StatusCard.module.scss'
+import { StatusCardImage } from './StatusCardImage'
+import { StatusCardProps } from './types'
 
-const StyledStatusCard = styled.div.withConfig({
-  shouldForwardProp: prop => !['cssConfig'].includes(prop)
-})`${statusCardCss}`
-
-export const StatusCard: FC<StatusCardProps> = (rawProps) => {
-  const themedProps = useThemedStatusCard(rawProps)
-  const props = useTestAttribute(themedProps)
-  return <StatusCardView {...props} />
-}
-
-const StatusCardView: FC<StatusCardViewProps> = ({
-  mode,
+export const StatusCard: FC<StatusCardProps> = ({
+  mode = 'critical',
+  size = 'medium',
   title,
   image = true,
   description,
@@ -29,21 +20,28 @@ const StatusCardView: FC<StatusCardViewProps> = ({
   actions,
   iconVariant = 'default',
   width,
-  cssConfig,
-  testAttributes,
-  ...rest
+  theme,
+  ...rawProps
 }) => {
-  const iconInitialSize = iconMap(testAttributes)[iconVariant].size
+  const { testAttributes, ...rest } = useTestAttribute(rawProps)
+
   return (
-    <StyledStatusCard
-      $width={width}
-      $initialIconSize={iconInitialSize}
-      cssConfig={cssConfig}
+    <div
+      className={getClassNameWithTheme(
+        cn(
+          styles.statusCard,
+          styles[mode],
+          styles[size],
+          { [styles.shield]: iconVariant === 'shield' }
+        ),
+        theme
+      )}
+      style={{ '--status-card-width': width ? `${width}px` : '100%' }}
       {...testAttributes}
       {...rest}
     >
-      {image && <StatusCardImage cssConfig={cssConfig} mode={mode} iconVariant={iconVariant} testAttributes={testAttributes} />}
-      <Space gap={8} direction="vertical" align="start" style={{ paddingLeft: '8px' }}>
+      {image && <StatusCardImage mode={mode} iconVariant={iconVariant} testAttributes={testAttributes} />}
+      <Space gap={8} direction="vertical" align="start">
         <Space gap={4} align="start" justify="space-between" width="100%" wrap="nowrap">
           <Space gap={4} direction="vertical" align="start" width="unset" style={{ paddingTop: '4px' }}>
             {title && <H5>{title}</H5>}
@@ -57,6 +55,6 @@ const StatusCardView: FC<StatusCardViewProps> = ({
         </Space>
         {children}
       </Space>
-    </StyledStatusCard>
+    </div>
   )
 }

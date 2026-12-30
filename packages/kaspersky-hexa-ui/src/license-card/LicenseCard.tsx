@@ -12,7 +12,13 @@ import { useTranslation } from 'react-i18next'
 
 import { Copy } from '@kaspersky/hexa-ui-icons/16'
 
-import { copyLicenseKey, RenderDaysRemaining, shouldShowRemainingField, statusToProps } from './helpers'
+import {
+  copyLicenseKey,
+  RenderDaysRemaining,
+  shouldShowPeriodDetails,
+  shouldShowRemainingField,
+  statusToProps
+} from './helpers'
 import styles from './LicenseCard.module.scss'
 import { LicenseCardProps } from './types'
 
@@ -22,6 +28,7 @@ export const LicenseCard = ({
   expirationDate,
   daysRemaining,
   activationDate,
+  activationEndDate,
   term,
   iconBefore,
   elementAfter,
@@ -53,12 +60,17 @@ export const LicenseCard = ({
     {
       control: <Text>{getFormattedDate(expirationDate)}</Text>,
       labelKey:'licenseCard.expirationDate',
-      show: true
+      show: shouldShowPeriodDetails(mode)
     },
     {
       control: <Text>{getFormattedDate(activationDate)}</Text>,
       labelKey:'licenseCard.activationDate',
-      show: true
+      show: shouldShowPeriodDetails(mode)
+    },
+    {
+      control: <Text>{getFormattedDate(activationEndDate)}</Text>,
+      labelKey:'licenseCard.activationEndDate',
+      show: !shouldShowPeriodDetails(mode)
     },
     {
       control: <Text>{t('licenseCard.termDays', { count: term })}</Text>,
@@ -181,11 +193,7 @@ export const LicenseCard = ({
         <div className={styles.licenseCardHeaderBlock}>
           {iconBefore && (
             <span
-              className={cn(leftSideClassName, {
-                [styles.iconExpired]: mode === 'expired',
-                [styles.iconDisabled]: mode === 'finished',
-                [styles.iconEnabled]: mode !== 'expired' && mode !== 'finished'
-              })}
+              className={cn(leftSideClassName, styles.iconEnabled)}
             >
               {iconBefore}
             </span>

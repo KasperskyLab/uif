@@ -1,5 +1,5 @@
 import { validationStatuses } from '@helpers/typesHelpers'
-import { render } from '@testing-library/react'
+import { act, render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 
@@ -14,112 +14,132 @@ describe('Input - Textbox - Number ', () => {
     expect(getByTestId(klId)).toBeInTheDocument()
   })
 
-  test('should not render text value', () => {
+  test('should not render text value', async () => {
     const { getByTestId } = render(<Textbox.Number allowEmpty klId={klId} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.clear(textboxNumber)
-    userEvent.type(textboxNumber, 'aaa')
-    userEvent.click(document.body)
+    await act(async () => {
+      await userEvent.clear(textboxNumber)
+      await userEvent.type(textboxNumber, 'aaa')
+      await userEvent.click(document.body)
+    })
     expect(textboxNumber).toHaveValue('')
   })
 
-  test('should render only numeric value', () => {
+  test('should render only numeric value', async () => {
     const { getByTestId } = render(<Textbox.Number klId={klId} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.clear(textboxNumber)
-    userEvent.type(textboxNumber, '444')
-    userEvent.click(document.body)
+    await act(async () => {
+      await userEvent.clear(textboxNumber)
+      await userEvent.type(textboxNumber, '444')
+      await userEvent.click(document.body)
+    })
     expect(textboxNumber).toHaveValue('444')
   })
 
-  test('should prevent non-integer input when integerOnly is true', () => {
+  test('should prevent non-integer input when integerOnly is true', async () => {
     const { getByTestId } = render(<Textbox.Number integerOnly klId={klId} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.clear(textboxNumber)
-    userEvent.type(textboxNumber, '1.')
+    await act(async () => {
+      await userEvent.clear(textboxNumber)
+      await userEvent.type(textboxNumber, '1.')
+    })
     expect(textboxNumber).toHaveValue('1')
   })
 
-  test('should prevent negative input when min is set to 0', () => {
+  test('should prevent negative input when min is set to 0', async () => {
     const { getByTestId } = render(<Textbox.Number min={0} klId={klId} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.clear(textboxNumber)
-    userEvent.type(textboxNumber, '-1')
+    await act(async () => {
+      await userEvent.clear(textboxNumber)
+      await userEvent.type(textboxNumber, '-1')
+    })
     expect(textboxNumber).toHaveValue('1')
   })
 
-  test('should allow negative numbers when min is negative', () => {
+  test('should allow negative numbers when min is negative', async () => {
     const { getByTestId } = render(<Textbox.Number klId={klId} min={-10} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.type(textboxNumber, '-5')
-    userEvent.click(document.body)
+    await act(async () => {
+      await userEvent.type(textboxNumber, '-5')
+      await userEvent.click(document.body)
+    })
     expect(textboxNumber).toHaveValue('-5')
   })
 
-  test('should normalize empty value with allowEmpty false and min', () => {
+  test('should normalize empty value with allowEmpty false and min', async () => {
     const { getByTestId } = render(<Textbox.Number klId={klId} min={10} allowEmpty={false} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.clear(textboxNumber)
-    userEvent.click(document.body)
+    await act(async () => {
+      await userEvent.clear(textboxNumber)
+      await userEvent.click(document.body)
+    })
     expect(textboxNumber).toHaveValue('10')
   })
 
-  test('should pass empty value on clear when allowEmpty is true', () => {
+  test('should pass empty value on clear when allowEmpty is true', async () => {
     const onChange = jest.fn()
     const { getByTestId } = render(
       <Textbox.Number allowEmpty klId={klId} value={100} onChange={onChange} />
     )
     const textboxNumber = getByTestId(klId)
 
-    userEvent.clear(textboxNumber)
+    await act(async () => { await userEvent.clear(textboxNumber) })
     expect(onChange).toHaveBeenCalledWith('')
   })
 
-  test('should clamp to max when value exceeds max', () => {
+  test('should clamp to max when value exceeds max', async () => {
     const { getByTestId } = render(<Textbox.Number klId={klId} max={100} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.type(textboxNumber, '150')
-    userEvent.click(document.body)
+    await act(async () => {
+      await userEvent.type(textboxNumber, '150')
+      await userEvent.click(document.body)
+    })
     expect(textboxNumber).toHaveValue('100')
   })
 
-  test('should strip leading zeros on blur', () => {
+  test('should strip leading zeros on blur', async () => {
     const { getByTestId } = render(<Textbox.Number klId={klId} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.type(textboxNumber, '00123')
-    userEvent.click(document.body)
+    await act(async () => {
+      await userEvent.type(textboxNumber, '00123')
+      await userEvent.click(document.body)
+    })
     expect(textboxNumber).toHaveValue('123')
   })
 
-  test('should call onChange with parsed value', () => {
+  test('should call onChange with parsed value', async () => {
     const onChange = jest.fn()
     const parser = jest.fn((value?: string) => value?.replace(/1/g, '') || '')
 
     const { getByTestId } = render(<Textbox.Number parser={parser} onChange={onChange} klId={klId} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.clear(textboxNumber)
-    userEvent.type(textboxNumber, '123')
-    userEvent.click(document.body)
+    await act(async () => {
+      await userEvent.clear(textboxNumber)
+      await userEvent.type(textboxNumber, '123')
+      await userEvent.click(document.body)
+    })
     expect(onChange).toHaveBeenLastCalledWith(23)
     expect(parser).toHaveBeenCalled()
   })
 
-  test('should apply parser on blur before normalization', () => {
+  test('should apply parser on blur before normalization', async () => {
     const { getByTestId } = render(<Textbox.Number parser={() => '100'} max={50} klId={klId} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.clear(textboxNumber)
-    userEvent.type(textboxNumber, '10')
-    userEvent.click(document.body)
+    await act(async () => {
+      await userEvent.clear(textboxNumber)
+      await userEvent.type(textboxNumber, '10')
+      await userEvent.click(document.body)
+    })
     expect(textboxNumber).toHaveValue('50')
   })
 
@@ -132,15 +152,17 @@ describe('Input - Textbox - Number ', () => {
     expect(downBtn).toBeNull()
   })
 
-  test('should call onStep when arrow buttons are clicked', () => {
+  test('should call onStep when arrow buttons are clicked', async () => {
     const onStep = jest.fn()
 
     const { getByTestId } = render(<Textbox.Number klId={klId} step={2} onStep={onStep} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.type(textboxNumber, '5')
-    const upBtn = document.querySelector('.hexa-ui-input-number-controls-up')!
-    userEvent.click(upBtn)
+    await act(async () => {
+      await userEvent.type(textboxNumber, '5')
+      const upBtn = document.querySelector('.hexa-ui-input-number-controls-up')!
+      await userEvent.click(upBtn)
+    })
     expect(onStep).toHaveBeenCalledWith('5', { offset: 2, type: 'up' })
     expect(textboxNumber).toHaveValue('7')
   })
@@ -177,23 +199,27 @@ describe('Input - Textbox - Number ', () => {
     expect(downBtn).toBeDisabled()
   })
 
-  test('should handle arrow up/down keys when keyboard prop is true', () => {
+  test('should handle arrow up/down keys when keyboard prop is true', async () => {
     const { getByTestId } = render(<Textbox.Number klId={klId} keyboard step={3} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.type(textboxNumber, '10')
-    userEvent.keyboard('{ArrowUp}')
+    await act(async () => {
+      await userEvent.type(textboxNumber, '10')
+      await userEvent.keyboard('{ArrowUp}')
+    })
     expect(textboxNumber).toHaveValue('13')
-    userEvent.keyboard('{ArrowDown}')
+    await act(async () => { await userEvent.keyboard('{ArrowDown}') })
     expect(textboxNumber).toHaveValue('10')
   })
 
-  test('should not step with arrow keys when keyboard is false', () => {
+  test('should not step with arrow keys when keyboard is false', async () => {
     const { getByTestId } = render(<Textbox.Number klId={klId} keyboard={false} />)
     const textboxNumber = getByTestId(klId)
 
-    userEvent.type(textboxNumber, '5')
-    userEvent.keyboard('{ArrowUp}')
+    await act(async () => {
+      await userEvent.type(textboxNumber, '5')
+      await userEvent.keyboard('{ArrowUp}')
+    })
     expect(textboxNumber).toHaveValue('5')
   })
 

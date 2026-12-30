@@ -1,7 +1,8 @@
-import styled from 'styled-components'
+import cn from 'classnames'
+import React, { HTMLAttributes } from 'react'
 
-import { navDividerCss } from './navCss'
+import styles from './Nav.module.scss'
 
-export const NavDivider = styled.div`
-  ${navDividerCss};
-`
+export const NavDivider = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => (
+  <div {...props} className={cn(styles.divider, className)} />
+)

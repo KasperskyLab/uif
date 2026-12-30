@@ -36,6 +36,10 @@ export const OtherArea = styled.div`
   background-image: repeating-linear-gradient(135deg, #f9f9f9, #f9f9f9 10px, transparent 10px, transparent 20px);
 `
 
+export const MinimizibleComponent = ({ hidden }: { hidden: boolean }) => {
+  return <div hidden={hidden}>{mockText}</div>
+}
+
 export const mockText = (
   <Text>
     Lorem ipsum dolor sit amet.

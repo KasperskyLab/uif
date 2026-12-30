@@ -1,13 +1,21 @@
+import { DATE_FORMATS, DEFAULT_TIME_FORMAT, locales as dsLocales } from '@design-system/tokens'
 import { DateInputValue } from '@src/datepicker'
 import { parse } from 'date-fns'
 import isEqual from 'lodash/isEqual'
 import moment from 'moment'
 import { v4 as uuid } from 'uuid'
 
-import { ColumnFilter, EnumFilterType, TableColumn, TableRecord } from '../../types'
+import {
+  ColumnFilter,
+  EnumFilterType,
+  EnumOptionsGetter,
+  TableColumn,
+  TableRecord
+} from '../../types'
 import { getEnumOption } from '../SidebarFilters/filters'
 import { InvalidFilter } from '../SidebarFilters/items/types'
 
+import { ENUM_OPTIONS_FIRST_PAGE, MAX_ENUM_OPTIONS } from './constants'
 import {
   ActiveFilter,
   DateTimeFilterValue,
@@ -23,6 +31,7 @@ import {
   FilterOperation,
   FilterType,
   LegacyEnumOption,
+  NumberFilter,
   SidebarFilter,
   SidebarFilterGroupInternal,
   SidebarFilterInternal,
@@ -76,8 +85,16 @@ export const convertToDate = (date: DateInputValue | number | undefined): DateIn
   return null
 }
 
-export const formatDate = (date: Parameters<typeof convertToDate>[0], dateFormat: string): string => {
-  return moment(convertToDate(date)).format(dateFormat)
+const formatByLocale = (locale: string) => {
+  const resolvedLocale = dsLocales[locale.substring(0, locale.indexOf('-'))]
+  if (resolvedLocale) {
+    return `${resolvedLocale.format} ${DEFAULT_TIME_FORMAT}`
+  }
+  return `${DATE_FORMATS.SLASH_MMDDYYYY} ${DEFAULT_TIME_FORMAT}`
+}
+
+export const formatDate = (date: Parameters<typeof convertToDate>[0], locale: string, dateFormat?: string): string => {
+  return moment(convertToDate(date)).format(dateFormat || formatByLocale(locale))
 }
 
 export const parseEnumValue = (value: any): any => {
@@ -96,6 +113,35 @@ export const convertColumnFiltersToFilterFromColumn = <T extends TableRecord = T
   filterName: columnFilter.name,
   predicate: columnFilter.filter
 })
+
+/** Active table filters in the {@link TablePreset.settings.filters} format: column filters are flat {@link FilterFromColumn}
+ *  items (without `predicate`), sidebar filters stay on the root level. Accepts the same format back, so a preset can be
+ *  passed through it before applying, as well as the root group structure of `getRootGroupFilters()` */
+export const getPresetFilters = <T extends TableRecord = TableRecord> (
+  filterItems: UnitedFilter<T>[]
+): UnitedFilter<T>[] => {
+  const columnFiltersFromPreset = filterItems.filter(item => isFilterFromColumn(item, false))
+  const columnFiltersFromTable = filterItems
+    .filter(isGroup)
+    .filter(group => group.id.startsWith('column.'))
+    .flatMap(group => group.items)
+  const columnFilters = [...columnFiltersFromPreset, ...columnFiltersFromTable]
+    .filter(item => isFilterFromColumn(item, false))
+    .map(filter => ({ name: filter.name, filterName: filter.filterName }))
+  const sidebarFilters = filterItems.filter(isSidebarFilter)
+
+  return [...columnFilters, ...sidebarFilters]
+}
+
+/** Restores saved column filters by attaching predicates from the column's declared filters */
+export const restoreColumnFilters = <T extends TableRecord = TableRecord> (
+  savedFilters: FilterFromColumn<T>[],
+  column: TableColumn<T>
+): FilterFromColumn<T>[] => (
+  (column.filters ?? [])
+    .filter(columnFilter => savedFilters.some(savedFilter => savedFilter.filterName === columnFilter.name))
+    .map(columnFilter => convertColumnFiltersToFilterFromColumn(columnFilter, String(column.key)))
+)
 
 export const convertActiveFilterToFilterFromColumn = (activeFilter: ActiveFilter): FilterFromColumn[] => {
   const filters: FilterFromColumn[] = []
@@ -127,13 +173,14 @@ export const getFiltersForColumn = <T extends TableRecord = TableRecord> (key: s
 export const resolveEnumOptions = async (
   getAvailableOptions: EnumFilterType['getAvailableOptions'],
   getAvailableValues: EnumFilterType['getAvailableValues'],
-  key: TableColumn['key']
+  key: TableColumn['key'],
+  searchString?: string
 ): Promise<EnumOption[] | null> => {
   try {
     let rawOptions: (EnumOption | LegacyEnumOption)[] = []
 
     if (getAvailableOptions) {
-      rawOptions = await getAvailableOptions()
+      rawOptions = await getAvailableOptions(searchString)
     } else if (getAvailableValues) {
       rawOptions = await getAvailableValues()
     } else {
@@ -147,6 +194,43 @@ export const resolveEnumOptions = async (
   return null
 }
 
+export const isEnumServerMode = (getAvailableOptions: EnumFilterType['getAvailableOptions'], search: EnumFilterType['search']) =>
+  !!getAvailableOptions && !!search?.isServer
+
+export const resolveServerEnumOptions = async (
+  getAvailableOptions: EnumOptionsGetter,
+  searchString: string,
+  page: number,
+  key: TableColumn['key']
+): Promise<EnumOption[] | null> => {
+  try {
+    const rawOptions = await getAvailableOptions(searchString, page)
+    return rawOptions.slice(0, MAX_ENUM_OPTIONS)
+  } catch (error) {
+    console.error(`${prefix} Error loading enum options in columns ${key}`, error)
+  }
+
+  return null
+}
+
+export const resolveInitialEnumOptions = async (
+  {
+    getAvailableOptions,
+    getAvailableValues,
+    search
+  }: Pick<EnumFilterType, 'getAvailableOptions' | 'getAvailableValues' | 'search'>,
+  key: TableColumn['key']
+): Promise<EnumOption[] | null> => {
+  if (getAvailableOptions && search?.isServer) {
+    return resolveServerEnumOptions(getAvailableOptions, '', ENUM_OPTIONS_FIRST_PAGE, key)
+  }
+  if (getAvailableOptions || getAvailableValues) {
+    return resolveEnumOptions(getAvailableOptions, getAvailableValues, key)
+  }
+
+  return null
+}
+
 export const getEnumOptionsMap = async (
   columns: Pick<TableColumn, 'key' | 'filterType' | 'filterName'>[]
 ): Promise<EnumOptionsMap> => {
@@ -155,11 +239,7 @@ export const getEnumOptionsMap = async (
   for (const column of columns) {
     const filterName = column.filterName || column.key
     if (column.filterType?.type === FilterType.Enum) {
-      const options = await resolveEnumOptions(
-        column.filterType.getAvailableOptions,
-        column.filterType.getAvailableValues,
-        filterName
-      )
+      const options = await resolveInitialEnumOptions(column.filterType, filterName)
 
       if (options) {
         enumOptionsMap[filterName] = options
@@ -171,7 +251,7 @@ export const getEnumOptionsMap = async (
 }
 
 const isEnumFilter = <T extends TableRecord = TableRecord> (filter: UnitedFilter<T>): filter is EnumFilterInternal => (
-  isFilterConfigInternal(filter) && filter.type === FilterType.Enum
+  isFilterConfig(filter) && filter.type === FilterType.Enum
 )
 
 export const getEnumFilters = <T extends TableRecord = TableRecord> (filters?: UnitedFilter<T>[]) => (
@@ -232,7 +312,8 @@ export const isSameItem = <T extends TableRecord = TableRecord> (a: UnitedFilter
       a.type === b.type &&
       a.condition === b.condition &&
       isEqual(a.value, b.value) &&
-      a.attribute === b.attribute
+      a.attribute === b.attribute &&
+      (a as NumberFilter).unit === (b as NumberFilter).unit
     )
   } else if (isFilterFromColumn(a) && isFilterFromColumn(b)) {
     return a.filterName === b.filterName && a.name === b.name
@@ -356,7 +437,9 @@ export const validate = <T extends TableRecord = TableRecord> (filters: SidebarF
 
       filters.forEach(filter => {
         const { value, type = FilterType.Text, condition = FilterOperation.eq } = filter
-        const isEmptyFilterValue = isEmptyValue(value)
+        const isEmptyFilterValue = isEmptyValue(
+          type === FilterType.Text && typeof value === 'string' ? value.trim() : value
+        )
 
         if (!isEmptyFilterValue || [FilterOperation.empty, FilterOperation.nempty].includes(condition)) return
 

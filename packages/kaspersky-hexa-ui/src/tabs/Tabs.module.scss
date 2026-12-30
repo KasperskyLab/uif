@@ -1,0 +1,383 @@
+@use '../../design-system/tokens/typography.module.scss' as typography;
+
+.tabPaneHead {
+  position: relative;
+
+  :global {
+    .ant-badge-count {
+      min-width: 0;
+    }
+
+    .hexa-ui-indicator {
+      position: absolute;
+      top: 0px;
+      inset-inline-end: -6px;
+      z-index: 1;
+    }
+  }
+
+  .tabPaneIcon {
+    display: flex;
+    align-items: center;
+
+    path {
+      color: var(--fg--neutral--primary);
+    }
+  }
+}
+
+.tabs {
+  width: 100%;
+  overflow: visible;
+
+  &:global(.ant-tabs) > :global(.ant-tabs-nav) {
+    > :global(.ant-tabs-nav-wrap) {
+      overflow: visible;
+      width: 100%;
+    }
+
+    > :global(.ant-tabs-nav-operations) {
+      display: none;
+    }
+  }
+
+  &:global(.ant-tabs-top) > :global(.ant-tabs-nav) {
+    margin: 0 0 24px 0;
+  }
+
+  :global {
+    .ant-tabs-nav,
+    .ant-tabs-nav-wrap {
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+
+    .ant-tabs-nav-list {
+      width: 100%;
+
+      &::before {
+        position: absolute;
+        content: '';
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background-color: var(--border--neutral--medium);
+        height: 1px;
+        width: 100%;
+        border-radius: var(--radius--xs);
+      }
+    }
+
+    .ant-tabs-content-holder .ant-tabs-tabpane-active {
+      color: var(--fg--neutral--primary);
+    }
+  }
+
+  &:global(.ant-tabs) :global(.ant-tabs-tab.ant-tabs-tab-active > .ant-tabs-tab-btn) {
+    color: var(--common--accent--enabled);
+    text-shadow: none;
+
+    &:hover {
+      background-color: var(--bg--accent_subtle--enabled);
+    }
+
+    &:active {
+      background-color: var(--bg--accent_subtle--hover);
+    }
+
+    .tabPaneText,
+    .tabPaneIcon path {
+      color: var(--common--accent--enabled);
+    }
+  }
+
+  :global(.ant-tabs-tab + .ant-tabs-tab) {
+    margin-left: unset;
+    margin-inline-start: 4px;
+  }
+
+  .overflowed:global(.ant-tabs-tab) {
+    visibility: hidden;
+
+    :global(.ant-tabs-tab-btn) {
+      transition: none;
+    }
+  }
+  
+  :global {
+    .ant-tabs-tab {
+      padding: 0;
+      margin: 0 0 8px 0;
+      transition: none;
+      border: none;
+
+      .ant-tabs-tab-btn {
+        @include typography.apply-font-styles(btm3);
+        display: flex;
+        padding: 2px 8px;
+        border-radius: var(--radius--s);
+        color: var(--fg--neutral--primary);
+        background-color: transparent;
+        height: 100%;
+        width: 100%;
+      }
+
+      &:not(.ant-tabs-tab-disabled) {
+        .ant-tabs-tab-btn {
+          &:focus-visible {
+            box-shadow: 0 0 0 2px var(--focus--stroke);
+          }
+
+          &:hover {
+            background-color: var(--bg--base--active);
+
+            &::before {
+              display: inline;
+              position: absolute;
+              content: '';
+              bottom: -8px;
+              right: 0;
+              left: 0;
+              height: 2px;
+              width: 100%;
+              background-color: transparent;
+              border-radius: var(--radius--xs);
+              transform: none;
+            }
+          }
+
+          &:active {
+            background-color: var(--bg--hover);
+          }
+        }
+      }
+    }
+  }
+
+  :global(.ant-tabs-tab-disabled > .ant-tabs-tab-btn) {
+    color: var(--fg--neutral--tertiary);
+
+    .tabPaneText,
+    .tabPaneIcon path {
+      color: var(--fg--neutral--tertiary);
+    }
+
+    &:hover {
+      border-color: transparent;
+    }
+  }
+
+  :global(.ant-tabs-ink-bar) {
+    background-color: var(--common--accent--enabled);
+    height: 2px;
+    border-radius: var(--radius--xs);
+  }
+
+  &:global(.ant-tabs-left) {
+    > :global(.ant-tabs-nav) {
+      width: 280px;
+      padding: 24px 12px;
+      border-right: unset;
+      border-inline-end: 1px solid var(--border--neutral--medium);
+
+      :global {
+        .ant-tabs-nav-list {
+          &::before {
+            display: none;
+          }
+        }
+
+        .ant-tabs-tab-active > .ant-tabs-tab-btn {
+          background-color: var(--bg--accent_subtle--hover);
+        }
+      }
+
+      :global(.ant-tabs-tab) {
+        text-align: start;
+        border: none;
+        padding: 0;
+        margin: 0;
+
+        .groupTitle {
+          pointer-events: none;
+          cursor: pointer !important;
+        }
+
+        .divider {
+          margin: 0 0 8px 0;
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+        }
+
+        :global(.ant-tabs-tab-btn) {
+          width: 100%;
+          border-radius: var(--radius--m);
+          padding: 6px 12px;
+
+          &:hover {
+            &::before {
+              display: none;
+            }
+          }
+        }
+      }
+
+      :global { 
+        .ant-tabs-tab + .ant-tabs-tab {
+          margin-top: 4px;
+        }
+
+        .ant-tabs-ink-bar {
+          display: none;
+        }
+      }
+    }
+
+    > :global(.ant-tabs-content-holder) {
+      border-left: unset;
+      border-inline-start: unset;
+
+      :global(.ant-tabs-tabpane-active) {
+        padding-left: unset;
+        padding-inline-start: 24px;
+      }
+    }
+
+    .tabPaneText {
+      width: 100%;
+    }
+
+    :global(.hexa-ui-indicator) {
+      position: static;
+    }
+  }
+}
+
+.tabsWrapper {
+  width: 100%;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+
+  &:global(.with-padding) {
+    > :global(.kl6-tabs-more-button) {
+      inset-inline-end: calc(var(--tabs-extra-content-width) + var(--spacing--padding_xl));
+    }
+
+    > :global(.ant-tabs) {
+      padding: 0 var(--spacing--padding_xl);
+
+      :global(.ant-tabs-nav-list)::before {
+        margin: 0 calc(var(--spacing--padding_xl) * -1);
+        width: auto;
+      }
+
+      :global(.ant-tabs-content-holder) {
+        margin: 0 calc(var(--spacing--padding_xl) * -1);
+      }
+    }
+  }
+
+  &:global(.no-margin) {
+    :global(.ant-tabs-top > .ant-tabs-nav) {
+      margin: 0;
+    }
+  }
+
+  &:global(.group-tabs) {
+    :global {
+      .ant-tabs-tab-disabled {
+        cursor: inherit;
+      }
+
+      .ant-tabs-tab-btn {
+        flex-direction: column;
+      }
+    }
+  }
+
+  :global(.ant-tabs-extra-content) {
+      padding-right: unset;
+      padding-inline-end: 4px;
+  }
+
+  > :global(.extraContent) {
+    position: absolute;
+    inset-inline-end: 0;
+  }
+
+  > :global(.kl6-tabs-more-button) {
+    @include typography.apply-font-styles(btm3);
+    position: absolute;
+    inset-inline-end: var(--tabs-extra-content-width);
+    color: var(--fg--neutral--tertiary);
+    padding: 2px 8px;
+    margin: 0;
+    gap: 4px;
+    height: 24px;
+    border-radius: var(--radius--s);
+    min-width: fit-content;
+    transition: none;
+
+    &::before {
+      display: none;
+      position: absolute;
+      opacity: 1;
+      content: '';
+      box-shadow: none;
+      top: unset;
+      inset-inline: 0;
+      height: 2px;
+      width: 100%;
+      border-radius: var(--radius--xs);
+    }
+
+    &:hover {
+      background-color: var(--bg--base--active);
+
+      &::before {
+        display: inline;
+      }
+    }
+
+    &:active {
+      background-color: var(--bg--hover);
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 2px var(--focus--stroke);
+    }
+  }
+
+  &.hideMoreButton > :global(.kl6-tabs-more-button) {
+    visibility: hidden;
+  }
+
+  &.selectedMoreButton {
+    :global(.ant-tabs-ink-bar) {
+        display: none;
+    }
+
+    > :global(.kl6-tabs-more-button) {
+      color: var(--common--accent--enabled);
+
+      &::before {
+        display: inline;
+        bottom: -8px;
+        background-color: var(--common--accent--enabled);
+      }
+
+      &:hover {
+        background-color: var(--bg--accent_subtle--enabled);
+      }
+
+      &:active {
+        background-color: var(--bg--accent_subtle--hover);
+      }
+    }
+  }
+}

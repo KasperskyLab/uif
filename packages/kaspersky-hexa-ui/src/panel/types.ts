@@ -11,13 +11,19 @@ export type PanelProps = {
   className?: string,
   /** Resize control position */
   resizeHandle?: 'top' | 'left' | 'right' | 'bottom',
-  /** Panel is resizable  **/
+  /** Panel is resizable */
   resizable?: boolean,
-  /** Panel is closable  **/
+  /** Panel is closable */
   closable?: boolean,
+  /** Panel is minimizable */
+  minimizable?: boolean,
+  /** Panel is minimized */
+  minimized?: boolean,
+  /** Panel minimized callback */
+  onMinimize?: (minimized: boolean) => void,
   /** Callback on close */
   onClose?: () => void,
-  /** Panel is open  **/
+  /** Panel is open  */
   open?: boolean,
   /** Panel title text */
   title?: string,
@@ -40,4 +46,9 @@ export type PanelProps = {
 export type PanelTitleProps = {
   text?: string,
   size?: PanelTitleSize
+}
+
+export type HandlePanelResizeArgs = {
+  event: MouseEvent,
+  orientation: 'vertical' | 'horizontal'
 }

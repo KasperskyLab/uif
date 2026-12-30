@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react'
 import React from 'react'
 
-import { generatedData, MockRow, tableColumns, TableMockProps } from '../__mocks__/filtersMockData'
+import { generatedData, MockRow, tableColumns, TableMockProps } from '../__mocks__'
 import { getPersistentStorageValue } from '../helpers/persistentStorage'
 import { FilterOperation, FilterType } from '../modules/Filters/types'
 import { modifyColumns } from '../test-utils/helpers'
@@ -207,19 +207,70 @@ describe('ColumnsSelection (Table settings)', () => {
     table.columnSettings.apply()
   })
 
+  describe('Close sidebar and modal on Esc', () => {
+    const resetModalWrap = () => document.querySelector<HTMLElement>('.ant-modal-wrap')
+    const isResetModalOpen = () => resetModalWrap()?.style.display === ''
+    const pressEsc = (target: Element | Document = document) => fireEvent.keyDown(target, { key: 'Escape' })
+
+    it.each([
+      ['a button inside the confirmation', () => screen.getByTestId('table-settings-reset')],
+      ['the confirmation wrap', () => resetModalWrap()!],
+      ['body', () => document.body],
+      ['document', () => document]
+    ])('should neither close the confirmation nor the settings on Esc pressed on %s', async (_, getTarget) => {
+      const onCloseColumnsSelector = jest.fn()
+      const table = await renderTable({ onCloseColumnsSelector })
+
+      await table.columnSettings.open()
+      fireEvent.click(screen.getByText('Reset settings'))
+      await waitFor(() => expect(isResetModalOpen()).toBe(true))
+
+      pressEsc(getTarget())
+
+      expect(isResetModalOpen()).toBe(true)
+      expect(onCloseColumnsSelector).not.toHaveBeenCalled()
+      expect(screen.getByText('Apply')).toBeVisible()
+    })
+
+    it('should close the settings on Esc after the confirmation is closed', async () => {
+      const onCloseColumnsSelector = jest.fn()
+      const table = await renderTable({ onCloseColumnsSelector })
+
+      await table.columnSettings.open()
+      fireEvent.click(screen.getByText('Reset settings'))
+      await waitFor(() => expect(isResetModalOpen()).toBe(true))
+
+      fireEvent.click(screen.getByText('Cancel', { selector: '.ant-modal button *' }))
+      await waitFor(() => expect(isResetModalOpen()).toBe(false))
+      pressEsc()
+
+      await waitFor(() => expect(onCloseColumnsSelector).toHaveBeenCalledTimes(1))
+    })
+
+    it('should close the settings on Esc when there is no confirmation', async () => {
+      const onCloseColumnsSelector = jest.fn()
+      const table = await renderTable({ onCloseColumnsSelector })
+
+      await table.columnSettings.open()
+      pressEsc()
+
+      await waitFor(() => expect(onCloseColumnsSelector).toHaveBeenCalledTimes(1))
+    })
+  })
+
   it('should hide a column from the table when toggled off in settings and show it again', async () => {
     const table = await renderTable()
-    expect(table.columns.hasHeader('table.columns.salary')).toBe(true)
+    expect(table.columns.hasHeader('Salary')).toBe(true)
 
     await table.columnSettings.open()
     table.columnSettings.toggleColumnVisibility('salary')
     table.columnSettings.apply()
-    expect(table.columns.hasHeader('table.columns.salary')).toBe(false)
+    expect(table.columns.hasHeader('Salary')).toBe(false)
 
     await table.columnSettings.open()
     table.columnSettings.toggleColumnVisibility('salary')
     table.columnSettings.apply()
-    expect(table.columns.hasHeader('table.columns.salary')).toBe(true)
+    expect(table.columns.hasHeader('Salary')).toBe(true)
   })
 
   it('should disable the settings checkbox when hideColumnAvailable is false', async () => {
@@ -245,23 +296,23 @@ describe('ColumnsSelection (Table settings)', () => {
 
     table.columnSettings.apply()
 
-    expect(table.columns.hasHeader('table.columns.fullname')).toBe(false)
-    expect(table.columns.hasHeader('table.columns.group')).toBe(false)
-    expect(table.columns.hasHeader('table.columns.salary')).toBe(true)
+    expect(table.columns.hasHeader('Fullname')).toBe(false)
+    expect(table.columns.hasHeader('Group')).toBe(false)
+    expect(table.columns.hasHeader('Salary')).toBe(true)
   })
 
   it('should not render a column with show:false by default and render it after enabling in settings', async () => {
     const columns = modifyColumns(selectableColumns, 'isTrainee', { show: false })
     const table = await renderTable({ columns })
 
-    expect(table.columns.hasHeader('table.columns.isTrainee')).toBe(false)
+    expect(table.columns.hasHeader('Trainee')).toBe(false)
 
     await table.columnSettings.open()
     expect(table.columnSettings.getCheckbox('isTrainee')!.checked).toBe(false)
     table.columnSettings.toggleColumnVisibility('isTrainee')
     table.columnSettings.apply()
 
-    expect(table.columns.hasHeader('table.columns.isTrainee')).toBe(true)
+    expect(table.columns.hasHeader('Trainee')).toBe(true)
   })
 
   it('should render a column that has neither dataIndex nor key without crashing', async () => {
@@ -273,7 +324,7 @@ describe('ColumnsSelection (Table settings)', () => {
     const table = await renderTable({ columns: [...selectableColumns, noKeyColumn] })
 
     expect(table.rows.getCount()).toBe(data.length)
-    expect(table.columns.hasHeader('table.columns.fullname')).toBe(true)
+    expect(table.columns.hasHeader('Fullname')).toBe(true)
     expect(table.columns.hasHeader('NoKeyCol')).toBe(true)
   })
 
@@ -292,7 +343,7 @@ describe('ColumnsSelection — integration', () => {
     table.columnSettings.toggleColumnVisibility('fullname')
     table.columnSettings.apply()
 
-    expect(table.columns.hasHeader('table.columns.fullname')).toBe(false)
+    expect(table.columns.hasHeader('Fullname')).toBe(false)
     expect(table.rows.getCount()).toBeGreaterThan(0)
   })
 
@@ -311,7 +362,7 @@ describe('ColumnsSelection — integration', () => {
     table.columnSettings.apply()
 
     expect(table.pagination.getTotal()).toBe(60)
-    expect(table.columns.hasHeader('table.columns.fullname')).toBe(false)
+    expect(table.columns.hasHeader('Fullname')).toBe(false)
   })
 
   it('should not offer a hidden column in the grouping selector', async () => {
@@ -325,8 +376,8 @@ describe('ColumnsSelection — integration', () => {
     await table.columnSettings.open()
     const groupingSelector = document.querySelector('.grouping-item') as HTMLElement
 
-    expect(groupingSelector.textContent).toContain('table.columns.group')
-    expect(groupingSelector.textContent).not.toContain('table.columns.isTrainee')
+    expect(groupingSelector.textContent).toContain('Group')
+    expect(groupingSelector.textContent).not.toContain('Trainee')
   })
 
   it('should save columns state in local storage', async () => {
@@ -338,6 +389,25 @@ describe('ColumnsSelection — integration', () => {
     Object.entries(columns).forEach(([key, column]) => {
       expect(column.show).toBeDefined()
       expect(column.sortIndex).toBeDefined()
+    })
+  })
+
+  it('should show the real column state in settings after remount with persisted localStorage', async () => {
+    const storageKey = 'test-columns-state'
+
+    const table = await renderTable({ storageKey })
+
+    await table.columnSettings.open()
+    table.columnSettings.toggleColumnVisibility('salary')
+    table.columnSettings.apply()
+
+    table.unmount()
+
+    const restored = await renderTable({ storageKey })
+    await restored.columnSettings.open()
+
+    await waitFor(() => {
+      expect(restored.columnSettings.getCheckbox('salary')!.checked).toBe(false)
     })
   })
 })

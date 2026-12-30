@@ -8,7 +8,7 @@ import { Meta } from '@storybook/react'
 import React from 'react'
 
 import { Table, TableColumn } from '..'
-import { generatedData, tableColumns, TableMockProps, TableMockStory } from '../__mocks__/filtersMockData'
+import { generatedData, tableColumns, TableMockProps, TableMockStory } from '../__mocks__'
 
 import { basicArgTypes, BasicTableStory, Story } from './_commonConstants'
 import {

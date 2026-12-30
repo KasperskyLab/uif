@@ -1,0 +1,20 @@
+.servicesNav {
+  display: flex;
+  gap: var(--spacing--gap_dependent);
+  margin: 0 16px;
+  color: var(--fg--neutral--primary);
+  font-size: 14px;
+
+  :global(.ant-layout-sider-collapsed) & {
+    flex-direction: column;
+  }
+
+  :global(.item) {
+    cursor: pointer;
+    margin: 8px;
+  }
+
+  :global(.left) {
+    margin-inline-end: auto;
+  }
+}

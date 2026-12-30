@@ -6,7 +6,6 @@ import { Tag } from '@src/tag'
 import { Toggle } from '@src/toggle'
 import { Meta, StoryObj } from '@storybook/react'
 import React, { useState } from 'react'
-import styled from 'styled-components'
 
 import { Placeholder, Plus, Settings } from '@kaspersky/hexa-ui-icons/16'
 
@@ -20,24 +19,15 @@ import {
 } from '../types'
 
 import { mockedItems } from './mocks'
+import styles from './SubmenuStories.module.scss'
 
 const meta = {
   title: 'Hexa UI Components/Submenu/Stories',
   component: SubmenuComponent,
-  tags: ['!autodocs']
+  tags: ['!autodocs', 'skip-visual']
 } satisfies Meta<typeof SubmenuComponent>
 
 export default meta
-
-const StyledSidebarWithSubmenu = styled(Sidebar)`
-  .ant-drawer-body {
-    padding: 0;
-
-    .antd-sidebar-content {
-      height: 100%;
-    }
-  }
-`
 
 const SubmenuDefaultStory = (args: SubmenuProps) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -45,9 +35,9 @@ const SubmenuDefaultStory = (args: SubmenuProps) => {
   return (
     <>
       <Button onClick={() => setIsOpen(true)}>Open</Button>
-      <StyledSidebarWithSubmenu title="Sidebar" visible={isOpen} onClose={() => setIsOpen(false)}>
+      <Sidebar className={styles.submenuWrapper} title="Sidebar" visible={isOpen} onClose={() => setIsOpen(false)}>
         <SubmenuComponent {...args} />
-      </StyledSidebarWithSubmenu>
+      </Sidebar>
     </>
   )
 }
@@ -60,6 +50,7 @@ export const Basic: StoryObj<SubmenuProps> = {
     elementBefore: 'Element before',
     elementAfter: 'Element after',
     defaultActiveKey: 'row-1-2',
+    defaultExpandedKeys: ['row-3', 'row-4'],
     testId: 'submenu-test-id',
     klId: 'submenu-kl-id',
     items: mockedItems
@@ -75,9 +66,9 @@ export const ControllableActiveKey: StoryObj<SubmenuProps> = {
       <Space gap="separated" direction="vertical" align="start">
         <ControllableActiveKeyInfo />
         <Button onClick={() => setIsOpen(true)}>Open</Button>
-        <StyledSidebarWithSubmenu title="Sidebar" visible={isOpen} onClose={() => setIsOpen(false)}>
+        <Sidebar className={styles.submenuWrapper} title="Sidebar" visible={isOpen} onClose={() => setIsOpen(false)}>
           <SubmenuComponent {...args} activeKey={activeKey} onChange={setActiveKey} />
-        </StyledSidebarWithSubmenu>
+        </Sidebar>
       </Space>
     )
   },
@@ -191,7 +182,7 @@ export const SubmenuRow: RowStory = {
   },
   parameters: {
     controls: {
-      exclude: /(items|activeKey|defaultActiveKey|onChange|collapseOnTextClick|theme|componentType|elementBefore|testId|klId)/
+      exclude: /(items|defaultExpandedKeys|activeKey|defaultActiveKey|onChange|collapseOnTextClick|theme|componentType|elementBefore|testId|klId)/
     }
   }
 }

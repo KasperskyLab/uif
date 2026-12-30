@@ -1,5 +1,5 @@
 import { AnchorLinkProps } from '@src/anchor-links/AnchorLink/types'
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 
@@ -16,6 +16,10 @@ const defaultProps: AnchorProps = {
 }
 
 describe('Anchor', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
   test('should render', () => {
     render(<Anchor {...defaultProps} />)
     expect(screen.getByText('Link 1')).toBeInTheDocument()
@@ -29,12 +33,12 @@ describe('Anchor', () => {
     expect(container.querySelector('[data-testid="test-id"]')).toBeInTheDocument()
   })
 
-  test('should call onChange when clicked', () => {
+  test('should call onChange when clicked', async () => {
     const handleClick = jest.fn()
     render(
       <Anchor {...defaultProps} onChange={handleClick} />
     )
-    userEvent.click(screen.getByText('Link 1'))
+    await userEvent.click(screen.getByText('Link 1'))
     expect(handleClick).toHaveBeenCalled()
   })
 
@@ -79,20 +83,20 @@ describe('Anchor', () => {
   })
 
   // Codium AI
-  it('should handle click events on anchor links and update active link state', () => {
+  it('should handle click events on anchor links and update active link state', async () => {
     const handleChange = jest.fn()
     render(<Anchor {...defaultProps} onChange={handleChange} />)
-    userEvent.click(screen.getByText('Link 1'))
+    await act(async () => { await userEvent.click(screen.getByText('Link 1')) })
 
     expect(handleChange).toHaveBeenCalledWith('#link1')
   })
 
-  it('should smoothly scroll to the clicked anchor link', () => {
+  it('should smoothly scroll to the clicked anchor link', async () => {
     render(<Anchor {...defaultProps} />)
 
     const scrollIntoViewMock = jest.fn()
-    document.querySelector = jest.fn().mockReturnValue({ scrollIntoView: scrollIntoViewMock })
-    userEvent.click(screen.getByText('Link 1'))
+    jest.spyOn(document, 'querySelector').mockReturnValue({ scrollIntoView: scrollIntoViewMock } as unknown as Element)
+    await act(async () => { await userEvent.click(screen.getByText('Link 1')) })
 
     expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth' })
   })

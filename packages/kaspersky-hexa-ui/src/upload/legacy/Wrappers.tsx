@@ -1,6 +1,6 @@
 import { BORDER_RADIUS, SPACES } from '@design-system/theme/themes/variables'
 import { getFromProps } from '@helpers/getFromProps'
-import { Heading, Text } from '@src/typography'
+import { Heading, Text, TextProps } from '@src/typography'
 import AntdUpload from 'antd/es/upload'
 import * as React from 'react'
 import styled from 'styled-components'
@@ -21,7 +21,7 @@ const WrappedAntUpload = (props: React.ComponentProps<typeof AntdUpload>): JSX.E
 
 const fromProps = getFromProps<UploadColorConfig>()
 
-export const StyledDragger = styled(Dragger as React.FC<UploadProps>)`
+export const StyledDragger = styled(Dragger as React.FC<UploadProps & { children?: React.ReactNode }>)`
   &&& {
     border: ${fromProps('normal.border')};
     border-radius: ${BORDER_RADIUS[6]}px;
@@ -96,7 +96,7 @@ export const StyledUrlUploader = styled(WrappedAntUpload as (props: React.Compon
   }
 `
 
-export const StyledFileUploader = styled(Dragger as React.FC<UploadProps>)`
+export const StyledFileUploader = styled(Dragger as React.FC<UploadProps & { children?: React.ReactNode }>)`
   &&& {
     border: ${fromProps('normal.border')};
     border-radius: ${BORDER_RADIUS[6]}px;
@@ -121,7 +121,7 @@ export const UploadHeading = styled(Heading)`
   }
 `
 
-export const UploadText = styled(Text)`
+export const UploadText = styled(Text)<{ color?: TextProps['color'], cssConfig: UploadColorConfig }>`
   color: ${({ color }) => color};
   &[disabled] {
     &.upload-text-primary {

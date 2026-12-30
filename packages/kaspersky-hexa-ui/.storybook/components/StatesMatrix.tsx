@@ -113,7 +113,9 @@ const FREEZE_LOADING_STYLE = '.sb-state-loading, .sb-state-loading * { animation
 
 const THEME_LABELS: Record<ThemeKey, string> = {
   [ThemeKey.Light]: 'Light theme',
-  [ThemeKey.Dark]: 'Dark theme'
+  [ThemeKey.Dark]: 'Dark theme',
+  [ThemeKey.B2CLight]: 'Light theme',
+  [ThemeKey.B2CDark]: 'Dark theme'
 }
 
 const cellStyle: React.CSSProperties = {

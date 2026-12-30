@@ -9,7 +9,6 @@ import {
   DocumentationArgsTable,
   DocumentationTabs as Tabs,
 } from '@sb/components/Documentation'
-import { Text } from '@src/typography'
 
 import { StatusCard } from '../StatusCard'
 import * as StatusCardStories from './StatusCard.stories'
@@ -20,6 +19,7 @@ import { statusCardDesignPropPresentation } from './StatusCard.design.properties
 <DocPageLayout>
   <DocPageHeader
     title="StatusCard"
+    checkUIF
   />
 
   <Tabs defaultActiveKey="description">
@@ -46,7 +46,7 @@ import { statusCardDesignPropPresentation } from './StatusCard.design.properties
 
       <DocExampleBlock
         title="mode"
-        description="Обязательный проп. Семантический цветовой режим карточки. Доступные значения: `success`, `warning`, `critical`, `error`. По умолчанию — `critical`."
+        description="Обязательный проп. Семантический цветовой режим карточки. Доступные значения: `success`, `warning`, `critical`, `error`, `unknown`. По умолчанию — `critical`."
         code={`
           <StatusCard mode="success" title="Операция выполнена" />
           <StatusCard mode="error" title="Операция не выполнена" />
@@ -101,7 +101,7 @@ import { statusCardDesignPropPresentation } from './StatusCard.design.properties
 
       <DocExampleBlock
         title="actions"
-        description="Массив свойств Button для связанных действий. Каждое действие отображается как вторичная кнопка."
+        description="Массив свойств Button для связанных действий. По умолчанию кнопки вторичные (`secondary`); режим можно переопределить через `mode` в свойствах отдельного действия."
         code={`
           <StatusCard
             mode="error"

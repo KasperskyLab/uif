@@ -118,16 +118,6 @@
         "noGrouping": "グループ化なし",
         "apply": "適用",
         "cancel": "キャンセル",
-        "columnTitles": {
-        "name": "名前",
-        "country": "国名",
-        "age": "年齢",
-        "city": "市区町村名",
-        "date": "日付",
-        "isSortable": "並べ替えの可否",
-        "sorter": "並べ替えの基準",
-        "sorterIsSortable": "並べ替え可能"
-        },
         "filtering": {
           "add": "追加",
           "addCondition": "条件を追加",

@@ -188,7 +188,8 @@ const SearchModule = <T extends TableRecord = TableRecord>({
 
   useEffect(() => {
     updateContext({ searchValue })
-  }, [searchValue])
+    if (useDataSourceFunction) onSearch?.(searchValue)
+  }, [searchValue, onSearch, useDataSourceFunction])
 
   const onClearClick = () => {
     setSearchValue('')

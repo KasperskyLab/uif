@@ -1,0 +1,482 @@
+@use '../../design-system/tokens/typography.module.scss' as *;
+
+// neither selected nor checked
+$plain: '.ant-tree-treenode:not(.ant-tree-treenode-selected):not(.ant-tree-treenode-checkbox-checked)';
+$selected: '.ant-tree-treenode.ant-tree-treenode-selected';
+$checked: '.ant-tree-treenode.ant-tree-treenode-checkbox-checked';
+// selected or checked
+$marked: '#{$selected}, #{$checked}';
+
+// the action button is painted with the background of the node it lies in
+$action-button-backgrounds: (
+  ':hover': var(--bg--neutral--level_2_hover),
+  ':active': var(--bg--neutral--level_2_active),
+  '.ant-tree-treenode-selected': var(--bg--accent_subtle_level_1--hover),
+  '.ant-tree-treenode-selected:active': var(--bg--accent_subtle_level_1--active),
+  '.ant-tree-treenode-disabled': var(--bg--neutral--level_0_float)
+);
+
+@mixin node-action-background($background) {
+  background-color: $background;
+
+  &::before {
+    background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, #{$background} 75%);
+  }
+}
+
+.tree:global(.ant-tree) {
+  background: none;
+  border: none;
+  border-radius: var(--radius--m);
+
+  &:global(.ant-tree-block-node) {
+    width: 100%;
+
+    :global {
+      .hexa-ui-tree-node-title > span:first-child {
+        flex: 1;
+      }
+    }
+  }
+
+  &:global(.ant-tree-show-line) {
+    :global {
+      .anticon-file {
+        opacity: 0;
+      }
+
+      .ant-tree-switcher-noop {
+        position: relative;
+
+        &::before {
+          content: '';
+          display: block;
+          position: absolute;
+          height: 1px;
+          top: 11px;
+          inset-inline-start: -2px;
+          inset-inline-end: 6px;
+          border-bottom: 1px solid var(--border--neutral--medium);
+        }
+      }
+
+      .ant-tree-indent-unit:last-of-type::after {
+        content: '';
+        position: absolute;
+        display: block;
+        width: 7px;
+        height: 1px;
+        top: 11px;
+        inset-inline-start: 9px;
+        bottom: 0;
+        background-color: var(--border--neutral--medium);
+      }
+    }
+  }
+
+  &#{&}:global(.ant-tree-focused) {
+    background: transparent;
+  }
+
+  :global {
+    // content wrapper and title
+    .ant-tree-node-content-wrapper {
+      padding-inline-start: 3px;
+      cursor: pointer;
+      flex: 1;
+      display: flex;
+    }
+
+    .ant-tree-list .ant-tree-node-content-wrapper:hover,
+    .ant-tree-list .ant-tree-node-selected {
+      background-color: transparent;
+    }
+
+    .ant-tree-list .ant-tree-node-content-wrapper .ant-tree-title {
+      @include apply-font-styles(btr3);
+
+      flex: 1;
+      display: flex;
+    }
+
+    // switcher and icons
+    .ant-tree-switcher {
+      width: 16px;
+      padding-inline-end: var(--spacing--padding_xs);
+      background: none;
+    }
+
+    .ant-tree-switcher-loading-icon {
+      display: none;
+    }
+
+    .ant-tree-draggable-icon,
+    .ant-tree-switcher-icon {
+      opacity: 1;
+      color: var(--fg--neutral--secondary);
+    }
+
+    // node
+    .ant-tree-list .ant-tree-treenode {
+      width: 100%;
+    }
+
+    .ant-tree-list-holder-inner .ant-tree-treenode {
+      gap: var(--spacing--gap_closest);
+    }
+
+    .ant-tree-treenode {
+      position: relative;
+      padding: var(--spacing--padding_xs);
+      border-radius: var(--radius--m);
+      border: 2px solid transparent;
+      background: none;
+
+      // drop indicator
+      &:has(> :where(.ant-tree-node-content-wrapper) > .ant-tree-drop-indicator) {
+        &::after {
+          height: 4px;
+          display: block;
+          content: '';
+          background-color: var(--border--color--focus);
+          position: absolute;
+          bottom: -2px;
+          inset-inline-start: 0;
+          inset-inline-end: 0;
+        }
+
+        &.drag-over-gap-top::after {
+          bottom: unset;
+          top: -2px;
+        }
+      }
+    }
+
+    .ant-tree-drop-indicator {
+      display: none;
+    }
+  }
+}
+
+// disableNodeBg: a node is not clickable
+.disableNodeBg:global(.ant-tree) {
+  :global {
+    .ant-tree-node-content-wrapper {
+      cursor: default;
+    }
+  }
+}
+
+// node states, in cascade order
+
+// interactive: hover and press of a plain node
+.interactive:global(.ant-tree) {
+  :global {
+    #{$plain} {
+      &:hover {
+        background-color: var(--bg--neutral--level_2_hover);
+      }
+
+      &:active {
+        background-color: var(--bg--neutral--level_2_active);
+      }
+    }
+  }
+}
+
+// keyboard focus, disabled, checked
+.tree:global(.ant-tree) {
+  :global {
+    #{$plain},
+    #{$marked} {
+      &.ant-tree-treenode-active {
+        border-color: var(--border--color--focus);
+        background: none;
+
+        .ant-tree-node-content-wrapper {
+          background: transparent;
+        }
+      }
+
+      &.ant-tree-treenode-disabled {
+        &,
+        &:hover,
+        &:active {
+          background: none;
+        }
+      }
+    }
+
+    #{$checked} {
+      background-color: var(--bg--neutral--level_0_float);
+    }
+  }
+}
+
+// interactive: hover and press of a checked node
+.interactive:global(.ant-tree) {
+  :global {
+    #{$checked} {
+      &:hover {
+        background-color: var(--bg--neutral--level_2_hover);
+      }
+
+      &:active {
+        background-color: var(--bg--neutral--level_2_active);
+      }
+    }
+  }
+}
+
+.tree:global(.ant-tree) {
+  :global {
+    // selected
+    #{$selected} {
+      background-color: var(--bg--accent_subtle_level_1--enabled);
+
+      &:hover {
+        background-color: var(--bg--accent_subtle_level_1--hover);
+      }
+
+      &:active {
+        background-color: var(--bg--accent_subtle_level_1--active);
+      }
+    }
+
+    // colour of the text and of the icon
+    .ant-tree-title,
+    .ant-tree-iconEle > svg {
+      color: var(--fg--neutral--primary);
+    }
+
+    #{$selected} .ant-tree-title,
+    #{$selected} .ant-tree-iconEle > svg {
+      color: var(--fg--accent--bold);
+    }
+
+    .ant-tree-treenode.ant-tree-treenode-active .ant-tree-title {
+      color: var(--fg--neutral--primary);
+    }
+
+    .ant-tree-treenode.ant-tree-treenode-disabled .ant-tree-iconEle,
+    .ant-tree-treenode.ant-tree-treenode-disabled .ant-tree-iconEle > svg,
+    .ant-tree-treenode.ant-tree-treenode-disabled .ant-tree-title {
+      color: var(--fg--neutral--tertiary);
+    }
+
+    .ant-tree-treenode.dragging .ant-tree-title {
+      color: var(--fg--neutral--primary);
+    }
+
+    .ant-tree-treenode {
+      // indent lines
+      .ant-tree-indent {
+        .ant-tree-indent-unit {
+          width: 18px;
+
+          &::before {
+            top: -8px;
+            inset-inline-end: 9px;
+            bottom: -7px;
+            border-color: var(--border--neutral--medium);
+          }
+
+          &.ant-tree-indent-unit-end::before {
+            position: absolute;
+            display: block;
+            content: '';
+          }
+        }
+
+        &:has(> .ant-tree-indent-unit-end.ant-tree-indent-unit-start) {
+          .ant-tree-indent-unit-end:not(.ant-tree-indent-unit-start):not(:last-child) {
+            &::before {
+              opacity: 0;
+            }
+          }
+        }
+      }
+
+      // indent lines: last leaf of a branch
+      &.ant-tree-treenode-leaf-last .ant-tree-indent {
+        .ant-tree-indent-unit:not(.ant-tree-indent-unit-end:last-of-type).ant-tree-indent-unit-end {
+          &::before {
+            opacity: 0;
+          }
+        }
+
+        &:has(> .ant-tree-indent-unit-end + .ant-tree-indent-unit:not(.ant-tree-indent-unit-end)) {
+          .ant-tree-indent-unit-end {
+            &::before {
+              opacity: 1;
+            }
+          }
+        }
+
+        .ant-tree-indent-unit-start ~ .ant-tree-indent-unit-end {
+          &::before {
+            opacity: 1;
+          }
+        }
+
+        .ant-tree-indent-unit:last-child.ant-tree-indent-unit-end,
+        .ant-tree-indent-unit:last-child.ant-tree-indent-unit-start:not(:first-child) {
+          &::before {
+            bottom: 12px;
+          }
+        }
+      }
+
+      // dragging
+      &.dragging {
+        background-color: transparent !important;
+
+        > * {
+          opacity: 0;
+        }
+
+        &::after {
+          display: none;
+        }
+      }
+
+      // draggable icon: dimmed when the node cannot be dragged
+      &:not(.ant-tree-treenode-draggable) .ant-tree-draggable-icon {
+        color: var(--bg--neutral_transparent--level_4)
+      }
+
+      // indent lines of a draggable node
+      &[draggable='true'] {
+        .ant-tree-indent-unit {
+          &::before {
+            top: -10px;
+            inset-inline-end: 6px;
+          }
+
+          &:last-of-type {
+            &::after {
+              inset-inline-start: 12px;
+            }
+          }
+        }
+
+        .ant-tree-indent-unit.ant-tree-indent-unit-end {
+          &::before {
+            inset-inline-end: 6px;
+          }
+        }
+      }
+
+      // switcher icon
+      .ant-tree-switcher-icon {
+        transform: rotate(0) translateY(-1px);
+        transition: transform 0.25s ease-in-out;
+      }
+
+      &.ant-tree-treenode-switcher-close .ant-tree-switcher .ant-tree-switcher-icon {
+        transform: rotate(-90deg) translate(1px, 0);
+      }
+
+      // title and action button
+      .hexa-ui-tree-node-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        white-space: pre;
+
+        > span {
+          margin-inline-end: var(--spacing--gap_dependent);
+        }
+
+        .hexa-ui-tree-node-action {
+          opacity: 0;
+          position: sticky;
+          inset-inline-end: -8px;
+          padding-block: var(--spacing--padding_s);
+          transition: none;
+
+          &::before {
+            display: block;
+            content: '';
+            position: absolute;
+            height: 100%;
+            inset-inline-start: -8px;
+            width: 8px;
+          }
+        }
+      }
+
+      // action button: shown on hover
+      &.ant-tree-treenode:hover .hexa-ui-tree-node-action {
+        opacity: 1;
+      }
+
+      // action button: the background of the node it lies in
+      @each $state, $background in $action-button-backgrounds {
+        &.ant-tree-treenode#{$state} .hexa-ui-tree-node-action {
+          @include node-action-background($background);
+        }
+      }
+    }
+
+    // icon slot
+    .ant-tree-iconEle:not(:empty) + .ant-tree-title {
+      padding-inline-start: var(--spacing--padding_s);
+    }
+
+    .ant-tree-node-content-wrapper .ant-tree-iconEle {
+      width: 16px;
+      height: 16px;
+
+      > svg {
+        margin: var(--spacing--padding_s) 0 var(--spacing--padding_xs) 0;
+      }
+
+      .ant-checkbox {
+        top: 2px;
+      }
+    }
+
+    // checkbox and radio in the icon slot
+    .kl6-checkbox-wrapper {
+      display: flex;
+      flex-direction: column;
+      padding-top: 3px;
+    }
+
+    .ant-tree-treenode .ant-radio-group {
+      transform: translateY(2px);
+    }
+
+    // checkbox of rc-tree: invisible, takes the click
+    .ant-tree-checkbox {
+      margin-block: 0;
+      margin-inline: -16px 0;
+      padding: 0;
+      transform: translate(19px, 2px);
+      opacity: 0;
+    }
+
+    .ant-tree-checkbox + .ant-tree-node-content-wrapper {
+      padding: 0;
+      cursor: pointer;
+    }
+  }
+}
+
+// loader
+.tree :global(.ant-tree-icon__customize):has(> .spinner:last-child) {
+  width: 0;
+  margin-inline-end: -4px;
+}
+
+.spinner {
+  width: 0;
+  height: 0;
+  display: block;
+
+  > :global(.ant-spin) {
+    transform: translate(calc(-100% - 4px), -1px);
+  }
+}

@@ -4,9 +4,14 @@ import cn from 'classnames'
 import React, { useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
 
+import {
+  HidePanelLeft,
+  ShowPanelLeft
+} from '@kaspersky/hexa-ui-icons/16'
+
 import PanelCSS from './PanelCSS'
 import { PanelTitle } from './PanelTitle'
-import { PanelProps } from './types'
+import { HandlePanelResizeArgs, PanelProps } from './types'
 
 const StyledPanel = styled.div`
   ${PanelCSS}
@@ -17,6 +22,12 @@ const DIRECTIONS = {
   VERTICAL: 'vertical'
 } as const
 
+const MINIMIZED_SIZE = 64
+const DEFAULT_V_SIZE = 280
+const DEFAULT_H_SIZE = 180
+const THRESHOLD_V = 200
+const THRESHOLD_H = 150
+
 export const Panel = ({
   children,
   className,
@@ -26,6 +37,9 @@ export const Panel = ({
   resizeHandle = 'left',
   resizable = false,
   closable = true,
+  minimizable = false,
+  minimized: minimizedFromProp,
+  onMinimize,
   onClose,
   open = true,
   title,
@@ -38,20 +52,56 @@ export const Panel = ({
   onResize
 }: PanelProps): JSX.Element => {
   const [hidden, setHidden] = useState(!open)
+  const [minimized, setMinimized] = useState(!!minimizedFromProp)
   const { testAttributes } = useTestAttribute({ testId, klId, componentType })
   const panelRef = useRef<HTMLDivElement | null>(null)
 
+  const setPanelProperty = (property: string, value: string) => {
+    panelRef.current?.style.setProperty(property, value)
+  }
+
+  const getPanelProperty = (property: string): string => {
+    return panelRef.current?.style.getPropertyValue(property).trim() as string
+  }
+
   const direction = ['left', 'right'].includes(resizeHandle) ? DIRECTIONS.VERTICAL : DIRECTIONS.HORIZONTAL
+
+  const setInitialSize = () => {
+    const resolvedDefaultSize = direction === DIRECTIONS.HORIZONTAL ? DEFAULT_H_SIZE : DEFAULT_V_SIZE
+    const memorizedSize = getPanelProperty('--panel-size-memo')
+    setPanelProperty('--panel-size', memorizedSize || `${initialSize || resolvedDefaultSize}px`)
+    panelRef.current?.style.removeProperty('--panel-size-memo')
+  }
+
+  const setMinimizedSize = () => {
+    setPanelProperty('--panel-size-memo', getPanelProperty('--panel-size'))
+    setPanelProperty('--panel-size', `${MINIMIZED_SIZE}px`)
+  }
 
   useEffect(() => { setHidden(!open) }, [open])
 
   useEffect(() => {
-    initialSize && panelRef.current?.style.setProperty('--panel-size', `${initialSize}px`)
+    initialSize && setInitialSize()
   }, [initialSize])
 
   const closePanel = () => {
     setHidden(true)
     onClose?.()
+  }
+
+  const setMinimizedPanel = (value: boolean) => {
+    onMinimize?.(value)
+    setMinimized(value)
+  }
+
+  const toggleMinimizedPanel = () => {
+    setMinimized(prev => {
+      onMinimize?.(!prev)
+      prev
+        ? setInitialSize()
+        : setMinimizedSize()
+      return !prev
+    })
   }
 
   const handleMouseDown: React.MouseEventHandler<HTMLElement> = (event) => {
@@ -67,18 +117,39 @@ export const Panel = ({
     const panelHeight = parseInt(styles.height, 10)
     const mouseMoveDirection = ['right', 'bottom'].includes(resizeHandle) ? 1 : -1
 
-    const handleMouseMove = (event: MouseEvent) => {
-      if (direction === DIRECTIONS.VERTICAL) {
-        const panelSize = panelWidth + ((event.clientX - startPos.x) * mouseMoveDirection)
-        onResize?.(panelSize)
+    let onMouseMoveMinimizeState = minimized
 
-        panelRef.current?.style.setProperty('--panel-size', `${panelSize}px`)
-      } else {
-        const panelSize = panelHeight + (event.clientY - startPos.y) * mouseMoveDirection
-        onResize?.(panelSize)
+    const handlePanelResize = ({ event, orientation = DIRECTIONS.VERTICAL }: HandlePanelResizeArgs) => {
 
-        panelRef.current?.style.setProperty('--panel-size', `${panelSize}px`)
+      const resizeData = orientation === DIRECTIONS.VERTICAL
+        ? {
+            track: event.clientX - startPos.x,
+            threshold: THRESHOLD_V,
+            size: panelWidth
+          }
+        : {
+            track: event.clientY - startPos.y,
+            threshold: THRESHOLD_H,
+            size: panelHeight
+          }
+
+      const panelSize = resizeData.size + resizeData.track * mouseMoveDirection
+      onResize?.(panelSize)
+      if (panelSize >= resizeData.threshold) {
+        onMouseMoveMinimizeState && setMinimizedPanel(false)
+        onMouseMoveMinimizeState = false
+        setPanelProperty('--panel-size', `${panelSize}px`)
       }
+      if (minimizable && panelSize < resizeData.threshold) {
+        !onMouseMoveMinimizeState && setMinimizedPanel(true)
+        onMouseMoveMinimizeState = true
+        setPanelProperty('--panel-size', `${MINIMIZED_SIZE}px`)
+      }
+    }
+
+    const handleMouseMove = (event: MouseEvent) => {
+      if (direction === DIRECTIONS.VERTICAL) handlePanelResize({ event, orientation: DIRECTIONS.VERTICAL })
+      if (direction === DIRECTIONS.HORIZONTAL) handlePanelResize({ event, orientation: DIRECTIONS.HORIZONTAL })
     }
 
     const handleMouseUp = () => {
@@ -92,6 +163,20 @@ export const Panel = ({
     }
   }
 
+  const resolveMinimizerIcon = () => (
+    <ActionButton
+      className={cn(
+        'hexa-ui-panel-minimize',
+        { 'minimize-right': resizeHandle === 'left' },
+        { 'minimize-left': resizeHandle === 'right' },
+        { 'minimize-bottom': resizeHandle === 'top' },
+        { 'minimize-top': resizeHandle === 'bottom' }
+      )}
+      icon={minimized ? <ShowPanelLeft /> : <HidePanelLeft />}
+      onClick={toggleMinimizedPanel}
+    />
+  )
+
   return (
     <StyledPanel
       className={cn(
@@ -100,6 +185,8 @@ export const Panel = ({
         { 'panel-horizontal': direction === DIRECTIONS.HORIZONTAL },
         { 'panel-resizable': resizable },
         { 'panel-not-resizable': !resizable },
+        { 'panel-minimizable': minimizable },
+        { 'panel-minimized': minimized },
         { 'panel-hidden': hidden },
         { 'panel-medium': padding === 'medium' },
         { 'panel-parent': parentLayout }
@@ -121,7 +208,13 @@ export const Panel = ({
         <div className="hexa-ui-panel-header">
           {title && <div className="hexa-ui-panel-header-title"><PanelTitle text={title} size={titleSize} /></div>}
           {elementAfter && <div className="hexa-ui-panel-header-after">{elementAfter}</div>}
-          {closable && !parentLayout && <ActionButton className="hexa-ui-panel-close" size="large" onClick={closePanel} />}
+          {minimizable && resolveMinimizerIcon()}
+          {closable && !minimized && !parentLayout && <ActionButton className="hexa-ui-panel-close" size="large" onClick={closePanel} />}
+        </div>
+      )}
+      {parentLayout && (
+        <div className="hexa-ui-panel-parent-header">
+          {minimizable && resolveMinimizerIcon()}
         </div>
       )}
       <div

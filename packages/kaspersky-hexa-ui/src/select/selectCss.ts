@@ -88,11 +88,13 @@ export const selectCss = css<SelectCssProps>`
       padding: unset;
       padding-block: 0;
       padding-inline: 12px 64px;
-    }
 
-    .ant-select-selection-search {
-      margin-inline-start: 0;
-      line-height: 20px;
+      .ant-select-selection-search {
+        margin-top: 0;
+        margin-bottom: 0;
+        margin-inline-start: 0;
+        line-height: 20px;
+      }
     }
 
     &.ant-select-focused,
@@ -296,6 +298,10 @@ const dropdownCss = css<DropdownStylesProps>`
       background-color: ${fromProps('hover.option.background')};
       outline: none;
     }
+
+    .ant-checkbox {
+      top: 2px;
+    }
   }
 
   .ant-select-item-option-grouped {
@@ -334,13 +340,13 @@ const dropdownCss = css<DropdownStylesProps>`
     }
   }
 
-  .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  .ant-select-item-option-selected:not(.ant-select-item-option-disabled), .ant-select-item-option[data-selected="true"] {
     background-color: ${fromProps('selected.option.background')};
     color: ${fromProps('selected.option.color')};
     font-weight: ${selectTextSizes.fontWeight};
   }
 
-  .ant-select-item-option-active:not(.ant-select-item-option-disabled):not(.ant-select-item-option-selected) {
+  .ant-select-item-option-active:not(.ant-select-item-option-disabled):not(.ant-select-item-option-selected):not([data-selected="true"]) {
     &, &:hover {
       background-color: ${fromProps('hover.option.background')};
     }

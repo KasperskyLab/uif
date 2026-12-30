@@ -1,5 +1,5 @@
 import { Theme } from '@design-system/types'
-import { TestingProps, ToViewProps } from '@helpers/typesHelpers'
+import { TestingProps } from '@helpers/typesHelpers'
 import { SubmenuItemProps } from '@src/submenu'
 import type { SiderProps as AntSiderProps } from 'antd'
 import {
@@ -111,38 +111,11 @@ export type StateActions = {
   collapseAll?: boolean
 }
 
-export type MenuToViewProps<T> = ToViewProps<T, MenuCssConfig>
-
 export type MenuThemeProps = {
   theme?: Theme
 }
 
 export type MenuApplyTheme = { applyAppTheme?: boolean }
-
-export type MenuCssConfig = MenuColorConfig
-
-export type MenuColorConfig = {
-  background?: string,
-  borderColor?: string,
-  popBg?: string,
-  popShadow?: string,
-  roleColor?: string,
-  captionColor?: string,
-  dividerColor?: string,
-  unselected?: NavItemCssState,
-  selected?: NavItemCssState
-}
-
-type NavItemCssState = {
-  enabled?: NavItemColors,
-  hover?: NavItemColors,
-  active?: NavItemColors
-}
-
-type NavItemColors = {
-  color?: string,
-  background?: string
-}
 
 export enum ItemDivider {
   'Before' = 'before',
@@ -159,7 +132,7 @@ export type HamburgerProps = {
 
 export type MenuProps = PropsWithChildren<MenuThemeProps> &
 TestingProps &
-AntSiderProps &
+Omit<AntSiderProps, 'theme'> &
 MenuApplyTheme & {
   beforeItems?: NavItemData[],
   favItems?: NavItemData[],
@@ -179,8 +152,6 @@ MenuApplyTheme & {
   minimizerBottom?: boolean
 }
 
-export type MenuViewProps = MenuToViewProps<MenuProps>
-
 export type MenuSubmenuProps = {
   active: boolean,
   items: SubmenuItemProps[]
@@ -191,6 +162,7 @@ export type MenuContextProps = {
   setSubmenuMarginActive?: Dispatch<SetStateAction<boolean>>,
   setSubmenuActive?: Dispatch<SetStateAction<boolean>>,
   applyAppTheme?: boolean,
+  theme?: Theme,
   menuActiveItem: string,
   setMenuActiveItem: Dispatch<SetStateAction<string>>,
   menuActivePopupItem: string,

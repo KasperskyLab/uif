@@ -29,10 +29,11 @@ import {
 export const ToolbarButton: FC<Omit<ToolbarButtonProps, 'type'> & ToolbarVariantButtonProps> = ({
   label,
   children,
+  className,
   tooltip,
   showIndicator,
   iconBefore,
-  className,
+  indicatorMode,
   ...rest
 }) => {
   // ToolbarButton is wrapped in a <span> tag to show tooltip even if the button is disabled.
@@ -46,7 +47,7 @@ export const ToolbarButton: FC<Omit<ToolbarButtonProps, 'type'> & ToolbarVariant
             iconBefore && (
               <span className={styles.buttonIconWrapper}>
                 {iconBefore}
-                {showIndicator && <Indicator className={styles.buttonIndicator} mode="critical" />}
+                {showIndicator && <Indicator className={styles.buttonIndicator} mode={indicatorMode || 'critical'} />}
               </span>
             )
           }
@@ -81,29 +82,56 @@ export const DropdownItem: FC<ToolbarItems<(typeof ToolbarItemKeyConst)['DROPDOW
 }
 
 export const ImportExportItemButton: FC<ImportExportButtonProps | ImportExportDropdownProps> = ({ dropdown, ...rest }) => {
-  if (dropdown && ('onExport' in rest || 'onImport' in rest)) {
-    const { onImport, onExport, buttonExportText, buttonImportText, ...props } = rest
+  if (
+    dropdown &&
+    (
+      'onExport' in rest ||
+      'onImport' in rest ||
+      ('importButtonProps' in rest && !!rest.importButtonProps && 'onClick' in rest.importButtonProps) ||
+      ('exportButtonProps' in rest && !!rest.exportButtonProps && 'onClick' in rest.exportButtonProps)
+    )
+  ) {
+    const {
+      onImport,
+      buttonExportText,
+      onExport,
+      buttonImportText,
+      importButtonProps,
+      exportButtonProps,
+      ...props
+    } = rest
+
     const dropdownOverlay: DropdownProps['overlay'] = []
     const [dropdownOpened, setDropdownOpened] = useState(false)
     const { t } = useTranslation()
 
-    if (onImport) {
+    const importProps = {
+      onClick: onImport,
+      children: buttonImportText || t('common.import'),
+      ...importButtonProps
+    }
+
+    if (importProps.onClick) {
       dropdownOverlay.push({
         componentsBefore: [
           <Import key="import-action-key" />
         ],
-        children: buttonImportText || t('common.import'),
-        onClick: onImport
+        ...importProps
       })
     }
 
-    if (onExport) {
+    const exportProps = {
+      onClick: onExport,
+      children: buttonExportText || t('common.export'),
+      ...exportButtonProps
+    }
+
+    if (exportProps.onClick) {
       dropdownOverlay.push({
         componentsBefore: [
           <Export key="export-action-key" />
         ],
-        children: buttonExportText || t('common.export'),
-        onClick: onExport
+        ...exportProps
       })
     }
 

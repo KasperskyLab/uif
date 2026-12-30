@@ -1,10 +1,16 @@
 import { ConfigProvider } from '@design-system/context'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
-import { act } from 'react-dom/test-utils'
 
 import { GroupTabs, Tabs } from '../Tabs'
+import styles from '../Tabs.module.scss'
 import { TabsProps } from '../types'
 
 const defaultProps = {
@@ -116,7 +122,7 @@ describe('Tabs', () => {
       ?.querySelectorAll('.ant-tabs-tab')
     const secondTab = tabsList?.[1] as HTMLDivElement
     expect(secondTab).toBeDefined()
-    userEvent.click(screen.getByText('Tab 1'))
+    await userEvent.click(screen.getByText('Tab 1'))
     expect(await screen.findByText('Content of Tab Pane 1')).toBeVisible()
   })
 
@@ -125,7 +131,7 @@ describe('Tabs', () => {
     const firstTabContent = screen.getByText('Content of Tab Pane 1')
     expect(firstTabContent).toBeInTheDocument()
     expect(firstTabContent).toBeVisible()
-    userEvent.click(screen.getByText('Tab 2'))
+    await userEvent.click(screen.getByText('Tab 2'))
 
     expect(await screen.findByText('Content of Tab Pane 2')).toBeVisible()
     expect(firstTabContent).not.toBeVisible()
@@ -279,8 +285,7 @@ describe('Tabs', () => {
         ))}
       </DefaultTabs>
     )
-    const visibility = getComputedStyle(container.querySelector('.kl6-tabs-more-button') as Element).visibility
-    expect(visibility).toBe('visible')
+    expect(container.querySelector(`.${styles.tabsWrapper}`)).not.toHaveClass(styles.hideMoreButton)
   })
 
   test('should hide more button', () => {
@@ -296,7 +301,6 @@ describe('Tabs', () => {
         </Tabs.TabPane>
       </DefaultTabs>
     )
-    const visibility = getComputedStyle(container.querySelector('.kl6-tabs-more-button') as Element).visibility
-    expect(visibility).toBe('hidden')
+    expect(container.querySelector(`.${styles.tabsWrapper}`)).toHaveClass(styles.hideMoreButton)
   })
 })

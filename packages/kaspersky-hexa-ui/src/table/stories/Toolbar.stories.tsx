@@ -11,8 +11,8 @@ import React, { useCallback, useState } from 'react'
 
 import { Table } from '..'
 import MetaData from '../__meta__/meta.json'
+import { generatedData, tableColumns, TableMockProps, TableMockStory } from '../__mocks__'
 import mockData from '../__mocks__/table-mock-data.json'
-import { generatedData, tableColumns, TableMockProps, TableMockStory } from '../__mocks__/filtersMockData'
 import { FilterOperation, FilterType } from '../modules/Filters'
 import { TableColumn, TableToolbarProps } from '../types'
 

@@ -199,7 +199,6 @@ const items3: FieldSetItem[] = [
 
 const souceCodeLink = (
   <Link
-    href="https://github.com/KasperskyLab/uif/blob/master/packages/kaspersky-hexa-ui/src/field-set/stories/Layout.stories.tsx"
     target="_blank"
     text="Source code"
   />

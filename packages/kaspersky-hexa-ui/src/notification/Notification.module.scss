@@ -1,0 +1,120 @@
+@use "sass:map";
+@use '../../design-system/tokens/typography.module.scss' as typography;
+
+$notification-tokens: (
+  error: (
+    background: var(--common--danger--enabled),
+    color: var(--fg--neutral_inverted--primary),
+    separator: var(--border--neutral--on_dark_overlay)
+  ),
+  warning: (
+    background: var(--common--warning--enabled),
+    color: var(--fg--neutral--primary_static),
+    separator: var(--border--neutral--bold_overlay_static)
+  ),
+  success: (
+    background: var(--common--success--enabled),
+    color: var(--fg--neutral_inverted--primary),
+    separator: var(--border--neutral--on_dark_overlay)
+  ),
+  info: (
+    background: var(--common--info--enabled),
+    color: var(--fg--neutral_inverted--primary),
+    separator: var(--border--neutral--on_dark_overlay)
+  ),
+  ai: (
+    background: (
+      linear-gradient(90deg, var(--brand--solid--kaspersky_green_300) 0%, var(--brand--transparent--kaspersky_green_300_0) 42.475%),
+      linear-gradient(188.86deg, var(--common--violet--enabled) 6.222%, var(--common--marina--enabled) 69.82%)
+    ),
+    color: var(--fg--neutral_inverted--primary),
+    separator: var(--border--neutral--on_dark_overlay)
+  )
+);
+
+:global .hexa-ui-notification {
+  .ant-notification-notice {
+    width: 520px;
+    display: flex;
+    flex-direction: row;
+    align-items: start;
+    padding: var(--spacing--padding_ml) var(--spacing--padding_l);
+    gap: var(--spacing--gap_related);
+    border-radius: var(--radius--m);
+  }
+
+  .ant-notification-notice-content {
+    width: 100%;
+  }
+
+  .ant-notification-notice-with-icon {
+    display: flex;
+    justify-content: flex-start;
+    align-items: start;
+    gap: var(--spacing--gap_related);
+
+    .ant-notification-notice-description {
+      margin: 0;
+      padding: 0;
+    }
+  }
+
+  .ant-notification-notice-description, :local(.description) {
+    @include typography.apply-font-styles(btr3);
+    display: flex;
+    gap: var(--spacing--gap_related);
+    align-items: start;
+    width: 100%;
+    justify-content: space-between;
+    word-break: break-word;
+  }
+
+  .ant-notification-notice-message {
+    display: none;
+  }
+
+  .ant-notification-notice-icon {
+    position: relative;
+    margin-inline-start: 0;
+    height: 20px;
+    line-height: 20px;
+  }
+
+  .ant-notification-notice-close {
+    position: initial;
+    height: 20px;
+  }
+
+  .toast-action-button {
+    padding: 0;
+    white-space: nowrap;
+
+    &::after {
+      display: block;
+      content: '';
+      width: 1px;
+      margin-inline-start: var(--spacing--padding_m);
+      height: 20px;
+    }
+  }
+
+  &:local(.noIcon) {
+    .ant-notification-notice-icon {
+      display: none;
+    }
+  }
+
+  @each $mode, $tokens in $notification-tokens {
+    .ant-notification-notice-#{$mode} {
+      background: map.get($tokens, background);
+          
+      &, .ant-notification-notice-description {
+        color: map.get($tokens, color);
+      }
+
+      .toast-action-button::after {
+        background: map.get($tokens, separator);
+      }
+    }
+  }
+}

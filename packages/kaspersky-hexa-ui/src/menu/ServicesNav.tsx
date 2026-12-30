@@ -1,22 +1,8 @@
-import styled from 'styled-components'
+import cn from 'classnames'
+import React, { HTMLAttributes } from 'react'
 
-export const ServicesNav = styled.div`
-  display: flex;
-  gap: var(--inner--dependent, 4px);
-  margin: 0 16px;
-  color: var(--menu_item--icon--enabled);
-  font-size: 14px;
+import styles from './ServicesNav.module.scss'
 
-  .ant-layout-sider-collapsed & {
-    flex-direction: column;
-  }
-
-  .item {
-    cursor: pointer;
-    margin: 8px;
-  }
-
-  .left {
-    margin-right: auto;
-  }
-`
+export const ServicesNav = ({ className, ...props }: HTMLAttributes<HTMLDivElement>) => (
+  <div {...props} className={cn(styles.servicesNav, className)} />
+)

@@ -5,7 +5,7 @@ import type { Uuid } from '../types'
 
 export const useScrollToSelectedPreview = (selectedUuid: Uuid) => {
   const scrollbarRef = useRef<Scrollbars | null>(null)
-  const selectedPreviewRef = useRef<HTMLElement | null>(null)
+  const selectedPreviewRef = useRef<HTMLButtonElement | null>(null)
 
   const isFirstMount = useRef(true)
 

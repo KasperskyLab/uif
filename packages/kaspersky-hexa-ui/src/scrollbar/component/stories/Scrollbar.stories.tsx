@@ -1,6 +1,4 @@
-import { ThemedPalette, ThemedPaletteProps } from '@design-system/palette'
 import { useTheme } from '@design-system/theme'
-import { ThemeKey } from '@design-system/types'
 import { badges } from '@sb/badges'
 import {
   buildStoryArgTypes,
@@ -8,12 +6,10 @@ import {
 } from '@sb/components/Documentation'
 import { Meta, StoryObj } from '@storybook/react'
 import React from 'react'
-import styled from 'styled-components'
-
-import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
 
 import MetaData from '../../__meta__/meta.json'
-import { content, wrapperCss } from '../../common'
+import { StoryWrapper } from '../../common'
+import styles from '../../common.module.scss'
 
 import { Scrollbar } from '../Scrollbar'
 import { ScrollbarProps } from '../types'
@@ -41,11 +37,6 @@ const meta = {
 } satisfies Meta<ScrollbarProps>
 export default meta
 
-const Wrapper = styled.div<{ theme: ThemeKey }>`
-  p { width: 600px; }
-  ${wrapperCss}
-`
-
 export const Playground: StoryObj<ScrollbarProps> = {
   name: 'Playground',
   render: (args: ScrollbarProps) => {
@@ -53,11 +44,11 @@ export const Playground: StoryObj<ScrollbarProps> = {
     const children = args.children ? <p>{args.children}</p> : undefined
 
     return (
-      <Wrapper theme={theme.key}>
+      <StoryWrapper theme={theme.key} className={styles.paragraph600}>
         <Scrollbar {...args} theme={args.theme ?? theme.key}>
           {children}
         </Scrollbar>
-      </Wrapper>
+      </StoryWrapper>
     )
   },
   parameters: {
@@ -66,10 +57,4 @@ export const Playground: StoryObj<ScrollbarProps> = {
       sort: 'none'
     }
   }
-}
-
-type PaletteStory = StoryObj<ThemedPaletteProps>
-export const ColorTokens: PaletteStory = {
-  args: { source: componentColors.scrollbar },
-  render: args => <ThemedPalette {...args} />
 }

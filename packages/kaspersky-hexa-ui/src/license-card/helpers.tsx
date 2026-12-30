@@ -5,7 +5,7 @@ import React from 'react'
 import { type TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
-import { StatusErrorSolid, StatusOkSolid } from '@kaspersky/hexa-ui-icons/16'
+import { StatusErrorSolid, StatusNoThreadSolid, StatusOkSolid } from '@kaspersky/hexa-ui-icons/16'
 
 import { LicenseCardMode } from './types'
 
@@ -22,6 +22,7 @@ export const getTagModeFromLicenseCardMode = (mode: LicenseCardMode): TagMode =>
     case 'valid':
     case 'expired':
     case 'finished':
+    case 'notActivated':
       return 'neutral'
     case 'warning':
       return 'yellow'
@@ -66,7 +67,11 @@ export const RenderDaysRemaining = ({ mode, daysRemaining }: RenderDaysProps) =>
 }
 
 export const shouldShowRemainingField = (mode: LicenseCardMode): boolean => {
-  return !['expired', 'finished'].includes(mode)
+  return !['expired', 'finished', 'notActivated'].includes(mode)
+}
+
+export const shouldShowPeriodDetails = (mode: LicenseCardMode): boolean => {
+  return !['notActivated'].includes(mode)
 }
 
 const STATUS_TO_PROPS_MAP = {
@@ -94,6 +99,11 @@ const STATUS_TO_PROPS_MAP = {
     icon: <StatusErrorSolid />,
     labelKey: 'licenseCard.statuses.expired',
     mode: 'critical'
+  },
+  notActivated: {
+    icon: <StatusNoThreadSolid />,
+    labelKey: 'licenseCard.statuses.notActivated',
+    mode: 'low'
   }
 } as const
 

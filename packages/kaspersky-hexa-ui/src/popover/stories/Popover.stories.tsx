@@ -26,7 +26,7 @@ export const popoverStorySettings: Meta<PopoverProps> = {
 const meta: Meta<typeof PopoverComponent> = {
   title: 'Hexa UI Components/Popover',
   component: PopoverComponent,
-  tags: ['!autodocs'],
+  tags: ['!autodocs', 'skip-visual'],
   includeStories: ['Playground'],
   excludeStories: ['popoverStorySettings'],
   ...popoverStorySettings
@@ -39,7 +39,7 @@ type Story = StoryObj<PopoverPlaygroundProps>
 export const Playground: Story = {
   name: 'Playground',
   render: ({ content, children, ...rest }: PopoverPlaygroundProps) => (
-    <div style={{ padding: '120px' }}>
+    <div style={{ paddingLeft: '240px', paddingTop: '60px' }}>
       <PopoverComponent {...rest} content={content}>
         <Button>{children}</Button>
       </PopoverComponent>

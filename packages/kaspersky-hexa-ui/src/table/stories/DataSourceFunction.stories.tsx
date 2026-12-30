@@ -12,7 +12,7 @@ import {
   tableColumns,
   TableMockProps,
   TableMockStory
-} from '../__mocks__/filtersMockData'
+} from '../__mocks__'
 
 import { mockGetLeftItems, Wrapper } from './_commonConstants'
 import DataSourceFunctionDocs from './docs/DataSourceFunctionDocs.md'
@@ -23,6 +23,15 @@ const fetchPage = createMockDataSourceFunction(generatedData, tableColumns)
 const loggingDataSourceFunction: typeof fetchPage = (requestArgs) => {
   console.log('dataSourceFunction called', requestArgs)
   return fetchPage(requestArgs)
+}
+
+const customTotalTextDataSourceFunction: typeof fetchPage = async (requestArgs) => {
+  const result = await fetchPage(requestArgs)
+
+  return {
+    ...result,
+    totalDisplayText: `Custom: ${result.totalCount} item(s)`
+  }
 }
 
 const meta: Meta<TableMockProps> = {
@@ -54,12 +63,34 @@ const meta: Meta<TableMockProps> = {
   },
   decorators: [
     (Story, context) => <Wrapper><Story {...context} /></Wrapper>
-  ],
-  tags: ['!autodocs']
+  ]
 }
 export default meta
 
 export const DataSourceFunction: TableMockStory = {}
+
+const MOCK_RESPONSE_DELAY_MS = 1500
+
+const delayedDataSourceFunction = createMockDataSourceFunction(
+  generatedData,
+  tableColumns,
+  MOCK_RESPONSE_DELAY_MS
+)
+
+export const InitialSkeleton: TableMockStory = {
+  args: {
+    skeleton: true,
+    dataSourceFunction: delayedDataSourceFunction
+  }
+}
+
+export const InitialSkeletonWithoutSelection: TableMockStory = {
+  args: {
+    skeleton: true,
+    dataSourceFunction: delayedDataSourceFunction,
+    rowSelection: undefined
+  }
+}
 
 export const TriggerDataSourceFunction: TableMockStory = {
   render: (args) => {
@@ -79,4 +110,10 @@ export const TriggerDataSourceFunction: TableMockStory = {
     dataSourceFunction: loggingDataSourceFunction
   },
   name: 'triggerDataSourceFunction'
+}
+
+export const SetCustomTotalText: TableMockStory = {
+  args: {
+    dataSourceFunction: customTotalTextDataSourceFunction
+  }
 }

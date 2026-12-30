@@ -1,5 +1,5 @@
 import { Tooltip } from '@src/tooltip'
-import React, { FC, useMemo } from 'react'
+import React, { FC, ReactNode, useMemo } from 'react'
 
 import styles from './styles/Dropdown.module.scss'
 import { DropdownItemInnerProps } from './types'
@@ -28,7 +28,7 @@ export const DropdownItemInner: FC<DropdownItemInnerProps> = ({
           ))
         }
         <div className={styles.textWrapper}>
-          <div className={styles.text}>{children}</div>
+          <div className={styles.text}>{children as ReactNode}</div>
           {description && <div className={styles.description}>{description}</div>}
         </div>
       </div>

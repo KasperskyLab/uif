@@ -1,2 +1,7 @@
 export { Dropdown } from './Dropdown'
-export type { DropdownItemProps, DropdownOverlayProp, DropdownProps } from './types'
+export type {
+  DropdownItemProps,
+  DropdownOverlayProp,
+  DropdownProps,
+  DropdownStickyProp
+} from './types'

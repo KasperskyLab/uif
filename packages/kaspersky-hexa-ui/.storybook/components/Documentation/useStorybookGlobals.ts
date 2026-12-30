@@ -47,15 +47,14 @@ export const useStorybookGlobals = (): StorybookGlobals => {
   return globals
 }
 
+const isThemeKey = (value: unknown): value is ThemeKey =>
+  Object.values(ThemeKey).includes(value as ThemeKey)
+
 export const useStorybookThemeKey = (fallback: ThemeKey): ThemeKey => {
   const theme = useStorybookGlobals().theme
 
-  if (theme === ThemeKey.Dark) {
-    return ThemeKey.Dark
-  }
-
-  if (theme === ThemeKey.Light) {
-    return ThemeKey.Light
+  if (isThemeKey(theme)) {
+    return theme
   }
 
   return fallback

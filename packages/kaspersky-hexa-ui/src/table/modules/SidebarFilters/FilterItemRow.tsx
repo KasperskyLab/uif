@@ -27,6 +27,7 @@ export function FilterItemRow <T extends TableRecord = TableRecord> ({
 
   const showValue = filter.condition !== FilterOperation.empty && filter.condition !== FilterOperation.nempty
   const showConditionSelect = filter.type !== FilterType.Boolean
+  const translatedMessage = validationMessage ? t(validationMessage) || undefined : undefined
 
   return (
     <div className={styles.valueRow}>
@@ -47,7 +48,7 @@ export function FilterItemRow <T extends TableRecord = TableRecord> ({
       )}
       {showValue && (
         <Field
-          message={t(validationMessage || '') ?? undefined}
+          message={translatedMessage}
           control={(
             <FilterItemValue
               index={index}

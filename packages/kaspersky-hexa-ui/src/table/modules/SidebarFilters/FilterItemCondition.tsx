@@ -10,6 +10,15 @@ import { isMultipleOp, isRangeValue } from '../Filters/helpers'
 import { getFilterOperations } from './helpers'
 import { FilterItemConditionProps } from './types'
 
+const nonTranslatableOperations = new Set<FilterOperation>([
+  FilterOperation.eq,
+  FilterOperation.neq,
+  FilterOperation.gt,
+  FilterOperation.ge,
+  FilterOperation.lt,
+  FilterOperation.le
+])
+
 export function FilterItemCondition <T extends TableRecord = TableRecord> ({
   handleFilterChange,
   filter,
@@ -24,13 +33,21 @@ export function FilterItemCondition <T extends TableRecord = TableRecord> ({
 
     if (hasOperations) {
       return operations.map(({ label, operation }) => ({
-        label: label || t(`table.filterOperation.${operation}`, operation),
+        label: label || (
+          nonTranslatableOperations.has(operation)
+            ? operation
+            : t(`table.filterOperation.${operation}`, operation)
+        ),
         value: operation
       }))
     }
 
     return getFilterOperations(filter.type, filterVersion || 1).map(operation => ({
-      label: t(`table.filterOperation.${operation}`, operation),
+      label: (
+        nonTranslatableOperations.has(operation)
+          ? operation
+          : t(`table.filterOperation.${operation}`, operation)
+      ),
       value: operation
     }))
   }, [t, filter.type, filterVersion, operations])

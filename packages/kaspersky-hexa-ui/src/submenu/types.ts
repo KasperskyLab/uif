@@ -69,6 +69,10 @@ export type SubmenuItemType = 'row' | 'title' | 'divider'
 export type SubmenuProps = SubmenuThemeProps & TestingProps & {
   /** Array of submenu items */
   items: SubmenuItemProps[],
+  /** Additional className for the navigation block */
+  className?: string,
+  /** Initial expanded items keys */
+  defaultExpandedKeys?: string[],
   /** Initial submenu item key, if activeKey is not set */
   defaultActiveKey?: string,
   /** Current submenu item key */

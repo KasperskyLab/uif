@@ -3,7 +3,7 @@ import { ServicesNav } from '@src/menu'
 import { AppLogo } from '@src/menu/stories/AppLogo'
 import { navUserItems } from '@src/menu/stories/menu-items'
 import { getNotificationsIcon } from '@src/menu/stories/Notifications'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 
@@ -97,11 +97,11 @@ describe('Menu', () => {
     ).toBeInTheDocument()
   })
 
-  test('should call onClick when clicked menu item', () => {
+  test('should call onClick when clicked menu item', async () => {
     render(<MenuComponent />)
     expect(getItem('navigation.users-and-roles.users')).toBeInTheDocument()
 
-    userEvent.click(getItem('navigation.users-and-roles.users'))
+    await act(async () => { await userEvent.click(getItem('navigation.users-and-roles.users')) })
     expect(menuItemClickHandler).toHaveBeenCalledTimes(1)
   })
 
@@ -110,15 +110,15 @@ describe('Menu', () => {
       return getItem(klId).closest('.uif-nav-item')!.classList.contains('popup-expanded')
     }
 
-    test('should close popup on outside click so it can be reopened', () => {
+    test('should close popup on outside click so it can be reopened', async () => {
       render(<MenuComponent collapsed />)
       const item = getItem('navigation.main.usersAndRoles')
 
-      userEvent.click(item)
+      await act(async () => { await userEvent.click(item) })
       fireEvent.click(document.body)
       expect(isPopupExpanded('navigation.main.usersAndRoles')).toBe(false)
 
-      userEvent.click(item)
+      await act(async () => { await userEvent.click(item) })
       expect(isPopupExpanded('navigation.main.usersAndRoles')).toBe(true)
     })
   })

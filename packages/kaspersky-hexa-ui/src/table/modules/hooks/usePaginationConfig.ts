@@ -9,7 +9,16 @@ import { DEFAULT_TABLE_PAGE_SIZE, DEFAULT_TABLE_PAGE_SIZE_OPTIONS } from '../../
 
 const FIRST_PAGE = 1
 
+export type PageLoadStatus = 'loading' | 'loaded' | 'finished' | 'error'
+
+type TableInfiniteScrollConfig = {
+  pageLoadStatus: PageLoadStatus,
+  setCurrent: SetState<number>,
+  retryPage: () => void,
+}
+
 export type TablePaginationConfig<T extends TableRecord = TableRecord> = MakeRequired<TablePaginationProps<T>, 'current' | 'pageSize'> & {
+  serverInfiniteScrollConfig?: TableInfiniteScrollConfig,
   paginationDisabled?: boolean,
 }
 
@@ -17,7 +26,9 @@ export type TablePaginationConfigExtended<T extends TableRecord = TableRecord> =
   paginationDisabled: true,
   current: 1,
   pageSize: number,
-  total: 0
+  total: 0,
+  totalRoot?: number,
+  serverInfiniteScrollConfig?: never
 }
 
 type UseExistingPaginationProps<T extends TableRecord = TableRecord> =
@@ -26,9 +37,13 @@ type UseExistingPaginationProps<T extends TableRecord = TableRecord> =
 type UseExistingPaginationReturn<T extends TableRecord = TableRecord> = {
   pagination: TablePaginationConfig<T>,
   additional: {
+    setCurrent: SetState<number>,
     setHideOnSinglePage: SetState<boolean | undefined>,
+    setPageSize: SetState<number>,
     setSelected: SetState<number | undefined>,
     setTotal: SetState<number | undefined>
+    setTotalRoot: SetState<number | undefined>,
+    setTotalDisplayText: SetState<string | undefined>
   }
 }
 
@@ -66,14 +81,14 @@ const useExistingPagination = <T extends TableRecord = TableRecord> ({
     current: propsCurrent = FIRST_PAGE,
     pageSize: propsPageSize,
     total: propsTotal,
-    total: propsTotalRoot,
+    totalRoot: propsTotalRoot,
+    totalDisplayText: totalDisplayTextProp,
     infiniteScrollPageGetter,
     onChange: propsOnChange,
     onShowSizeChange: propsOnShowSizeChange,
     cursor = false,
     simple = false,
     jumper = false,
-    restoreCurrentWhenDataChange,
     selected: propsSelected,
     showSelected,
     showSizeChanger: propsShowSizeChanger,
@@ -87,12 +102,15 @@ const useExistingPagination = <T extends TableRecord = TableRecord> ({
   const [current, setCurrent] = useStateProps(propsCurrent)
   const [pageSize, setPageSize] = useStateProps(propsPageSize || DEFAULT_TABLE_PAGE_SIZE)
   const [total, setTotal] = useState(propsTotal)
+  const [totalRoot, setTotalRoot] = useState(propsTotalRoot)
   const [selected, setSelected] = useStateProps(propsSelected)
   const [hideOnSinglePage, setHideOnSinglePage] = useStateProps(hideOnSinglePageProps)
+  const [totalDisplayText, setTotalDisplayText] = useStateProps(totalDisplayTextProp)
   const filterApi = useTableContext(state => state.filterApi)
 
   useEffect(() => {
-    const persistentPageSize = storageKey && getPersistentStorageValue({
+    if (!storageKey) return
+    const persistentPageSize = getPersistentStorageValue({
       storageKey,
       featureKey: 'pageSize'
     })
@@ -101,12 +119,16 @@ const useExistingPagination = <T extends TableRecord = TableRecord> ({
   }, [propsPageSize, storageKey])
 
   useEffect(() => {
-    if (propsTotalRoot !== undefined) {
-      setTotal(propsTotalRoot)
-    } else if (propsTotal !== undefined) {
+    if (propsTotal !== undefined) {
       setTotal(propsTotal)
     }
-  }, [propsTotalRoot, propsTotal])
+  }, [propsTotal])
+
+  useEffect(() => {
+    if (propsTotalRoot !== undefined) {
+      setTotalRoot(propsTotalRoot)
+    }
+  }, [propsTotalRoot])
 
   const shouldSliceDataSource = !(
     isServerPaginationProps ||
@@ -115,22 +137,17 @@ const useExistingPagination = <T extends TableRecord = TableRecord> ({
     propsTotalRoot !== undefined
   )
 
+  const effectiveTotal = totalRoot || total
   const isCurrentPageOutOfRange = Boolean(
-    total !== undefined && total > 0 && Math.ceil(total / pageSize) < current
+    effectiveTotal !== undefined && effectiveTotal > 0 && Math.ceil(effectiveTotal / pageSize) < current
   )
 
   useEffect(() => {
-    if (isCurrentPageOutOfRange && propsOnChange && !shouldSliceDataSource) {
+    if (isCurrentPageOutOfRange) {
       setCurrent(FIRST_PAGE)
-      propsOnChange(current, pageSize)
+      propsOnChange?.(FIRST_PAGE, pageSize)
     }
-  }, [isCurrentPageOutOfRange, shouldSliceDataSource, pageSize])
-
-  useEffect(() => {
-    if (restoreCurrentWhenDataChange && isCurrentPageOutOfRange) {
-      setCurrent(FIRST_PAGE)
-    }
-  }, [isCurrentPageOutOfRange, restoreCurrentWhenDataChange])
+  }, [isCurrentPageOutOfRange])
 
   useEffect(() => {
     if (!filterApi) return
@@ -181,7 +198,6 @@ const useExistingPagination = <T extends TableRecord = TableRecord> ({
         onShowSizeChange: onPageSizeChange,
         pageSize,
         pageSizeOptions,
-        restoreCurrentWhenDataChange,
         showOnlyTotalSummary,
         showSelected,
         showSizeChanger: propsShowSizeChanger,
@@ -189,12 +205,18 @@ const useExistingPagination = <T extends TableRecord = TableRecord> ({
         simple,
         jumper,
         total,
+        totalRoot,
+        totalDisplayText,
         isServerPagination: !shouldSliceDataSource
       },
       additional: {
+        setCurrent,
         setHideOnSinglePage,
+        setPageSize,
         setTotal,
-        setSelected
+        setTotalRoot,
+        setSelected,
+        setTotalDisplayText
       }
     }
   }, [
@@ -207,7 +229,6 @@ const useExistingPagination = <T extends TableRecord = TableRecord> ({
     infiniteScrollPageGetter,
     pageSize,
     pageSizeOptions,
-    restoreCurrentWhenDataChange,
     showOnlyTotalSummary,
     showSelected,
     propsShowSizeChanger,
@@ -215,6 +236,8 @@ const useExistingPagination = <T extends TableRecord = TableRecord> ({
     simple,
     jumper,
     total,
+    totalRoot,
+    totalDisplayText,
     shouldSliceDataSource
   ])
 

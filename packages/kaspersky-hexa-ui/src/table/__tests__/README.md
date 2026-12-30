@@ -3,7 +3,7 @@
 Практическое руководство по написанию юнит-тестов компонента `Table`
 (**Jest + @testing-library/react**). Взаимодействие с таблицей — через page-object
 [`TableTestingClass`](../test-utils/TableTestingClass.tsx); данные — из
-[`filtersMockData`](../__mocks__/filtersMockData.tsx).
+[`generatedData`](../__mocks__/generatedData.ts).
 
 ---
 
@@ -61,9 +61,9 @@ npm run test:only src/table/__tests__/МойФайл.test.tsx
 
 ---
 
-## 3. Данные — предпочитайте `filtersMockData`
+## 3. Данные — предпочитайте `generatedData`
 
-По умолчанию берите данные из [`__mocks__/filtersMockData.tsx`](../__mocks__/filtersMockData.tsx) —
+По умолчанию берите данные из [`__mocks__/generatedData.ts`](../__mocks__/generatedData.ts) —
 это общий источник для всех тестов:
 
 | Экспорт | Что это |

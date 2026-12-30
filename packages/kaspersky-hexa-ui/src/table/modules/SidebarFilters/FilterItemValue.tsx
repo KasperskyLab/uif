@@ -52,19 +52,17 @@ export function FilterItemValue <T extends TableRecord = TableRecord> ({
       const attributeGetter = column?.filterAttributes
         ?.find(attribute => attribute.name === filter.attribute?.name)
         ?.filter.getAvailableOptions
-      const getterOptions = attributeGetter || (
-        column?.filterType?.type === FilterType.Enum
-          ? column?.filterType?.getAvailableOptions
-          : undefined
-      )
+      const enumFilterType = column?.filterType?.type === FilterType.Enum ? column.filterType : undefined
+      const getterOptions = attributeGetter || enumFilterType?.getAvailableOptions
+
       return (
         <EnumItem
           filter={filter}
           getAvailableOptions={getterOptions}
           // TODO: remove getAvailableValues after XXX major releases
-          getAvailableValues={column?.filterType?.type === FilterType.Enum ? column?.filterType?.getAvailableValues : undefined}
+          getAvailableValues={enumFilterType?.getAvailableValues}
           validationStatus={validationStatus}
-          search={column?.filterType?.type === FilterType.Enum ? column?.filterType?.search : undefined}
+          search={enumFilterType?.search}
           {...rest}
         />
       )
@@ -74,6 +72,7 @@ export function FilterItemValue <T extends TableRecord = TableRecord> ({
         <NumberItem
           filter={filter}
           min={column?.filterType?.type === FilterType.Number ? column?.filterType?.min : undefined}
+          units={column?.filterType?.type === FilterType.Number ? column?.filterType?.units : undefined}
           validationStatus={validationStatus}
           {...rest}
         />

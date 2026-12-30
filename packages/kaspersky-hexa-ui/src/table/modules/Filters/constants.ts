@@ -1,0 +1,3 @@
+export const MAX_ENUM_OPTIONS = 64
+export const ENUM_OPTIONS_FIRST_PAGE = 1
+export const ENUM_OPTIONS_SEARCH_DEBOUNCE = 300

@@ -1,5 +1,4 @@
-import { configure } from '@testing-library/dom'
-import { render, screen } from '@testing-library/react'
+import { configure, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import React from 'react'
 
@@ -49,7 +48,7 @@ describe('ToggleButton', () => {
   test('should call onChange (controlled)', async () => {
     const onChange = jest.fn()
     const { rerender } = render(
-      <ToggleButton testId="tid" value="opt" onChange={onChange} />
+      <ToggleButton testId="tid" value="opt" selected={false} onChange={onChange} />
     )
 
     const label = screen.getByTestId('tid-label')

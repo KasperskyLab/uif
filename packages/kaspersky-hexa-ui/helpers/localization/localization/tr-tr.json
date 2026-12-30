@@ -118,16 +118,6 @@
         "noGrouping": "Gruplama yok",
         "apply": "Uygula",
         "cancel": "İptal",
-        "columnTitles": {
-        "name": "Ad",
-        "country": "Ülke",
-        "age": "Yaş",
-        "city": "Şehir",
-        "date": "Tarih",
-        "isSortable": "Sıralanabilir",
-        "sorter": "Sıralayıcı",
-        "sorterIsSortable": "Sıralama yapılabilir"
-        },
         "filtering": {
           "add": "Ekle",
           "addCondition": "Koşul ekleyin",

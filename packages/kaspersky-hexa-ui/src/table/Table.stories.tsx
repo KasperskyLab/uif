@@ -7,7 +7,7 @@ import React from 'react'
 import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
 
 import MetaData from './__meta__/meta.json'
-import { TableMockStory } from './__mocks__/filtersMockData'
+import { TableMockStory } from './__mocks__'
 import {
   basicArgTypes,
   basicDataSource,
@@ -15,7 +15,6 @@ import {
   Story,
   Wrapper
 } from './stories/_commonConstants'
-import TableDocs from './stories/docs/TableDocs.md'
 import { HorizontalScroll as HorizontalScrollStory } from './stories/HorizontalScroll'
 import { InSidebar as InSidebarStory } from './stories/InSidebar'
 import { TableSettings as TableSettingsStory } from './stories/TableSettings'
@@ -25,6 +24,7 @@ import { ITableProps, Table } from './index'
 const meta: Meta<ITableProps> = {
   title: 'Hexa UI Components/Table',
   component: Table,
+  tags: ['!autodocs'],
   args: {
     columns: basicTwoColumns,
     dataSource: basicDataSource,
@@ -33,7 +33,7 @@ const meta: Meta<ITableProps> = {
   parameters: {
     badges: [badges.stable],
     docs: {
-      page: withMeta(MetaData, TableDocs)
+      page: withMeta(MetaData)
     },
     controls: {
       exclude: ['dataSource', 'columns']

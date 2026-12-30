@@ -1,25 +1,5 @@
-import { Focus } from '@design-system/tokens/focus'
 import { Theme } from '@design-system/types'
-import { TestingProps, ToViewProps } from '@helpers/typesHelpers'
-import { InputCssConfig } from '@src/input/types'
-
-type StateProps = {
-  background?: string,
-  color?: string
-}
-
-export type PaginationColorStateConfig = Record<'enabled' | 'hover' | 'active' | 'disabled', StateProps>
-
-export type PaginationColorConfig = Record<'selected' | 'unselected', PaginationColorStateConfig> & Focus
-
-export type PaginationCssConfig = PaginationColorConfig
-
-export type PaginationCssConfigExtended = PaginationColorConfig & InputCssConfig
-
-export type PaginationThemeProps = {
-  /** Custom theme */
-  theme?: Theme
-}
+import { TestingProps } from '@helpers/typesHelpers'
 
 export type PaginationProps = {
   /** Current page number */
@@ -49,9 +29,15 @@ export type PaginationProps = {
    * Equals to **total** if data is a flat array and should be ignored
    */
   totalRoot?: number,
+  /**
+   * Text to be displayed in the "Total" heading instead of the default text
+   */
+  totalDisplayText?: string,
   /** Number of selected data items */
   selected?: number,
-  /** Show number of selected data items */
+  /** Number of selected top-level (root) data items. selectedRoot = selected, if dataSource is flat.  */
+  selectedRoot?: number,
+  /** Show number of selected data items. */
   showSelected?: boolean,
   /** Called when the page number or pageSize is changed, and it takes the resulting page number and pageSize as its arguments */
   onChange?: (page: number, pageSize: number) => void,
@@ -60,7 +46,7 @@ export type PaginationProps = {
   /** Cursor pagination */
   cursor?: boolean,
   /** Simple Table mode. Without total, size changer and quick jumper */
-  simple?: boolean
-} & PaginationThemeProps & TestingProps
-
-export type PaginationViewProps = ToViewProps<PaginationProps, PaginationCssConfigExtended, PaginationThemeProps>
+  simple?: boolean,
+  /** Custom theme */
+  theme?: Theme
+} & TestingProps

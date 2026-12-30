@@ -38,6 +38,7 @@ const defaultATType = {
 const meta: Meta<TextProps> = {
   title: 'Hexa UI Components/Typography/Text',
   component: Text,
+  includeStories: ['Playground'],
   argTypes: {
     storyText: {
       control: { type: 'text' }
@@ -71,14 +72,13 @@ export default meta
 
 type Story = StoryObj<TextProps>
 
-export const Basic: Story = {
+export const Playground: Story = {
   render: (args: TextProps) => (
     <Text color={args.color} type={args.type} {...args}>
       {
         [
           args.storyText,
           args.type && `type - ${args.type}`,
-          args.themedColor && `themedColor - ${args.themedColor}`,
           args.color && `color - ${args.color}`
         ].filter(Boolean).join(', ')
       }
@@ -91,17 +91,4 @@ export const Basic: Story = {
   argTypes: {
     ...sbHideControls(['themedColor'])
   }
-}
-
-export const AllTypes: Story = {
-  render: (args: TextProps) => (
-    <Space gap={20} direction="vertical" align="start">
-      {defaultTypes.map(type => (
-        <Text key={type} color={args.color} type={type} {...args}>
-          {args.storyText},
-          {type && ` type - ${type}`}
-        </Text>
-      ))}
-    </Space>
-  )
 }

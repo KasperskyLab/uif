@@ -24,30 +24,34 @@ export const Submenu: FC<SubmenuProps> = (rawProps) => {
     onChange,
     testAttributes,
     truncateText = true,
+    defaultExpandedKeys = [],
     ...rest
   } = useTestAttribute(rawProps)
 
   const pathToActiveRowFromProps = useMemo(() => findPathToActiveRow(items, activeKey || defaultActiveKey), [items, activeKey, defaultActiveKey])
   const activeRowFromProps = pathToActiveRowFromProps?.[pathToActiveRowFromProps.length - 1]
 
-  const itemsWithLevels = useMemo(() =>
-    addLevelsToRows(items, pathToActiveRowFromProps?.map((item) => item.key).slice(0, -1))
+  const statefulItems = useMemo(() =>
+    addStateToRows(
+      items,
+      [...defaultExpandedKeys, ...(pathToActiveRowFromProps?.map((item) => item.key).slice(0, -1) ?? [])]
+    )
   , [pathToActiveRowFromProps, items])
 
-  const [activeRow, setActiveRow] = useState(pathToActiveRowFromProps ? activeRowFromProps : findFirstRow(itemsWithLevels))
+  const [activeRow, setActiveRow] = useState(pathToActiveRowFromProps ? activeRowFromProps : findFirstRow(statefulItems))
 
   useEffect(() => {
     setActiveRow(prev => {
       if (!prev) {
-        return findFirstRow(itemsWithLevels)
+        return findFirstRow(statefulItems)
       }
 
-      const path = findPathToActiveRow(itemsWithLevels, prev.key) ?? []
+      const path = findPathToActiveRow(statefulItems, prev.key) ?? []
       const optionalActiveRow = path[path.length - 1]
 
-      return optionalActiveRow ?? findFirstRow(itemsWithLevels)
+      return optionalActiveRow ?? findFirstRow(statefulItems)
     })
-  }, [itemsWithLevels])
+  }, [statefulItems])
 
   const handleActiveRowChange = (row: LeveledRowProps) => {
     if (!activeKey) {
@@ -71,7 +75,7 @@ export const Submenu: FC<SubmenuProps> = (rawProps) => {
             handleActiveRowChange={handleActiveRowChange}
             truncateText={truncateText}
             collapseOnTextClick={collapseOnTextClick}
-            items={itemsWithLevels}
+            items={statefulItems}
             activeRowKey={activeKey || activeRow?.key}
           />
         </div>
@@ -106,7 +110,7 @@ const findPathToActiveRow = (items: SubmenuItemProps[], activeKey?: string): Row
   }
 }
 
-const addLevelsToRows = (items: SubmenuItemProps[], openedRowsKeys: string[] = [], level = 0): LeveledSubmenuItemProps[] => {
+const addStateToRows = (items: SubmenuItemProps[], openedRowsKeys: string[] = [], level = 0): LeveledSubmenuItemProps[] => {
   return items.map((item) => {
     if (item.type === 'row') {
       const leveledRow = {
@@ -114,7 +118,7 @@ const addLevelsToRows = (items: SubmenuItemProps[], openedRowsKeys: string[] = [
         level,
         opened: openedRowsKeys.includes(item.key),
         extraLeftPadding: !item.children ? 20 : 0,
-        children: item.children && addLevelsToRows(item.children, openedRowsKeys, level + 1)
+        children: item.children && addStateToRows(item.children, openedRowsKeys, level + 1)
       } as LeveledRowProps
       return leveledRow
     }

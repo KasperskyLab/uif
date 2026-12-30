@@ -9,6 +9,7 @@ const PanelCSS = css`
   position: relative;
   background-color: var(--panel--bg--enabled);
   overflow: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--spacing--gap_section);
@@ -16,6 +17,34 @@ const PanelCSS = css`
   
   &.panel-hidden {
     display: none;
+  }
+
+  .hexa-ui-panel-minimize {
+    &.minimize-right {
+      transform: rotate(180deg);
+    }
+    &.minimize-top {
+      transform: rotate(90deg);
+    }
+    &.minimize-bottom {
+      transform: rotate(-90deg);
+    }
+  }
+
+  .panel-minimized.panel-parent &,
+  &.panel-minimized {
+    --panel-size: 64px;
+    min-width: 64px;
+    transition: width ease 200ms;
+
+    .hexa-ui-panel-header-title {
+      display: none;
+    }
+
+    .hexa-ui-panel-container {
+      overflow-x: hidden;
+      word-break: break-word;
+    }
   }
   
   &.panel-medium {
@@ -25,6 +54,8 @@ const PanelCSS = css`
   &.panel-horizontal {
     width: auto;
     height: var(--panel-size, 180px);
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 
   &.panel-resizable {
@@ -55,6 +86,10 @@ const PanelCSS = css`
     max-width: unset;
     min-height: 135px;
     max-height: 80%;
+
+    &.panel-minimized {
+      min-height: 64px;
+    }
   }
 
   &.panel-parent {
@@ -173,7 +208,8 @@ const PanelCSS = css`
     }
   }
 
-  .hexa-ui-panel-header {
+  .hexa-ui-panel-header,
+  .hexa-ui-panel-parent-header {
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -187,6 +223,18 @@ const PanelCSS = css`
     .hexa-ui-panel-header-title {
       margin-inline-end: auto;
     }
+  }
+
+  .hexa-ui-panel-header {
+    .panel-parent.panel-minimizable & {
+      margin-inline-end: 24px;
+    }
+  }
+
+  .hexa-ui-panel-parent-header {
+    position: absolute;
+    z-index: 1;
+    inset: 24px 0 auto 0;
   }
 
   .hexa-ui-panel-container {

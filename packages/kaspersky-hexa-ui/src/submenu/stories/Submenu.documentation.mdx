@@ -171,31 +171,37 @@ import {
               {
                 type: 'row',
                 key: 'new',
-                text: 'Новый индикатор',
+                text: 'Обновление',
                 notification: { type: 'indicator', mode: 'new' },
               },
               {
                 type: 'row',
+                key: 'accent',
+                text: 'Изменение',
+                notification: { type: 'indicator', mode: 'accent' },
+              },
+              {
+                type: 'row',
                 key: 'critical',
-                text: 'Критичный индикатор',
+                text: 'Ошибка',
                 notification: { type: 'indicator', mode: 'critical' },
               },
               {
                 type: 'row',
                 key: 'medium',
-                text: 'Средний индикатор',
+                text: 'Предупреждение',
                 notification: { type: 'indicator', mode: 'medium' },
               },
               {
                 type: 'row',
                 key: 'badge-new',
-                text: 'Новый badge',
+                text: 'Обновление',
                 notification: { type: 'badge', mode: 'new', count: 1 },
               },
               {
                 type: 'row',
                 key: 'badge-critical',
-                text: 'Критичный badge',
+                text: 'Ошибка',
                 notification: { type: 'badge', mode: 'critical', count: 1 },
               },
               {
@@ -229,6 +235,32 @@ import {
                   { type: 'row', key: 'child', text: 'Вложенный пункт' },
                 ],
               },
+            ]}
+          />
+        `}
+      />
+
+      <DocExampleBlock
+        title="defaultExpandedKeys"
+        description="Массив ключей пунктов, раскрытых по умолчанию."
+        code={`
+          <Submenu
+            style={{ width: 280 }}
+            defaultExpandedKeys={["settings"]}
+            defaultActiveKey="overview"
+            items={[
+              { type: 'row', key: 'overview', text: 'Обзор' },
+              {
+                type: 'row',
+                key: 'settings',
+                text: 'Настройки',
+                children: [
+                  { type: 'row', key: 'access', text: 'Доступ' },
+                  { type: 'row', key: 'notifications', text: 'Уведомления' },
+                ],
+              },
+              { type: 'row', key: 'security', text: 'Безопасность' },
+              { type: 'row', key: 'support', text: 'Поддержка' },
             ]}
           />
         `}

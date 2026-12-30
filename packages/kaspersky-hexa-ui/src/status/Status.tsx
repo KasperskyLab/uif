@@ -1,47 +1,40 @@
+import { getClassNameWithTheme } from '@helpers/getClassNameWithTheme'
 import { useTestAttribute } from '@helpers/hooks/useTestAttribute'
 import { Indicator } from '@src/indicator'
 import cn from 'classnames'
 import React, { FC } from 'react'
-import styled from 'styled-components'
 
 import { Group } from '../helpers/Group'
 
-import { statusCss, StyledStatusElement } from './statusCss'
-import { StatusProps, StatusVarians, StatusViewProps } from './types'
-import { useThemedStatus } from './useThemedStatus'
+import styles from './Status.module.scss'
+import { StatusProps, StatusVarians } from './types'
 
-const StyledStatus = styled.span.withConfig({
-  shouldForwardProp: (prop) => !['cssConfig'].includes(prop)
-})`${statusCss}`
-
-export const Status: FC<StatusProps> & StatusVarians = (rawProps: StatusProps): JSX.Element => {
-  const themedProps = useThemedStatus(rawProps)
-  const props = useTestAttribute(themedProps)
-  return <StatusView {...props} />
-}
-
-const StatusView = ({
+export const Status: FC<StatusProps> & StatusVarians = ({
   icon,
   label,
   mode = 'default',
-  cssConfig,
-  testAttributes,
-  className
-}: StatusViewProps) => {
+  theme,
+  className,
+  ...rest
+}: StatusProps): JSX.Element => {
+  const { testAttributes } = useTestAttribute(rest)
   const hasElement = icon || mode !== 'default'
+
   return (
-    <StyledStatus
-      cssConfig={cssConfig}
-      className={cn(className, 'kl6-status')}
+    <span
+      className={getClassNameWithTheme(
+        cn('kl6-status', styles[mode], className),
+        theme
+      )}
       {...testAttributes}
     >
       {hasElement && (
-        <StyledStatusElement cssConfig={cssConfig}>
+        <span className={styles.element}>
           {icon || (mode !== 'default' && <Indicator mode={mode} />)}
-        </StyledStatusElement>
+        </span>
       )}
       {label}
-    </StyledStatus>
+    </span>
   )
 }
 

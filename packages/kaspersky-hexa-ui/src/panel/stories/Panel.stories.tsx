@@ -2,12 +2,13 @@ import { withDesignControls } from '@sb/components/designControls'
 import { Tag } from '@src/tag'
 import { Text } from '@src/typography'
 import { Meta, StoryObj } from '@storybook/react'
-import React from 'react'
+import React, { useState } from 'react'
 
 import { Panel, PanelProps } from '../index'
 import { panelTitleSize } from '../types'
 
 import {
+  MinimizibleComponent,
   mockText,
   OtherArea,
   PanelsCol,
@@ -37,6 +38,32 @@ export const SinglePanel: Story = {
         </Panel>
       </PanelsLayout>
     )
+  },
+  args: {
+    initialSize: 280
+  },
+  argTypes: {
+    resizeHandle: { control: false }
+  }
+}
+
+export const MinimizablePanel: Story = {
+  render: (args) => {
+    const [hidden, setHidden] = useState(false)
+
+    return (
+      <PanelsLayout>
+        <Panel {...args} onMinimize={(value) => setHidden(value)}>
+          <MinimizibleComponent hidden={hidden} />
+        </Panel>
+        <OtherArea></OtherArea>
+      </PanelsLayout>
+    )
+  },
+  args: {
+    minimizable: true,
+    initialSize: 280,
+    resizeHandle: 'right'
   },
   argTypes: {
     resizeHandle: { control: false }
@@ -106,19 +133,22 @@ export const Headers: Story = {
 
 export const Variations: Story = {
   render: (args) => {
+    const [hiddenLeft, setHiddenLeft] = useState(false)
+    const [hiddenRight, setHiddenRight] = useState(false)
+    const [hiddenFooter, setHiddenFooter] = useState(false)
     return (
       <PanelsLayout>
-        <Panel {...args} resizeHandle="right" title="Left Panel">
-          {mockText}
+        <Panel {...args} resizeHandle="right" title="Left Panel" onMinimize={(value) => setHiddenLeft(value)}>
+          <MinimizibleComponent hidden={hiddenLeft} />
         </Panel>
         <PanelsCol>
           <OtherArea></OtherArea>
-          <Panel {...args} resizeHandle="top" title="Footer Panel" initialSize={150}>
-            {mockText}
+          <Panel {...args} resizeHandle="top" title="Footer Panel" initialSize={150} onMinimize={(value) => setHiddenFooter(value)}>
+            <MinimizibleComponent hidden={hiddenFooter} />
           </Panel>
         </PanelsCol>
-        <Panel {...args} title="Right Panel">
-          {mockText}
+        <Panel {...args} title="Right Panel" onMinimize={(value) => setHiddenRight(value)}>
+          <MinimizibleComponent hidden={hiddenRight} />
         </Panel>
       </PanelsLayout>
     )

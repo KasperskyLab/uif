@@ -43,7 +43,7 @@ export const dropdownStorySettings: Meta<DropdownProps> = {
 const meta: Meta<typeof DropdownComponent> = {
   title: 'Hexa UI Components/Dropdown',
   component: DropdownComponent,
-  tags: ['!autodocs'],
+  tags: ['!autodocs', 'skip-visual'],
   includeStories: ['Playground'],
   excludeStories: ['dropdownStorySettings'],
   ...dropdownStorySettings

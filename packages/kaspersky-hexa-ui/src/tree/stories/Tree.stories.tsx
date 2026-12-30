@@ -1,4 +1,3 @@
-import { ThemedPalette, ThemedPaletteProps } from '@design-system/palette'
 import { badges } from '@sb/badges'
 import { withMeta } from '@sb/components/Meta'
 import { sbFixArrayArgs, sbMergeActions } from '@sb/helpers'
@@ -15,14 +14,13 @@ import {
 } from '@src/tree'
 import { Meta, StoryObj as Story } from '@storybook/react'
 import React, { ReactNode } from 'react'
-import styled from 'styled-components'
 
-import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
 import { CheckPoint, Menu2 } from '@kaspersky/hexa-ui-icons/16'
 
 import MetaData from '../__meta__/meta.json'
 
 import { flatListMock, treeDataMock, treeDataMockWithIcons } from './mocks'
+import styles from './TreeStories.module.scss'
 import { generateTreeData, getKeys } from './utils'
 import { TreeWithSearch, TreeWithSearchInfo } from './WithSearch'
 
@@ -295,15 +293,11 @@ export const TreeNavDraggable: Story<typeof TreeNav> = {
   }
 }
 
-const StyledPanel = styled(Panel)`
-  height: calc(100vh - 48px);
-`
-
 export const TreeNavWithIconsInPanel: Story<typeof TreeNav> = {
   render: (args) => (
-    <StyledPanel resizable resizeHandle="right" padding="medium">
+    <Panel className={styles.panel} resizable resizeHandle="right" padding="medium">
       <TreeWrapper {...args} Component={TreeNav} actionIcon={ACTION_ICON_MAPPING[args.actionIcon as ActionIconType]} />
-    </StyledPanel>
+    </Panel>
   ),
   args: {
     multiple: true,
@@ -313,7 +307,7 @@ export const TreeNavWithIconsInPanel: Story<typeof TreeNav> = {
       if (node.key === '0-0') return <>{children}</>
 
       return (
-        <div onClick={e => e.stopPropagation()} style={{ position: 'sticky', right: -8 }}>
+        <div onClick={e => e.stopPropagation()} style={{ position: 'sticky', right: -8, display: 'inline-flex' }}>
           <Dropdown
             trigger={['click']}
             selectedItemsKeys={[]}
@@ -328,17 +322,6 @@ export const TreeNavWithIconsInPanel: Story<typeof TreeNav> = {
     actions: { argTypesRegex: '^(on.*)' },
     controls: {
       exclude: /(componentType|mode|theme)/
-    }
-  }
-}
-
-type PaletteStory = Story<ThemedPaletteProps>
-export const ColorTokens: PaletteStory = {
-  args: { source: { tree: componentColors.tree } },
-  render: args => <ThemedPalette {...args} />,
-  parameters: {
-    controls: {
-      include: /(source)/
     }
   }
 }

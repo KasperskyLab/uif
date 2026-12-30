@@ -34,6 +34,7 @@ export const HeaderCheckbox: FC<HeaderCheckboxProps> = ({
   const { t } = useTranslation()
 
   const [checkboxState, setCheckboxState] = useState<SelectionCheckboxState>('nothing')
+  const [menuVisible, setMenuVisible] = useState(false)
 
   useEffect(() => {
     if (isSelectedAll && (useDataSourceFunction ? deselectedRowsLength === 0 : true)) {
@@ -71,23 +72,24 @@ export const HeaderCheckbox: FC<HeaderCheckboxProps> = ({
     }] : [])
   ]
 
-  return checkboxState !== 'all'
-    ? (
-        <Dropdown
-          overlay={overlay}
-          trigger={['click']}
-          disabled={disableSelectAll}
-          klId={dropdownId}
-          testId={dropdownId}
-        >
-          <Checkbox
-            checked={false}
-            indeterminate={checkboxState === 'some'}
-            testId={checkboxId}
-            klId={checkboxId}
-            disabled={disableSelectAll}
-          />
-        </Dropdown>
-      )
-    : <Checkbox checked onChange={resetSelection} testId={checkboxId} klId={checkboxId} disabled={disableSelectAll} />
+  return (
+    <Dropdown
+      overlay={overlay}
+      trigger={['click']}
+      disabled={disableSelectAll}
+      visible={menuVisible}
+      onVisibleChange={(visible) => { if (checkboxState !== 'all') setMenuVisible(visible) }}
+      klId={dropdownId}
+      testId={dropdownId}
+    >
+      <Checkbox
+        checked={checkboxState === 'all'}
+        indeterminate={checkboxState === 'some'}
+        onChange={() => { if (checkboxState === 'all') resetSelection() }}
+        testId={checkboxId}
+        klId={checkboxId}
+        disabled={disableSelectAll}
+      />
+    </Dropdown>
+  )
 }

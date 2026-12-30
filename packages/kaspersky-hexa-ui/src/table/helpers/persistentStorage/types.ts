@@ -1,5 +1,6 @@
 import { Key } from 'react'
 
+import { ColumnsStateMap } from '../../context/tableStore'
 import { FilterGroup } from '../../modules/Filters'
 import { ActiveSorting } from '../../modules/SortingAndFilters'
 
@@ -18,12 +19,7 @@ type ValidateStorageKeys<T> =
     : never
 
 export interface TablePersistentStorageProps extends ValidateStorageKeys<{
-  columns: Record<string, {
-    width?: number | string,
-    show?: boolean,
-    sortIndex?: number,
-    isUserDefinedWidth?: boolean
-  }>,
+  columns: ColumnsStateMap,
   sorting?: Omit<ActiveSorting, 'customSorter'>,
   pageSize?: number,
   openedRows?: Key[],

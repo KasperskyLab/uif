@@ -1,16 +1,12 @@
-import { ThemedPalette, ThemedPaletteProps } from '@design-system/palette'
 import { useTheme } from '@design-system/theme'
-import { ThemeKey } from '@design-system/types'
 import { withDesignControls } from '@sb/components/designControls'
 import { Button } from '@src/button'
 import { Meta, StoryObj } from '@storybook/react'
 import React, { useRef } from 'react'
 import { Scrollbars } from 'react-custom-scrollbars-2'
-import styled from 'styled-components'
 
-import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
-
-import { content, wrapperCss } from '../../common'
+import { content, StoryWrapper } from '../../common'
+import styles from '../../common.module.scss'
 import { Scrollbar as ScrollbarComponent } from '../Scrollbar'
 import { scrollbarStorySettings } from './Scrollbar.stories'
 import { ScrollbarProps } from '../types'
@@ -27,20 +23,6 @@ const meta = {
 
 export default meta
 
-const VerticalWrapper = styled.div<{ theme: ThemeKey }>`
-  ${wrapperCss}
-`
-
-const HorizontalWrapper = styled.div<{ theme: ThemeKey }>`
-  p { width: 800px; }
-  ${wrapperCss}
-`
-
-const Wrapper = styled.div<{ theme: ThemeKey }>`
-  p { width: 600px; }
-  ${wrapperCss}
-`
-
 type Story = StoryObj<ScrollbarProps>
 
 export const Vertical: Story = {
@@ -48,11 +30,11 @@ export const Vertical: Story = {
     const theme = useTheme()
 
     return (
-      <VerticalWrapper theme={theme.key}>
+      <StoryWrapper theme={theme.key}>
         <ScrollbarComponent {...args} theme={args.theme ?? theme.key}>
           <p>{content}</p>
         </ScrollbarComponent>
-      </VerticalWrapper>
+      </StoryWrapper>
     )
   }
 }
@@ -62,11 +44,11 @@ export const Horizontal: Story = {
     const theme = useTheme()
 
     return (
-      <HorizontalWrapper theme={theme.key}>
+      <StoryWrapper theme={theme.key} className={styles.paragraph800}>
         <ScrollbarComponent {...args} theme={args.theme ?? theme.key}>
           <p>{content}</p>
         </ScrollbarComponent>
-      </HorizontalWrapper>
+      </StoryWrapper>
     )
   }
 }
@@ -76,11 +58,11 @@ export const Both: Story = {
     const theme = useTheme()
 
     return (
-      <Wrapper theme={theme.key}>
+      <StoryWrapper theme={theme.key} className={styles.paragraph600}>
         <ScrollbarComponent {...args} theme={args.theme ?? theme.key}>
           <p>{content}</p>
         </ScrollbarComponent>
-      </Wrapper>
+      </StoryWrapper>
     )
   }
 }
@@ -91,20 +73,13 @@ export const WithRef: Story = {
     const ref = useRef<Scrollbars | null>(null)
 
     return (
-      <VerticalWrapper theme={theme.key}>
+      <StoryWrapper theme={theme.key}>
         <ScrollbarComponent {...args} theme={args.theme ?? theme.key} ref={ref}>
           <Button onClick={() => ref.current?.scrollToBottom()}>Scroll to bottom</Button>
           <p>{content}</p>
           <Button onClick={() => ref.current?.scrollToTop()}>Scroll to top</Button>
         </ScrollbarComponent>
-      </VerticalWrapper>
+      </StoryWrapper>
     )
   }
-}
-
-type PaletteStory = StoryObj<ThemedPaletteProps>
-
-export const ColorTokens: PaletteStory = {
-  args: { source: componentColors.scrollbar },
-  render: args => <ThemedPalette {...args} />
 }

@@ -1,12 +1,19 @@
 {
   "translation": {
     "common": {
+      "back": "Back",
+      "cancel": "Cancel",
+      "delete": "Delete",
       "empty": "No data",
       "import": "Import",
       "export": "Export",
       "filters": "Filters",
+      "next": "Next",
       "no": "No",
-      "yes": "Yes"
+      "ok": "OK",
+      "rename": "Rename",
+      "yes": "Yes",
+      "save": "Save"
     },
     "upload": {
       "dropFileTitle": "Drop file here",
@@ -58,6 +65,21 @@
         "format": "{{count}} file(s) cannot be uploaded due to format requirements."
       }
     },
+    "onboarding": {
+      "modal": {
+        "actions": {
+          "tryNow": "Try now",
+          "skip": "Skip"
+        },
+        "dontShowAgain": "Do not show again"
+      },
+      "interactiveTour": {
+        "actions": {
+          "complete": "Complete"
+        },
+        "stepStack": "Step {{currentStep}} of {{totalSteps}}"
+      }
+    },
     "wizard": {
       "actions": {
         "cancel": "Cancel",
@@ -81,11 +103,17 @@
         "addPrefix": "Add: ‟",
         "removePrefix": "Remove: ‟",
         "addRemovePostfix": "”"
-      }
+      },
+      "useCustomPrefix": "Use: ‟",
+      "useCustomPostfix": "”"
     },
     "pagination": {
-      "total": "Total {{count}}",
-      "selected": "Selected {{count}}",
+      "totalLabel": "Total: ",
+      "selectedLabel": "Selected: ",
+      "selectedTooltipRootsTotal": "Top-level rows: {{roots}}",
+      "selectedTooltipTotal": "Total rows across all levels: {{total}}",
+      "selectedTooltipRoots": "Selected top-level rows: {{roots}}",
+      "selectedTooltipRows": "Selected rows across all levels: {{rows}}",
       "page": "page",
       "goto": "Go to page"
     },
@@ -99,7 +127,12 @@
         "descending": "Descending",
         "sorting": "Sort",
         "filters": "Filter",
-        "resetFilters": "Reset filter"
+        "apply": "Apply",
+        "reset": "Reset",
+        "showSelected": "Show selected ({{count}})",
+        "showAll": "Show all",
+        "nothingFound": "Nothing found",
+        "loadingError": "Failed to load options"
       },
       "contextMenu": {
         "selected": "Selected: {{count}}"
@@ -118,16 +151,6 @@
         "noGrouping": "No grouping",
         "apply": "Apply",
         "cancel": "Cancel",
-        "columnTitles": {
-        "name": "Name",
-        "country": "Country",
-        "age": "Age",
-        "city": "City",
-        "date": "Date",
-        "isSortable": "Is sortable",
-        "sorter": "Sorter",
-        "sorterIsSortable": "Sorting is available"
-        },
         "filtering": {
           "add": "Add",
           "addCondition": "Add condition",
@@ -152,7 +175,7 @@
           }
         },
         "resetSettingsModal": {
-          "content": "All tasks will be reset to the default settings",
+          "content": "All column settings will be reset to their default values.",
           "header": "Reset columns settings?",
           "firstButton": "Reset",
           "secondButton": "Cancel"
@@ -181,6 +204,39 @@
         "nrange": "Outside {{from}}–{{to}}"
       },
       "groupingEmpty": "Other"
+    },
+    "tablePresets": {
+      "actions": {
+        "createPreset": "Save as a new preset",
+        "updatePreset": "Update preset",
+        "resetPreset": "Reset changes"
+      },
+      "createFirstPresetTip": "Create presets with your preferred filters, columns, and their order. Switch between presets without having to configure the table again.",
+      "createPresetModal": {
+        "header": "Save as new preset?",
+        "presetName": "Preset name",
+        "tip": "Customize the table to suit your needs: select and arrange columns, group rows, and apply filters. Save the configuration as a preset to quickly reuse it later."
+      },
+      "renamePresetModal": {
+        "header": "Rename preset?"
+      },
+      "deletePresetModal": {
+        "header": "Delete preset?",
+        "message": "You are about to delete the preset \"{{name}}\". This action cannot be undone."
+      },
+      "errors": {
+        "presetCreate": "Failed to create the preset {{name}}",
+        "presetDelete": "Failed to delete the preset {{name}}",
+        "presetUpdate": "Failed to update the preset {{name}}"
+      },
+      "presetCreated": "Preset {{name}} saved",
+      "presetDeleted": "Preset {{name}} deleted",
+      "presetUpdated": "Preset {{name}} saved",
+      "presets": "Presets",
+      "validation": {
+        "presetNameEmpty": "Enter a preset name",
+        "presetNameExists": "A preset with this name already exists"
+      }
     },
     "tabs": {
       "dropdown": {
@@ -233,6 +289,7 @@
       "number": "License key number",
       "remaining": "Remaining",
       "activationDate": "Activation date",
+      "activationEndDate": "Activation end date",
       "expirationDate": "Expiration date",
       "term": "Term",
       "dayLeft": "{{count}} day left",
@@ -240,7 +297,8 @@
       "termDays": "{{count}} days",
       "statuses": {
         "valid": "Active",
-        "expired": "Expired"
+        "expired": "Expired",
+        "notActivated": "Not activated"
       }
     },
     "input": {

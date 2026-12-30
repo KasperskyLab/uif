@@ -1,0 +1,339 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+import {
+  AutodocArgsTable,
+  buildPresentationOnlyRows,
+  ComponentChangelog,
+  DocExampleBlock,
+  DocPageHeader,
+  DocPageLayout,
+  DocumentationArgsTable,
+  DocumentationTabs as Tabs,
+} from '@sb/components/Documentation'
+import { Text } from '@src/typography'
+
+import { InteractiveTour } from '../interactive-tour/InteractiveTour'
+import * as OnboardingStories from './Onboarding.stories'
+import { interactiveTourStepDesignPropPresentation } from './Onboarding.controls'
+import { TourStepPreview } from './TourStep.demo'
+import stepImage from './assets/step.png'
+
+export const imageStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center'
+}
+
+export const commonStepWithImage = {
+  image: (
+    <div style={imageStyle}>
+      <img src={stepImage} alt="Image" />
+    </div>
+  ),
+  title: 'Onboarding title',
+  text: 'Value text'
+}
+
+export const commonStep = {
+  width: 400,
+  title: 'Для более подробной информации',
+  text: 'Для анонса обновленных элементов интерфейса можно использовать компонент interactive tour внутри sidebar и wizard.'
+}
+
+<Meta of={OnboardingStories} name="Interactive Tour Docs" />
+
+<DocPageLayout>
+
+  <DocPageHeader title="Interactive Tour" checkUIF rtlSupported />
+
+  <Tabs defaultActiveKey="description">
+
+    <Tabs.TabPane tab="Описание" key="description">
+
+      <DocExampleBlock
+        description="
+          **Interactive tour** — элемент интерфейса, который последовательно показывает ключевые элементы страницы и объясняет их назначение.
+
+          Может использоваться в рамках обучения нового пользователя, а также в качестве обучения вышедшего обновления. Основной сценарий — провести пользователя по ключевым элементам страницы, последовательно объясняя их назначение. Каждый шаг подсвечивает конкретный элемент интерфейса и содержит заголовок, опционально пояснительный текст и изображение.
+
+          Рекомендуется использовать максимум 3–5 шага. Длинные туры перегружают пользователя — он получает слишком много информации до начала работы и забывает ранние шаги. Если контента больше, разбейте на несколько коротких туров по разным сценариям.
+
+          Тур настраивается пропом **tour** компонента [**Onboarding Modal**](/?path=/docs/hexa-ui-components-onboarding--onboarding-modal-docs) в вариации `tour`."
+      />
+
+      <DocExampleBlock
+        title="Пошаговое знакомство с интерфейсом"
+        titleSize="H4"
+        description="Основной сценарий использования Interactive tour — провести пользователя по ключевым элементам страницы, последовательно объясняя их назначение. Каждый шаг подсвечивает конкретный элемент интерфейса и содержит заголовок, пояснительный текст и опционально изображение или иллюстрацию. Подходит для первого входа нового пользователя или после крупного обновления продукта."
+        codeBlock="hidden"
+        previewDirection="vertical"
+        previewAlign="center"
+        scope={{ TourStepPreview, commonStepWithImage }}
+        code={`
+          <TourStepPreview
+            {...commonStepWithImage}
+            index={0}
+            size={4}
+          />
+        `}
+      />
+
+
+      <DocExampleBlock
+        title="Позиционирование подсказки"
+        titleSize="H4"
+        description="Компонент автоматически определяет сторону рендеринга относительно целевого элемента (аналогично компоненту popover). При выборе позиции подсказка не должна перекрывать сам целевой элемент. Рекомендуется выравнивать подсказку рядом с источником, а не по центру экрана."
+        codeBlock="hidden"
+      />
+
+      <DocExampleBlock
+        title="Навигация между шагами"
+        titleSize="H4"
+        description="Footer компонента обеспечивает полноценную навигацию по туру. На первом шаге отображается только основная кнопка «Далее» — вторичная кнопка отсутствует, так как возвращаться некуда. Начиная со второго шага появляется кнопка «Назад». На финальном шаге основная кнопка меняет название на «Завершить» (Complete). Степпер показывает прогресс в виде кругового индикатора и счётчика «Шаг N из M»."
+        codeBlock="hidden"
+        previewDirection="vertical"
+        previewGap={24}
+        previewAlign="center"
+        scope={{ TourStepPreview, commonStepWithImage }}
+        code={`
+          <TourStepPreview
+            {...commonStepWithImage}
+            image={undefined}
+            index={0}
+            size={3}
+          />
+          <TourStepPreview
+            {...commonStepWithImage}
+            image={undefined}
+            index={1}
+            size={3}
+          />
+          <TourStepPreview
+            {...commonStepWithImage}
+            image={undefined}
+            index={2}
+            size={3}
+          />
+        `}
+      />
+
+      <DocExampleBlock
+        title="Завершение тура и обратная связь"
+        titleSize="H4"
+        description="После прохождения тура пользователь должен получить уведомление об успешном завершении. Рекомендуется использовать Toast вместо модального окна — резкое появление дополнительного слоя разрывает сценарий и заставляет совершать лишний клик. В Notification указывается, что обучение завершено и все изменения сохранены. Кнопка онбординга в навигации скрывается, когда все обучения пройдены или закрыты."
+        codeBlock="hidden"
+        previewDirection="vertical"
+        previewAlign="center"
+        scope={{ TourStepPreview, commonStep }}
+        code={`
+          <TourStepPreview
+            {...commonStep}
+            index={3}
+            size={4}
+          />
+        `}
+      />
+
+      <DocExampleBlock
+        title="Не более 3–5 шагов"
+        titleSize="H4"
+        description="Рекомендуется использовать максимум 3–5 шага. Длинные туры перегружают пользователя — он получает слишком много информации до начала работы и забывает ранние шаги. Если контента больше, разбейте на несколько коротких туров по разным сценариям."
+        codeBlock="hidden"
+        previewDirection="vertical"
+        previewAlign="center"
+        scope={{ TourStepPreview, commonStep }}
+        code={`
+          <TourStepPreview
+            {...commonStep}
+            index={1}
+            size={4}
+          />
+        `}
+      />
+
+      <DocExampleBlock
+        title="Всегда давайте возможность пропустить"
+        titleSize="H4"
+        description="Кнопка «Пропустить» или крестик закрытия должны быть доступны на каждом шаге. Нельзя заставлять пользователя проходить тур. Пользователь может зайти экстренно для решения инцидента — полноэкранная блокировка создаёт эффект «закрытой комнаты»."
+        codeBlock="hidden"
+        previewDirection="vertical"
+        previewAlign="center"
+        scope={{ TourStepPreview, commonStep }}
+        code={`
+          <TourStepPreview
+            {...commonStep}
+            index={1}
+            size={4}
+          />
+        `}
+      />
+
+      <DocExampleBlock
+        title="Клавиатурная навигация и фокус"
+        titleSize="H4"
+        description="При открытом шаге тура фокус должен быть заперт внутри компонента (focus trap). Tab перемещает между кнопками, Escape закрывает текущий шаг или весь тур. Используйте role=dialog и aria-modal=true для корректной работы скринридеров. Без этого клавиатурные пользователи теряются в фоновом интерфейсе."
+        codeBlock="hidden"
+      />
+
+      <DocExampleBlock
+        title="Согласованные лейблы кнопок"
+        titleSize="H4"
+        description="Используйте название кнопок «Далее» для шагов тура, «Завершить» для последнего шага. Не меняйте стиль лейблов внутри одного тура — это сбивает ожидания пользователя и нарушает ощущение единого сценария."
+        codeBlock="hidden"
+        previewDirection="vertical"
+        previewGap={24}
+        previewAlign="center"
+        scope={{ TourStepPreview, commonStep }}
+        code={`
+          <TourStepPreview
+            {...commonStep}
+            index={0}
+            size={4}
+          />
+          <TourStepPreview
+            {...commonStep}
+            index={1}
+            size={4}
+          />
+          <TourStepPreview
+            {...commonStep}
+            index={3}
+            size={4}
+          />
+        `}
+      />
+
+    </Tabs.TabPane>
+
+    <Tabs.TabPane tab="Структура" key="composition">
+
+      <DocExampleBlock
+        description="Шаги задаются массивом **steps**. Шаг подсвечивает элемент **target** и показывает рядом с ним подсказку с заголовком **title**, текстом **text** и изображением **image**. Сторону подсказки задаёт **placement**, общие настройки тура — **width**, **hideOverlay**, **closeOnEsc**. В футере подсказки — прогресс и кнопки перехода между шагами; они формируются автоматически по количеству шагов."
+      />
+
+      <DocExampleBlock
+        title="title"
+        description="Заголовок шага — обязательный элемент, несет пользу или обучает пользователя."
+        previewDirection="vertical"
+        previewAlign="center"
+        scope={{ TourStepPreview }}
+        code={`
+          <TourStepPreview
+            title="Заголовок"
+            index={0}
+            size={4}
+          />
+        `}
+      />
+
+      <DocExampleBlock
+        title="text"
+        description="Текстовый блок — опциональный элемент компонента. Его отображение можно отключить, если контекст онбординга полностью раскрывается изображением."
+        previewDirection="vertical"
+        previewAlign="center"
+        scope={{ TourStepPreview, stepImage }}
+        code={`
+          <TourStepPreview
+            text="Опциональный текст"
+            title="Заголовок"
+            index={0}
+            size={4}
+          />
+        `}
+      />
+
+      <DocExampleBlock
+        title="image"
+        description="Иллюстрация над заголовком."
+        previewDirection="vertical"
+        previewAlign="center"
+        scope={{ TourStepPreview, stepImage }}
+        code={`
+          <TourStepPreview
+            image={<img src={stepImage} alt="Image" />}
+            text="Опциональный текст"
+            title="Заголовок"
+            index={0}
+            size={4}
+          />
+        `}
+      />
+
+      <DocExampleBlock
+        title="footer"
+        description="Футер шага собирается автоматически: прогресс показывает номер шага из общего количества, кнопка «Back» появляется со второго шага, а на последнем шаге основная кнопка меняется с «Next» на «Complete». Закрыть тур можно крестиком в подсказке."
+        scope={{ TourStepPreview }}
+        previewDirection="vertical"
+        previewGap={24}
+        previewAlign="center"
+        code={`
+          <TourStepPreview
+            title="Первый шаг"
+            text="Кнопки «Back» ещё нет"
+            index={0}
+            size={3}
+          />
+          <TourStepPreview
+            title="Второй шаг"
+            text="Появилась кнопка «Back»"
+            index={1}
+            size={3}
+          />
+          <TourStepPreview
+            title="Последний шаг"
+            text="Основная кнопка — «Complete»"
+            index={2}
+            size={3}
+          />
+        `}
+      />
+
+      <DocExampleBlock
+        title="placement"
+        description="
+          Свойство позволяет выбрать позиционирование компонента Interactive tour относительно выбранного объекта. Доступные значения: `auto`, `center`, `top`, `top-start`, `top-end`, `right`, `right-start`, `right-end`, `bottom`, `bottom-start`, `bottom-end`, `left`, `left-start`, `left-end`. По умолчанию — `auto`.
+
+          При `auto` компонент автоматически определяет сторону рендеринга относительно целевого элемента. **placement** можно задать сразу для всего тура и переопределить в отдельном шаге."
+      />
+
+      <DocExampleBlock
+        title="target"
+        description="Подсвечиваемый элемент шага: CSS-селектор, **HTMLElement**, React **ref** или функция, возвращающая элемент. Элемент должен присутствовать в DOM к моменту показа шага."
+      />
+
+      <DocExampleBlock
+        title="hideOverlay"
+        description="Свойство убирает затемнение страницы."
+      />
+
+      <DocExampleBlock
+        title="closeOnEsc"
+        description="Свойство (по умолчанию `true`) завершает тур по клавише Escape."
+      />
+
+      <DocExampleBlock
+        title="width"
+        description="Свойство определяет ширину подсказки."
+      />
+
+    </Tabs.TabPane>
+
+    <Tabs.TabPane tab="Properties" key="properties">
+      <AutodocArgsTable components={InteractiveTour} />
+    </Tabs.TabPane>
+
+    <Tabs.TabPane tab="Дизайн" key="design">
+      <DocExampleBlock
+        title="Компонент в Pixso"
+        titleSize="H5"
+        description=""
+      />
+      <DocumentationArgsTable rows={buildPresentationOnlyRows(interactiveTourStepDesignPropPresentation)} />
+    </Tabs.TabPane>
+
+    <Tabs.TabPane tab="Изменения" key="changelog">
+      <ComponentChangelog component="Onboarding" />
+    </Tabs.TabPane>
+
+  </Tabs>
+
+</DocPageLayout>

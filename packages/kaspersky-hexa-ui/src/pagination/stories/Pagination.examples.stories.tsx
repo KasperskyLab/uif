@@ -1,12 +1,10 @@
-import { ThemedPalette, ThemedPaletteProps } from '@design-system/palette'
 import { Meta, StoryObj } from '@storybook/react'
 import React from 'react'
 
-import { componentColors } from '@kaspersky/hexa-ui-core/colors/js'
-
 import { Pagination } from '../Pagination'
-import { PaginationTemplate, paginationStorySettings } from './Pagination.stories'
 import { PaginationProps } from '../types'
+
+import { paginationStorySettings, PaginationTemplate } from './Pagination.stories'
 
 const meta: Meta<PaginationProps> = {
   title: 'Hexa UI Components/Pagination/Stories',
@@ -59,11 +57,4 @@ export const Disabled: Story = {
     showSizeChanger: true,
     disabled: true
   }
-}
-
-type PaletteStory = StoryObj<ThemedPaletteProps>
-
-export const ColorTokens: PaletteStory = {
-  args: { source: componentColors.pagination },
-  render: args => <ThemedPalette {...args} />
 }
